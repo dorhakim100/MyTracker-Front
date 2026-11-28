@@ -1,0 +1,20 @@
+{
+  "weightGoal": "Weight",
+  "caloriesGoal": "Macros",
+  "loseInfoTitle": "Lose weight",
+  "loseInfo": "A steady calorie deficit, so weight comes down without a crash. About 400 calories below what you burn in a day, including your activity.",
+  "maintainInfoTitle": "Maintain weight",
+  "maintainInfo": "Eat about what you burn in a day, including your activity, so your weight stays where it is.",
+  "gainInfoTitle": "Gain weight",
+  "gainInfo": "A steady calorie surplus, so weight goes up while you train. About 400 calories above what you burn in a day, including your activity.",
+  "grams": "Grams",
+  "percent": "Percentages",
+  "macrosUnitCaption": "Edit each macro in grams or as a percentage.",
+  "suggestedBasis": "Suggested calories and macros are based on your goal and body.",
+  "reset": "Reset to suggested",
+  "targetWeight": "Target weight (kg)",
+  "preferences": "Preferences",
+  "aboutYou": "About you",
+  "stepsGoal": "Daily steps",
+  "defaultTitle": "My goal"
+}

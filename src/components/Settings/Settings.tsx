@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import Divider from '@mui/material/Divider'
@@ -10,9 +11,9 @@ import { settingsNs } from './locals'
 import './locals'
 import { ColorOption } from './ColorOption/ColorOption'
 import { HealthSetting } from './HealthSetting/HealthSetting'
-import { RootState, store } from '../../store/store'
+import { RootState } from '../../store/store'
 import { setPrefs } from '../../store/actions/system.actions'
-import { setTrainees, updateUser } from '../../store/actions/user.actions'
+import { updateUserSettings } from '../../store/actions/user.actions'
 import { showErrorMsg } from '../../services/event-bus.service'
 import {
   APP_FONTS,
@@ -44,14 +45,32 @@ const COLOR_KEYS = [
   'pink',
 ] as const
 
-interface SettingsProps {
-  person?: User
+export type SettingsDraft = {
+  isFixedMenu: boolean
+  isRpeRir: boolean
+  isWorkoutsPublic: boolean
 }
 
-export function Settings({ person }: SettingsProps) {
+type SettingsFlag = keyof SettingsDraft
+
+interface SettingsProps {
+  person?: User
+  draft?: SettingsDraft
+  onDraftChange?: (next: SettingsDraft) => void
+  dense?: boolean
+}
+
+export function Settings({
+  person,
+  draft,
+  onDraftChange,
+  dense,
+}: SettingsProps) {
   const { t, i18n } = useTranslation(settingsNs)
   const { t: tCommon } = useTranslation()
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
+  const pendingFlag = useRef<SettingsFlag | null>(null)
+  const [loadingFlag, setLoadingFlag] = useState<SettingsFlag | null>(null)
 
   const MODE_OPTIONS = [
     { value: 'light', label: t('light') },
@@ -84,26 +103,34 @@ export function Settings({ person }: SettingsProps) {
     setPrefs({ ...prefs, favoriteColor: next })
   }
 
-  async function onToggleFixedMenu() {
-    if (!person?._id) return
-    const updated = { ...person, isFixedMenu: !person.isFixedMenu }
+  async function onToggleFlag(key: SettingsFlag, current: boolean) {
+    if (draft && onDraftChange) {
+      onDraftChange({ ...draft, [key]: !current })
+      return
+    }
+    if (!person?._id || pendingFlag.current) return
+    pendingFlag.current = key
+    setLoadingFlag(key)
     try {
-      const saved = await updateUser(updated)
-      const trainees = store.getState().userModule.trainees
-      const idx = trainees.findIndex((trainee) => trainee._id === saved._id)
-      if (idx === -1) return
-      const next = [...trainees]
-      next[idx] = saved
-      setTrainees(next)
+      await updateUserSettings(person._id, { [key]: !current })
     } catch {
       showErrorMsg(tCommon('messages.error.updateUser'))
+    } finally {
+      pendingFlag.current = null
+      setLoadingFlag(null)
     }
   }
+
+  const fixedMenuOn = draft ? draft.isFixedMenu : !!person?.isFixedMenu
+  const rpeOn = draft ? draft.isRpeRir : person?.isRpeRir !== false
+  const publicOn = draft
+    ? draft.isWorkoutsPublic
+    : person?.isWorkoutsPublic !== false
 
   const mode = prefs.colorMode || (prefs.isDarkMode ? 'dark' : 'light')
 
   return (
-    <div className='settings-container'>
+    <div className={`settings-container ${dense ? 'dense' : ''}`}>
       <div className='health-settings-container'>
         <MonitorHeartIcon className='settings-row-icon' />
         <HealthSetting />
@@ -190,8 +217,47 @@ export function Settings({ person }: SettingsProps) {
         </span>
         <CustomIOSSwitch
           color={prefs.favoriteColor}
-          checked={!!person?.isFixedMenu}
-          onClick={onToggleFixedMenu}
+          checked={fixedMenuOn}
+          isLoading={loadingFlag === 'isFixedMenu'}
+          onClick={() => onToggleFlag('isFixedMenu', fixedMenuOn)}
+        />
+      </div>
+      <Divider
+        className={`divider ${prefs.isDarkMode ? 'dark-mode' : 'light-mode'}`}
+      />
+      <div className='settings-row'>
+        <span className='settings-row-label'>
+          <InfoHint
+            title={t('rpeInfoTitle')}
+            description={t('rpeInfo')}
+            className={prefs.favoriteColor}
+          />
+          {t('rpe')}
+        </span>
+        <CustomIOSSwitch
+          color={prefs.favoriteColor}
+          checked={rpeOn}
+          isLoading={loadingFlag === 'isRpeRir'}
+          onClick={() => onToggleFlag('isRpeRir', rpeOn)}
+        />
+      </div>
+      <Divider
+        className={`divider ${prefs.isDarkMode ? 'dark-mode' : 'light-mode'}`}
+      />
+      <div className='settings-row'>
+        <span className='settings-row-label'>
+          <InfoHint
+            title={t('publicWorkoutsInfoTitle')}
+            description={t('publicWorkoutsInfo')}
+            className={prefs.favoriteColor}
+          />
+          {t('publicWorkouts')}
+        </span>
+        <CustomIOSSwitch
+          color={prefs.favoriteColor}
+          checked={publicOn}
+          isLoading={loadingFlag === 'isWorkoutsPublic'}
+          onClick={() => onToggleFlag('isWorkoutsPublic', publicOn)}
         />
       </div>
     </div>

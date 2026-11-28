@@ -33,13 +33,12 @@ import { MacrosDonut } from '../MacrosDonut/MacrosDonut'
 import { Macros } from '../Macros/Macros'
 import {
   calculateCarbCalories,
-  calculateCarbsFromCalories,
   calculateFatCalories,
   calculateProteinCalories,
+  suggestMacros,
 } from '../../services/macros/macros.service'
 
-import EditIcon from '@mui/icons-material/Edit'
-import { Checkbox, Divider, Typography } from '@mui/material'
+import { Checkbox, Typography } from '@mui/material'
 
 import dateAnimation from '../../../public/date-animation.json'
 import { CustomDatePicker } from '../../CustomMui/CustomDatePicker/CustomDatePicker'
@@ -47,29 +46,89 @@ import { getDateFromISO } from '../../services/util.service'
 import { israelLocaleStringObject } from '../../assets/config/times'
 
 import { WeightEdit } from '../WeightCard/WeightEdit'
+import { InfoHint } from '../InfoHint/InfoHint'
+import { CustomToggle } from '../../CustomMui/CustomToggle/CustomToggle'
 
 import { Macros as MacrosType } from '../../types/macros/Macros'
+import { Settings, type SettingsDraft } from '../Settings/Settings'
+import { AboutYou, isAboutYouValid } from './AboutYou/AboutYou'
+import { StepsGoalCard } from '../StepsGoalCard/StepsGoalCard'
+import type { OnboardingBody } from '../../services/onboarding/onboarding-draft.service'
+import { editGoalNs } from './locals'
+import './locals'
+import { EditIcon } from '../EditIcon/EditIcon'
 interface EditGoalProps {
   selectedGoal?: Goal | null
   saveGoal: (goal: Goal) => void
+  firstTime?: boolean
+  showSteps?: boolean
+  body?: OnboardingBody
+  onBodyChange?: (body: Partial<OnboardingBody>) => void
+  draftPrefs?: SettingsDraft
+  onDraftPrefsChange?: (prefs: SettingsDraft) => void
+  stepsGoal?: number
+  onStepsGoalChange?: (value: number) => void
+  initialStage?: string
+  onProgress?: (progress: {
+    stage: string
+    goal: Partial<Goal>
+    macrosTouched: boolean
+  }) => void
 }
 
 const DEFAULT_CALORIES = 2400
 
-const CALORIES_DIFF = 500
+const CALORIES_DIFF = 400
 
-const stages = ['title', 'target', 'macros', 'weight', 'dates']
+function caloriesForTarget(maintain: number, target: string) {
+  if (target === 'lose') return maintain - CALORIES_DIFF
+  if (target === 'gain') return maintain + CALORIES_DIFF
+  return maintain
+}
 
-export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
+const editStages = ['title', 'target', 'macros', 'dates']
+
+export function EditGoal({
+  selectedGoal,
+  saveGoal,
+  firstTime = false,
+  showSteps = false,
+  body,
+  onBodyChange,
+  draftPrefs,
+  onDraftPrefsChange,
+  stepsGoal,
+  onStepsGoalChange,
+  initialStage,
+  onProgress,
+}: EditGoalProps) {
   const { t } = useTranslation()
+  const { t: tGoal } = useTranslation(editGoalNs)
 
-  const stagesTitles = [
-    t('goal.title'),
-    t('goal.target'),
-    t('goal.macros'),
-    t('goal.weight'),
-    t('goal.dates'),
-  ]
+  const stages = firstTime
+    ? [
+        'preferences',
+        'body',
+        'target',
+        'macros',
+        ...(showSteps ? ['steps'] : []),
+      ]
+    : editStages
+
+  const stagesTitles = firstTime
+    ? [
+        tGoal('preferences'),
+        tGoal('aboutYou'),
+        tGoal('weightGoal'),
+        tGoal('caloriesGoal'),
+        ...(showSteps ? [tGoal('stepsGoal')] : []),
+      ]
+    : [
+        t('goal.title'),
+        tGoal('weightGoal'),
+        tGoal('caloriesGoal'),
+        t('goal.dates'),
+      ]
   const user = useSelector(
     (stateSelector: RootState) => stateSelector.userModule.user
   )
@@ -86,11 +145,15 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
       } as Goal)
   )
 
-  const [activeStage, setActiveStage] = useState<string>(stages[0])
-  const [direction, setDirection] = useState(1)
-  const [selectedTarget, setSelectedTarget] = useState<string>(
-    editGoal.target || 'maintain'
+  const [activeStage, setActiveStage] = useState<string>(
+    initialStage || stages[0]
   )
+  const [macrosTouched, setMacrosTouched] = useState(false)
+  const [macroUnit, setMacroUnit] = useState<'grams' | 'percent'>('grams')
+  const [direction, setDirection] = useState(1)
+  const [selectedTarget, setSelectedTarget] = useState<
+    'lose' | 'maintain' | 'gain'
+  >(editGoal.target || 'maintain')
 
   const [editGoalOpen, setEditGoalOpen] = useState(false)
   const [editModalType, setEditModalType] = useState<
@@ -101,10 +164,25 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
 
   const goalRef = useRef<Goal | Partial<Goal>>(editGoal)
 
+  const currentWeight = firstTime ? body?.weightKg : user?.lastWeight?.kg
+
   const maintainUserBmr = useMemo(() => {
-    if (selectedGoal) return selectedGoal.dailyCalories
-    return bmrService.getBmrByUser(user) || DEFAULT_CALORIES
-  }, [user, selectedGoal])
+    if (firstTime && body && isAboutYouValid(body)) {
+      const age =
+        new Date().getFullYear() - new Date(body.birthdate || 0).getFullYear()
+      const bmr = bmrService.calculate({
+        ageYears: age,
+        gender: body.gender || 'male',
+        heightCm: body.height || 0,
+        weightKg: body.weightKg || 0,
+      })
+      return (
+        bmrService.calculateTDEE(bmr, body.activity || 'sedentary') ||
+        DEFAULT_CALORIES
+      )
+    }
+    return Math.round(bmrService.getBmrByUser(user)) || DEFAULT_CALORIES
+  }, [user, firstTime, body])
 
   const targetAnimation = useMemo(() => {
     switch (selectedTarget) {
@@ -140,62 +218,20 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
     {
       label: t('goal.lose'),
       icon: <GoalTrendDownIcon />,
-      suggestedCalories: maintainUserBmr - CALORIES_DIFF,
       key: 'lose',
       onClick: () => _onTargetClick('lose'),
     },
     {
       label: t('goal.maintain'),
       icon: <BalanceIcon />,
-      suggestedCalories: maintainUserBmr,
       key: 'maintain',
       onClick: () => _onTargetClick('maintain'),
     },
     {
       label: t('goal.gain'),
       icon: <GoalTrendUpIcon />,
-      suggestedCalories: maintainUserBmr + CALORIES_DIFF,
       key: 'gain',
       onClick: () => _onTargetClick('gain'),
-    },
-  ]
-  const editButtons = [
-    {
-      label: t('goal.calories'),
-      onClick: () => onCaloriesOpenClick(),
-      icon: <EditIcon />,
-      key: 'calories-edit-goal',
-    },
-    {
-      label: t('goal.grams'),
-      onClick: () => onMacrosOpenClick(),
-      icon: <EditIcon />,
-      key: 'macros-edit-goal',
-    },
-    {
-      label: t('goal.percentages'),
-      onClick: () => onDistributionOpenClick(),
-      icon: <EditIcon />,
-      key: 'distribution-edit-goal',
-    },
-  ]
-
-  const weightButtons = [
-    {
-      value: 60,
-      onClick: () => setEditGoal((prev) => ({ ...prev, targetWeight: 60 })),
-    },
-    {
-      value: 70,
-      onClick: () => setEditGoal((prev) => ({ ...prev, targetWeight: 70 })),
-    },
-    {
-      value: 80,
-      onClick: () => setEditGoal((prev) => ({ ...prev, targetWeight: 80 })),
-    },
-    {
-      value: 90,
-      onClick: () => setEditGoal((prev) => ({ ...prev, targetWeight: 90 })),
     },
   ]
 
@@ -209,68 +245,52 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
   }, [editGoal.macros])
 
   useEffect(() => {
-    const proteinCalories = calculateProteinCalories(
-      editGoal.macros?.protein || 0
+    if (macrosTouched) return
+    const template =
+      editGoal.macros?.protein === 180 && editGoal.macros?.fat === 53
+    if (!firstTime && !template) return
+    const macros = suggestMacros(
+      caloriesForTarget(maintainUserBmr, selectedTarget),
+      currentWeight || 0,
+      selectedTarget
     )
-    const carbsCalories = calculateCarbCalories(editGoal.macros?.carbs || 0)
-    const fatCalories = calculateFatCalories(editGoal.macros?.fat || 0)
-
-    const calculatedCalories = proteinCalories + carbsCalories + fatCalories
-
-    const diff = maintainUserBmr - calculatedCalories
-
-    let carbsDiff = 0
-    carbsDiff = calculateCarbsFromCalories(diff)
-
-    setEditGoal({
-      ...editGoal,
-      dailyCalories: maintainUserBmr,
-      macros: {
-        ...editGoal.macros,
-        carbs: (editGoal.macros?.carbs || 0) + carbsDiff,
-        protein: editGoal.macros?.protein || 0,
-        fat: editGoal.macros?.fat || 0,
-      },
+    setEditGoal((prev) => {
+      if (
+        prev.target === selectedTarget &&
+        prev.macros?.protein === macros.protein &&
+        prev.macros?.carbs === macros.carbs &&
+        prev.macros?.fat === macros.fat
+      ) {
+        return prev
+      }
+      return {
+        ...prev,
+        target: selectedTarget,
+        dailyCalories: getTotalCalories(macros),
+        macros,
+      }
     })
-  }, [maintainUserBmr])
+  }, [firstTime, macrosTouched, maintainUserBmr, selectedTarget, currentWeight])
 
   function _onTargetClick(target: 'lose' | 'maintain' | 'gain') {
-    const macros = editGoal.macros
-    if (!macros) return
     setSelectedTarget(target)
-    let carbsDiff = 0
+    const targetWeight =
+      target === 'maintain' && currentWeight
+        ? currentWeight
+        : editGoal.targetWeight
 
-    carbsDiff = calculateCarbsFromCalories(CALORIES_DIFF)
-
-    if (target === 'lose' && prevTarget.current === 'maintain') {
-      carbsDiff *= -1
-    }
-
-    if (target === 'maintain' && prevTarget.current === 'gain') {
-      carbsDiff *= -1
-    }
-
-    if (target === 'gain' && prevTarget.current === 'lose') {
-      carbsDiff *= 2
-    } else if (target === 'lose' && prevTarget.current === 'gain') {
-      carbsDiff *= -2
-    }
-
-    const totalCalories = getTotalCalories(macros)
-
-    setEditGoal({
-      ...editGoal,
-      // dailyCalories:
-      //   targets.find((t) => t.key === target)?.suggestedCalories || 0,
-      dailyCalories: totalCalories,
-      macros: {
-        ...editGoal.macros,
-        carbs: (macros?.carbs || 0) + carbsDiff,
-        protein: macros?.protein || 0,
-        fat: macros?.fat || 0,
-      },
-      target: target,
-    })
+    const macros = suggestMacros(
+      caloriesForTarget(maintainUserBmr, target),
+      currentWeight || 0,
+      target
+    )
+    setEditGoal((prev) => ({
+      ...prev,
+      target,
+      targetWeight,
+      dailyCalories: getTotalCalories(macros),
+      macros,
+    }))
   }
 
   function getTotalCalories(macros: Partial<MacrosType>) {
@@ -281,23 +301,81 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
   }
 
   const onStageChange = (targetStage: string, diff: number) => {
+    if (!stages.includes(targetStage)) return
     setActiveStage(targetStage)
     setDirection(diff)
   }
+
+  useEffect(() => {
+    if (!stages.includes(activeStage)) setActiveStage('macros')
+  }, [showSteps])
+
+  useEffect(() => {
+    if (!firstTime || !onProgress) return
+    onProgress({ stage: activeStage, goal: editGoal, macrosTouched })
+  }, [firstTime, activeStage, macrosTouched, onProgress])
+
+  useEffect(() => {
+    if (selectedTarget !== 'maintain' || !currentWeight) return
+    setEditGoal((prev) =>
+      prev.targetWeight === currentWeight
+        ? prev
+        : { ...prev, targetWeight: currentWeight }
+    )
+  }, [selectedTarget, currentWeight])
 
   const renderStage = () => {
     switch (activeStage) {
       case 'title':
         return _renderTitleStage()
+      case 'preferences':
+        return _renderPreferencesStage()
+      case 'body':
+        return _renderBodyStage()
       case 'target':
         return _renderTargetStage()
-      case 'weight':
-        return _renderWeightStage()
       case 'macros':
         return _renderMacrosStage()
+      case 'steps':
+        return _renderStepsStage()
       case 'dates':
         return _renderDatesStage()
     }
+  }
+
+  function _renderPreferencesStage() {
+    return (
+      <Settings
+        person={user || undefined}
+        dense
+        draft={
+          draftPrefs || {
+            isFixedMenu: false,
+            isRpeRir: false,
+            isWorkoutsPublic: true,
+          }
+        }
+        onDraftChange={onDraftPrefsChange}
+      />
+    )
+  }
+
+  function _renderBodyStage() {
+    return (
+      <AboutYou
+        body={body || {}}
+        onChange={(next) => onBodyChange?.(next)}
+      />
+    )
+  }
+
+  function _renderStepsStage() {
+    return (
+      <StepsGoalCard
+        value={stepsGoal}
+        onChange={(value) => onStepsGoalChange?.(value)}
+      />
+    )
   }
 
   function onCaloriesOpenClick() {
@@ -310,6 +388,7 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
   }
 
   function savePickerModal() {
+    setMacrosTouched(true)
     setEditGoal({ ...goalRef.current })
     closePickerModal()
   }
@@ -379,12 +458,16 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
     setEditGoalOpen(false)
   }
 
-  function onMacrosOpenClick() {
+  function onMacrosOpenClick(ev: React.MouseEvent<HTMLDivElement>) {
+    ev.preventDefault()
+    ev.stopPropagation()
     setEditGoalOpen(true)
     setEditModalType('macros')
   }
 
-  function onDistributionOpenClick() {
+  function onDistributionOpenClick(ev: React.MouseEvent<HTMLDivElement>) {
+    ev.preventDefault()
+    ev.stopPropagation()
     setEditGoalOpen(true)
     setEditModalType('distribution')
   }
@@ -393,12 +476,16 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
     switch (stage) {
       case 'title':
         return t('goal.goalTitle')
+      case 'preferences':
+        return tGoal('preferences')
+      case 'body':
+        return tGoal('aboutYou')
+      case 'steps':
+        return tGoal('stepsGoal')
       case 'target':
-        return t('goal.target')
+        return tGoal('weightGoal')
       case 'macros':
-        return t('goal.macrosDistribution')
-      case 'weight':
-        return t('goal.targetWeightKg')
+        return tGoal('caloriesGoal')
       case 'dates':
         return t('goal.goalDates')
       default:
@@ -408,8 +495,9 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
 
   const getIsNextDisabled = (stage: string) => {
     // if (stage === 'title') return !editGoal.title
-    if (stage === 'title') return false
-    if (stage === 'target') return !editGoal.dailyCalories
+    if (stage === 'title' || stage === 'preferences' || stage === 'steps')
+      return false
+    if (stage === 'body') return !body || !isAboutYouValid(body)
     if (stage === 'macros') return !editGoal.macros
     return false
   }
@@ -422,6 +510,7 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
           onChange={(value) => setEditGoal({ ...editGoal, title: value })}
           placeholder={t('goal.enterGoalTitle')}
           className={`${prefs.favoriteColor}`}
+          isRemoveIcon={!!editGoal.title}
         />
         <div className='animation-container'>
           <Lottie
@@ -433,50 +522,80 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
     )
   }
 
+  function targetInfo(key: string) {
+    if (key === 'lose')
+      return { title: tGoal('loseInfoTitle'), description: tGoal('loseInfo') }
+    if (key === 'gain')
+      return { title: tGoal('gainInfoTitle'), description: tGoal('gainInfo') }
+    return {
+      title: tGoal('maintainInfoTitle'),
+      description: tGoal('maintainInfo'),
+    }
+  }
+
+  function onResetMacros() {
+    const macros = suggestMacros(
+      caloriesForTarget(maintainUserBmr, selectedTarget),
+      currentWeight || 0,
+      selectedTarget
+    )
+    setMacrosTouched(false)
+    setEditGoal((prev) => ({
+      ...prev,
+      dailyCalories: getTotalCalories(macros),
+      macros,
+    }))
+  }
+
   function _renderTargetStage() {
     return (
-      <div className='stage-container'>
+      <div className='stage-container target-stage'>
         <div className='targets-container'>
-          {targets.map((target) => {
-            return (
+          {targets.map((target) => (
+            <div
+              className='target-choice'
+              key={target.key}
+            >
               <CustomButton
                 text={target.label}
-                key={target.key}
                 onClick={target.onClick}
                 icon={target.icon}
                 className={`target-button ${
-                  editGoal.dailyCalories === target.suggestedCalories
-                    ? 'selected'
-                    : ''
+                  editGoal.target === target.key ? 'selected' : ''
                 }`}
                 disabled={editGoal.target === target.key}
               />
-            )
-          })}
+            </div>
+          ))}
         </div>
         <div className='animation-container'>
           <SlideAnimation
+            className='target-animation'
             motionKey={selectedTarget}
             direction={targetAnimationDirection}
             duration={0.25}
           >
+            <InfoHint
+              title={targetInfo(selectedTarget).title}
+              description={targetInfo(selectedTarget).description}
+            />
             <Lottie
               animationData={targetAnimation}
               loop={true}
             />
           </SlideAnimation>
         </div>
-      </div>
-    )
-  }
 
-  function _renderWeightStage() {
-    return (
-      <div className='stage-container'>
         <div
           className='weight-edit-container'
           style={{ direction: 'ltr' }}
         >
+          <Typography
+            variant='body2'
+            sx={{ textAlign: 'center' }}
+          >
+            {tGoal('targetWeight')}
+          </Typography>
           <WeightEdit
             value={editGoal.targetWeight || 0}
             onChange={(value) =>
@@ -484,16 +603,6 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
             }
             isHideSaveButton={true}
           />
-          <div className='weight-buttons-container'>
-            {weightButtons.map((button) => (
-              <CustomButton
-                text={t('goal.weightKg', { value: button.value })}
-                onClick={button.onClick}
-                key={button.value}
-                className={`${prefs.favoriteColor}`}
-              />
-            ))}
-          </div>
         </div>
       </div>
     )
@@ -503,41 +612,69 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
     return (
       <>
         <div className='stage-container macros-stage-container'>
-          <div onClick={() => onCaloriesOpenClick()}>
-            <MacrosDonut
-              protein={editGoal.macros?.protein || 0}
-              carbs={editGoal.macros?.carbs || 0}
-              fats={editGoal.macros?.fat || 0}
-            />
-          </div>
-
           <div
-            onClick={() => onMacrosOpenClick()}
-            className='macros-container'
+            onClick={() => onCaloriesOpenClick()}
+            className='macros-donut-container'
           >
+            <div className='donut-container'>
+              <MacrosDonut
+                protein={editGoal.macros?.protein || 0}
+                carbs={editGoal.macros?.carbs || 0}
+                fats={editGoal.macros?.fat || 0}
+              />
+              <EditIcon onClick={() => onCaloriesOpenClick()} />
+            </div>
             <Macros
               protein={editGoal.macros?.protein || 0}
               carbs={editGoal.macros?.carbs || 0}
               fats={editGoal.macros?.fat || 0}
+              onRowClick={(ev?: React.MouseEvent<HTMLDivElement>) =>
+                macroUnit === 'percent'
+                  ? onDistributionOpenClick(
+                      ev as React.MouseEvent<HTMLDivElement>
+                    )
+                  : onMacrosOpenClick(ev as React.MouseEvent<HTMLDivElement>)
+              }
+              displayEditButton={true}
             />
           </div>
 
-          <div className='edit-header-container'>
-            <Typography variant='h5'>{t('goal.editMacros')}</Typography>
-            <Divider
-              className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`}
+          <div className='macros-edit-tools'>
+            <CustomToggle
+              value={macroUnit}
+              variant='segment'
+              tone='natural'
+              ariaLabel={tGoal('grams')}
+              options={[
+                { value: 'grams', label: tGoal('grams') },
+                { value: 'percent', label: tGoal('percent') },
+              ]}
+              onChange={(value) =>
+                setMacroUnit(value === 'percent' ? 'percent' : 'grams')
+              }
             />
-          </div>
-          <div className='buttons-container'>
-            {editButtons.map((button) => (
-              <CustomButton
-                text={button.label}
-                onClick={button.onClick}
-                icon={button.icon}
-                key={button.key}
-                fullWidth={true}
-              />
-            ))}
+            <Typography
+              variant='caption'
+              className='macros-unit-caption'
+            >
+              {tGoal('macrosUnitCaption')}
+            </Typography>
+            <Typography
+              variant='body2'
+              className='suggested-basis'
+            >
+              {tGoal('suggestedBasis')}
+            </Typography>
+            <div className='suggested-reset-row'>
+              {macrosTouched && (
+                <CustomButton
+                  text={tGoal('reset')}
+                  variant='subtle'
+                  onClick={onResetMacros}
+                  fullWidth={true}
+                />
+              )}
+            </div>
           </div>
         </div>
         <SlideDialog
@@ -649,7 +786,7 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
     )
   }
   return (
-    <div className='page-container edit-goal-container'>
+    <div className='page-container edit-goal-container fill'>
       <CustomStepper
         stages={stages}
         activeStage={activeStage}
@@ -660,6 +797,8 @@ export function EditGoal({ selectedGoal, saveGoal }: EditGoalProps) {
         getIsNextDisabled={getIsNextDisabled}
         onFinish={() => saveGoal(editGoal as Goal)}
         stagesTitles={stagesTitles}
+        layout='fill'
+        progress={firstTime ? 'compact' : 'steps'}
       />
     </div>
   )

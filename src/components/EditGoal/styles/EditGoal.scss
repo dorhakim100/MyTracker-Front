@@ -2,6 +2,88 @@
   padding: 1rem;
   height: 100%;
 
+  &.fill {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+
+    .custom-stepper {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .custom-stepper-stage {
+      height: auto;
+    }
+
+    .animation-container {
+      max-height: 30vh;
+
+      svg {
+        max-height: 30vh;
+      }
+    }
+  }
+
+  .target-stage .target-animation > .custom-button-wrapper {
+    position: absolute;
+    top: 0.35rem;
+    inset-inline-end: 0.35rem;
+    z-index: 1;
+    margin: 0;
+    line-height: 0;
+
+    .info-hint-button {
+      margin: 0;
+    }
+  }
+
+  .target-choice {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  .macros-edit-tools {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-items: center;
+    text-align: center;
+    gap: 0.5rem;
+  }
+
+  .macros-unit-caption {
+    align-self: center;
+    width: 100%;
+    max-width: 36rem;
+    opacity: 0.65;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .suggested-reset-row {
+    min-height: calc(36px + 1rem);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: 0.5rem;
+  }
+
+  .suggested-basis {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.55rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--ink-on-canvas) 14%, transparent);
+    background: color-mix(in srgb, var(--ink-on-canvas) 4%, transparent);
+    line-height: 1.4;
+    margin-block: 0.5rem;
+  }
+
   .custom-stepper-stage {
     height: 420px;
   }
@@ -25,10 +107,10 @@
     // gap: 0.3rem;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-around;
     gap: 0.3rem;
 
-    margin: 1rem 0;
+    margin-bottom: 1rem;
     // width: 100%;
 
     .target-button {
@@ -46,10 +128,28 @@
   .macros-stage-container {
     display: grid;
     // grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-    grid-template-columns: 1fr 1fr;
-    gap: 2em 1rem;
+    // grid-template-columns: 1fr 1fr;
+    gap: 2em;
     margin: 1rem 0;
     // justify-items: center;
+
+    .macros-donut-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      .donut-container {
+        position: relative;
+
+        .edit-button {
+          position: absolute;
+          top: -10px;
+          inset-inline-end: -5px;
+        }
+      }
+      .banner {
+        width: 100%;
+      }
+    }
 
     .edit-header-container {
       grid-column: 1/3;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 
@@ -32,6 +32,7 @@ import { FirstGoalEdit } from './components/FirstGoalEdit/FirstGoalEdit.tsx'
 import { ScreenLoader } from './components/ScreenLoader/ScreenLoader.tsx'
 import { getDefaultsPrefs } from './services/system/system.service.ts'
 import { PwaInstall } from './pages/PwaInstall/PwaInstall.tsx'
+import { InstallBanner } from './components/InstallBanner/InstallBanner.tsx'
 import { TraineeUserCard } from './components/TraineeUserCard/TraineeUserCard.tsx'
 // import { AppHeader } from './components/AppHeader/AppHeader.tsx'
 import { Timer } from './components/Timer/Timer.tsx'
@@ -73,8 +74,11 @@ const fontClasses = ['font-rubik', 'font-heebo', 'font-assistant'] as const
 
 function App() {
   const { i18n } = useTranslation()
-  const { shouldShowInstallGuide, promptInstall, platform, isInstallable } =
+  const { promptInstall, platform, isInstallable, isPwaInstalled } =
     usePwaDetect()
+  const [prefsReady, setPrefsReady] = useState(false)
+  const [bannerDismissed, setBannerDismissed] = useState(false)
+  const installChoice = useRef<'pending' | 'guide' | 'app'>('pending')
 
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
@@ -113,7 +117,7 @@ function App() {
   )
 
   const healthPermited = useSelector(
-    (stateSelector: RootState) => stateSelector.healthModule.permited
+    (stateSelector: RootState) => stateSelector.healthModule.permitted
   )
 
   const googleHealthConnected = useSelector(
@@ -285,11 +289,19 @@ function App() {
   }, [location.pathname])
 
   useEffect(() => {
-    setRemembered()
-  }, [])
-
-  useEffect(() => {
-    loadPrefs()
+    const boot = async () => {
+      await loadPrefs()
+      const loaded = store.getState().systemModule.prefs
+      if (loaded.isDarkMode) document.body.classList.add('dark-mode')
+      else document.body.classList.remove('dark-mode')
+      setPrefsReady(true)
+      try {
+        await setRemembered()
+      } catch (err) {
+        console.log('err', err)
+      }
+    }
+    boot()
   }, [])
 
   useEffect(() => {
@@ -494,14 +506,27 @@ function App() {
     return activeRouteComponent ? <activeRouteComponent.element /> : null
   }
 
-  if (platform !== 'desktop' && shouldShowInstallGuide && isProd && !isNative) {
+  if (!prefsReady) return <div className='boot-blank' />
+
+  if (isFirstLoading) return <ScreenLoader />
+
+  if (installChoice.current === 'pending') {
+    const showGuide =
+      platform !== 'desktop' &&
+      !Capacitor.isNativePlatform() &&
+      isProd &&
+      !isPwaInstalled &&
+      (platform === 'ios' || isInstallable)
+    installChoice.current = showGuide ? 'guide' : 'app'
+  }
+
+  if (installChoice.current === 'guide') {
     return (
       <main
         className={`main ${prefs.isDarkMode ? 'dark-mode' : ''} ${
           prefs.favoriteColor || ''
         }`}
       >
-        {/* <AppHeader /> */}
         <div className=''>
           <PwaInstall
             promptInstall={promptInstall}
@@ -513,11 +538,19 @@ function App() {
     )
   }
 
+  const showInstallBanner =
+    installChoice.current === 'app' &&
+    platform === 'android' &&
+    !Capacitor.isNativePlatform() &&
+    isProd &&
+    !isPwaInstalled &&
+    isInstallable &&
+    !bannerDismissed &&
+    !!user
+
   if (isDashboard) {
     return <TrainerDashboard />
   }
-
-  if (isFirstLoading) return <ScreenLoader />
 
   if ((user && !user.currGoal) || (user && !user.goals.length)) {
     return (
@@ -558,6 +591,12 @@ function App() {
         </SlideAnimation>
       </main>
       <Timer />
+      {showInstallBanner && (
+        <InstallBanner
+          onInstall={promptInstall}
+          onDismiss={() => setBannerDismissed(true)}
+        />
+      )}
       {user && (
         <FixedBottomNavigation
           routes={filteredRoutes}

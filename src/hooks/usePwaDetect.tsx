@@ -10,8 +10,17 @@ type UsePwaDetect = {
   platform: Platform
 }
 
+function readInstalled() {
+  if (typeof window === 'undefined') return false
+  const matchPwa = window.matchMedia?.('(display-mode: standalone)').matches
+  const iosStandalone =
+    typeof navigator !== 'undefined' &&
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  return Boolean(matchPwa || iosStandalone)
+}
+
 export function usePwaDetect(): UsePwaDetect {
-  const [isPwaInstalled, setIsPwaInstalled] = useState<boolean>(false)
+  const [isPwaInstalled, setIsPwaInstalled] = useState<boolean>(readInstalled)
   const [isInstallable, setIsInstallable] = useState<boolean>(false)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const deferredPromptRef = useRef<any>(null)
@@ -23,15 +32,7 @@ export function usePwaDetect(): UsePwaDetect {
 
   useEffect(() => {
     const updatePwaInstalled = () => {
-      const matchPwa =
-        typeof window !== 'undefined' &&
-        window.matchMedia?.('(display-mode: standalone)').matches
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const iosStandalone =
-        typeof navigator !== 'undefined' &&
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (navigator as any).standalone === true // iOS Safari
-      setIsPwaInstalled(Boolean(matchPwa || iosStandalone))
+      setIsPwaInstalled(readInstalled())
     }
 
     updatePwaInstalled()

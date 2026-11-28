@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Card, Typography, Divider } from '@mui/material'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
+import { useShowRpe } from '../../hooks/useShowRpe'
 import { Exercise, Set } from '../../types/exercise/Exercise'
 import { capitalizeFirstLetter, formatTime } from '../../services/util.service'
 import { CustomButton } from '../../CustomMui/CustomButton/CustomButton'
@@ -132,6 +133,7 @@ export function ExerciseCard({
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
+  const showRpe = useShowRpe()
 
   const { traineeUser, user } = useSelector(
     (stateSelector: RootState) => stateSelector.userModule
@@ -216,7 +218,8 @@ export function ExerciseCard({
       icon: <InfoOutlineIcon />,
       onClick: openDetailsDialog,
     },
-    isExpected && {
+    isExpected &&
+      showRpe && {
       title: exerciseInstructions?.sets[0]?.rpe
         ? t('exercise.toggleToRir')
         : t('exercise.toggleToRpe'),

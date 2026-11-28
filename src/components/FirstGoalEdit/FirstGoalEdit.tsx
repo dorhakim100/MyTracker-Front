@@ -1,28 +1,171 @@
+import { useCallback, useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 import { RootState } from '../../store/store.ts'
 import { EditGoal } from '../EditGoal/EditGoal.tsx'
-import { handleFirstGoal } from '../../store/actions/user.actions.ts'
+import { editGoalNs } from '../EditGoal/locals'
+import {
+  refreshLoggedInUser,
+  updateUser,
+} from '../../store/actions/user.actions.ts'
+import {
+  onboardingDraftService,
+  type OnboardingDraft,
+} from '../../services/onboarding/onboarding-draft.service.ts'
+import { weightService } from '../../services/weight/weight.service.ts'
+import { goalService } from '../../services/goal/goal.service.ts'
+import { showErrorMsg } from '../../services/event-bus.service.ts'
+import { DEFAULT_DAILY_STEPS_GOAL } from '../../constants/steps-goal.constants.ts'
+import type { Goal } from '../../types/goal/Goal.ts'
 import './styles/FirstGoalEdit.scss'
 
+const emptyPrefs = {
+  isFixedMenu: false,
+  isRpeRir: false,
+  isWorkoutsPublic: true,
+}
+
 export function FirstGoalEdit() {
+  const { t } = useTranslation()
+  const { t: tGoal } = useTranslation(editGoalNs)
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
-
   const user = useSelector(
     (stateSelector: RootState) => stateSelector.userModule.user
   )
+  const googleHealthConnected = useSelector(
+    (stateSelector: RootState) =>
+      stateSelector.healthModule.googleHealthConnected
+  )
+  const healthPermitted = useSelector(
+    (stateSelector: RootState) => stateSelector.healthModule.permitted
+  )
+  const [draft, setDraft] = useState<OnboardingDraft | null>(null)
 
-  if (user)
-    return (
-      <main
-        className={`main ${prefs.isDarkMode ? 'dark-mode' : ''} ${
-          prefs.favoriteColor || ''
-        }`}
-      >
-        <div className="first-time-edit-goal-container">
-          <EditGoal saveGoal={(goal) => handleFirstGoal(goal, user)} />
-        </div>
-      </main>
-    )
+  useEffect(() => {
+    if (!user?._id) return
+    const load = async () => {
+      const saved = await onboardingDraftService.get(user._id)
+      setDraft(
+        saved || {
+          _id: user._id,
+          stage: 'preferences',
+          prefs: emptyPrefs,
+          body: {},
+          dailyStepsGoal: DEFAULT_DAILY_STEPS_GOAL,
+        }
+      )
+    }
+    load().catch(() => {
+      setDraft({
+        _id: user._id,
+        stage: 'preferences',
+        prefs: emptyPrefs,
+        body: {},
+        dailyStepsGoal: DEFAULT_DAILY_STEPS_GOAL,
+      })
+    })
+  }, [user?._id])
+
+  useEffect(() => {
+    if (!draft?._id) return
+    const timer = setTimeout(() => {
+      onboardingDraftService.save(draft).catch(() => undefined)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [draft])
+
+  const onProgress = useCallback(
+    (progress: {
+      stage: string
+      goal: Partial<Goal>
+      macrosTouched: boolean
+    }) => {
+      setDraft((prev) => (prev ? { ...prev, ...progress } : prev))
+    },
+    []
+  )
+
+  async function onFinish(goal: Goal) {
+    if (!user || !draft?.body.gender) return
+    const showSteps = googleHealthConnected || healthPermitted
+    try {
+      await updateUser({
+        ...user,
+        details: {
+          ...user.details,
+          birthdate: draft.body.birthdate || user.details.birthdate,
+          height: draft.body.height || user.details.height,
+          gender: draft.body.gender,
+          activity: draft.body.activity || user.details.activity,
+          ...(showSteps
+            ? {
+                dailyStepsGoal:
+                  draft.dailyStepsGoal || DEFAULT_DAILY_STEPS_GOAL,
+              }
+            : {}),
+        },
+        isFixedMenu: draft.prefs.isFixedMenu,
+        isRpeRir: draft.prefs.isRpeRir,
+        isWorkoutsPublic: draft.prefs.isWorkoutsPublic,
+      })
+      await weightService.save(
+        weightService.getEmpty({
+          userId: user._id,
+          kg: draft.body.weightKg || 0,
+        })
+      )
+      const savedGoal = await goalService.save({
+        ...goal,
+        _id: draft.savedGoalId || '',
+        userId: user._id,
+        title: goal.title || tGoal('defaultTitle'),
+        startDate: goal.startDate || Date.now(),
+        endDate: undefined,
+      })
+      setDraft((prev) =>
+        prev ? { ...prev, savedGoalId: savedGoal._id } : prev
+      )
+      await refreshLoggedInUser(user._id)
+      await onboardingDraftService.clear(user._id)
+    } catch {
+      showErrorMsg(t('messages.error.updateUser'))
+    }
+  }
+
+  if (!user || !draft) return null
+
+  return (
+    <main
+      className={`main onboarding ${prefs.isDarkMode ? 'dark-mode' : ''} ${
+        prefs.favoriteColor || ''
+      }`}
+    >
+      <div className='first-time-edit-goal-container'>
+        <EditGoal
+          firstTime
+          showSteps={googleHealthConnected || healthPermitted}
+          saveGoal={onFinish}
+          selectedGoal={draft.goal as Goal}
+          initialStage={draft.stage}
+          body={draft.body}
+          onBodyChange={(patch) =>
+            setDraft((prev) =>
+              prev ? { ...prev, body: { ...prev.body, ...patch } } : prev
+            )
+          }
+          draftPrefs={draft.prefs}
+          onDraftPrefsChange={(next) =>
+            setDraft((prev) => (prev ? { ...prev, prefs: next } : prev))
+          }
+          stepsGoal={draft.dailyStepsGoal}
+          onStepsGoalChange={(dailyStepsGoal) =>
+            setDraft((prev) => (prev ? { ...prev, dailyStepsGoal } : prev))
+          }
+          onProgress={onProgress}
+        />
+      </div>
+    </main>
+  )
 }

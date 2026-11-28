@@ -16,7 +16,8 @@ interface PickerSelectProps {
     type?: string
     extra?: string
   }
-  value: number
+  value?: number
+  placeholder?: string
   minWidth?: number
   isAutoWidth?: boolean
   className?: string
@@ -28,6 +29,7 @@ export function PickerSelect({
   openClock,
   option,
   value,
+  placeholder,
   minWidth,
   isAutoWidth = false,
   className,
@@ -62,22 +64,25 @@ export function PickerSelect({
           className={`${prefs.favoriteColor}`}
           labelId={`${option.label}-label`}
           label={option.label}
-          value={value}
+          value={value ?? ''}
           open={false}
           onOpen={() => {}}
           IconComponent={readOnly ? () => null : undefined}
           inputProps={readOnly ? { readOnly: true } : undefined}
-          renderValue={(selected) =>
-            `${selected} ${afterString ? ` ${afterString}` : ''}`
-          }
+          renderValue={(selected) => {
+            if (value === undefined || selected === undefined) {
+              return placeholder || '\u00a0'
+            }
+            return `${selected}${afterString ? ` ${afterString}` : ''}`
+          }}
         >
           <MenuItem
             sx={{
               display: 'none',
             }}
-            value={value}
+            value={value ?? ''}
           >
-            {value}
+            {value ?? placeholder}
           </MenuItem>
         </Select>
       </FormControl>

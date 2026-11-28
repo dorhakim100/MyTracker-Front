@@ -151,7 +151,7 @@ body.dashboard {
   &.primary {
     &.dark-mode {
       .MuiFormLabel-root {
-        background-color: $darker-gray !important;
+        // background-color: $darker-gray !important;
       }
     }
     .MuiInputBase-colorPrimary,

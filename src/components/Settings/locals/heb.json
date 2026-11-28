@@ -12,5 +12,11 @@
   "fixedMenu": "תפריט קבוע",
   "fixedMenuInfoTitle": "תפריט קבוע",
   "fixedMenuInfo": "כשהאפשרות פעילה, האוכל עוקב אחרי תפריט קבוע במקום היומן היומי.",
-  "health": "בריאות"
+  "health": "בריאות",
+  "rpe": "RPE / RIR",
+  "rpeInfoTitle": "RPE / RIR",
+  "rpeInfo": "מציג כמה קשה כל סט אמור להרגיש. שיטות אימון כדי למדוד את עצימות האימון בצורה מדויקת יותר.\nRPE (Rating of Perceived Exertion) - מדרג כמה קשה הסט היה, בסולם של 1 עד 10\nRIR (Reps in Reserve) - מסמן כמה חזרות נוספות נשארו לסט",
+  "publicWorkouts": "אימונים ציבוריים",
+  "publicWorkoutsInfoTitle": "אימונים ציבוריים",
+  "publicWorkoutsInfo": "אפשר לשתף תבניות אימון עם משתמשים אחרים. כיבוי שומר את תבניות האימון שלך פרטיות."
 }

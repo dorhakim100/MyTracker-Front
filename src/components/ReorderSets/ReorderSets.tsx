@@ -9,6 +9,7 @@ import { SetMark } from '../SetMark/SetMark'
 import { PickerSelect } from '../Pickers/PickerSelect'
 import { Exercise, Set } from '../../types/exercise/Exercise'
 import { RootState } from '../../store/store'
+import { useShowRpe } from '../../hooks/useShowRpe'
 import { capitalizeFirstLetter } from '../../services/util.service'
 import './styles/ReorderSets.scss'
 
@@ -29,6 +30,7 @@ export function ReorderSets({
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
+  const showRpe = useShowRpe()
   const side = isExpected ? 'expected' : 'actual'
 
   return (
@@ -87,18 +89,20 @@ export function ReorderSets({
               minWidth={90}
               afterString={t('weight.kg')}
             />
-            <PickerSelect
-              readOnly
-              className={prefs.favoriteColor}
-              openClock={() => undefined}
-              option={{
-                label: set.rpe ? 'RPE' : 'RIR',
-                key: set.rpe ? 'rpe' : 'rir',
-                type: 'number',
-              }}
-              value={set.rpe ? set.rpe[side] || 0 : set.rir?.[side] ?? 2}
-              minWidth={70}
-            />
+            {showRpe && (
+              <PickerSelect
+                readOnly
+                className={prefs.favoriteColor}
+                openClock={() => undefined}
+                option={{
+                  label: set.rpe ? 'RPE' : 'RIR',
+                  key: set.rpe ? 'rpe' : 'rir',
+                  type: 'number',
+                }}
+                value={set.rpe ? set.rpe[side] || 0 : set.rir?.[side] ?? 2}
+                minWidth={70}
+              />
+            )}
             <Checkbox
               className='reorder-set-check'
               checked={Boolean(set.isDone)}

@@ -28,6 +28,8 @@ export interface User {
   trainersIds?: string[]
 
   isFixedMenu?: boolean
+  isRpeRir?: boolean
+  isWorkoutsPublic?: boolean
   activeWorkoutsCount?: number
   streaks?: UserStreaks
 }
@@ -51,6 +53,10 @@ export interface UserStreaks {
   consumed: StreakStat<typeof streakTypes.consumed>
   burned: StreakStat<typeof streakTypes.burned>
 }
+
+export type UserSettings = Partial<
+  Pick<User, 'isFixedMenu' | 'isRpeRir' | 'isWorkoutsPublic'>
+>
 
 export interface UserDetails {
   fullname: string

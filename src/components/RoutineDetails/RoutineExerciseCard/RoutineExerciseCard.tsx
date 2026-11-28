@@ -10,6 +10,7 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import { Exercise, Set } from '../../../types/exercise/Exercise'
 import { RootState } from '../../../store/store'
+import { useShowRpe } from '../../../hooks/useShowRpe'
 import { setTypeOf } from '../../../services/set/set-type'
 import { SetMark } from '../../SetMark/SetMark'
 import { capitalizeFirstLetter } from '../../../services/util.service'
@@ -66,6 +67,7 @@ export function RoutineExerciseCard({
   displayUser,
 }: RoutineExerciseCardProps) {
   // const prefs = useSelector((state: RootState) => state.systemModule.prefs)
+  const showRpe = useShowRpe()
   const favoriteColor = useSelector(
     (state: RootState) => state.systemModule.prefs.favoriteColor
   )
@@ -143,7 +145,9 @@ export function RoutineExerciseCard({
                 <TableCell>{t('set')}</TableCell>
                 <TableCell>{t('weight')}</TableCell>
                 <TableCell>{t('reps')}</TableCell>
-                <TableCell>{usesRpe ? t('rpe') : t('rir')}</TableCell>
+                {showRpe && (
+                  <TableCell>{usesRpe ? t('rpe') : t('rir')}</TableCell>
+                )}
                 <TableCell />
               </TableRow>
             </TableHead>
@@ -173,7 +177,9 @@ export function RoutineExerciseCard({
                         {formatNumber(set.weight?.expected, kg)}
                       </TableCell>
                       <TableCell>{formatNumber(set.reps?.expected)}</TableCell>
-                      <TableCell>{formatNumber(effort?.expected)}</TableCell>
+                      {showRpe && (
+                        <TableCell>{formatNumber(effort?.expected)}</TableCell>
+                      )}
                       <TableCell
                         rowSpan={2}
                         className='set-done-cell'
@@ -210,7 +216,9 @@ export function RoutineExerciseCard({
                         {formatNumber(set.weight?.actual, kg)}
                       </TableCell>
                       <TableCell>{formatNumber(set.reps?.actual)}</TableCell>
-                      <TableCell>{formatNumber(effort?.actual)}</TableCell>
+                      {showRpe && (
+                        <TableCell>{formatNumber(effort?.actual)}</TableCell>
+                      )}
                     </TableRow>
                     {/* {index < sets.length - 1 && (
                       <TableRow className='set-divider'>

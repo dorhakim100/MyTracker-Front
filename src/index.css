@@ -49,9 +49,9 @@ button {
 article {
   outline: none !important;
 }
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+button:where(:not(.MuiButtonBase-root, .custom-button)):focus,
+button:where(:not(.MuiButtonBase-root, .custom-button)):focus-visible {
+  outline: none;
 }
 
 @media (prefers-color-scheme: light) {

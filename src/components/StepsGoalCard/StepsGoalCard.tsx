@@ -38,7 +38,12 @@ function buildStepsGoalValues(currentGoal: number) {
   return values
 }
 
-export function StepsGoalCard() {
+type StepsGoalCardProps = {
+  value?: number
+  onChange?: (value: number) => void
+}
+
+export function StepsGoalCard({ value, onChange }: StepsGoalCardProps = {}) {
   const { t } = useTranslation()
   const prefs = useSelector(
     (storeState: RootState) => storeState.systemModule.prefs
@@ -50,7 +55,8 @@ export function StepsGoalCard() {
     (storeState: RootState) => storeState.systemModule.isNative
   )
 
-  const savedGoal = user?.details?.dailyStepsGoal ?? DEFAULT_DAILY_STEPS_GOAL
+  const savedGoal =
+    value ?? user?.details?.dailyStepsGoal ?? DEFAULT_DAILY_STEPS_GOAL
   const [pickerOpen, setPickerOpen] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -71,16 +77,20 @@ export function StepsGoalCard() {
   }
 
   async function saveGoal(nextGoal: number) {
-    if (!user) {
-      return
-    }
-
     const roundedGoal = Math.round(nextGoal)
     if (
       roundedGoal < MIN_DAILY_STEPS_GOAL ||
       roundedGoal > MAX_DAILY_STEPS_GOAL
     ) {
       showErrorMsg(t('health.stepsGoalInvalid'))
+      return
+    }
+    if (onChange) {
+      onChange(roundedGoal)
+      closePicker()
+      return
+    }
+    if (!user) {
       return
     }
 

@@ -118,10 +118,10 @@ export function ClockPicker({
   })
 
   useEffect(() => {
-    if (columns) return
+    if (columns || !isSaveCancelButtonsVisible) return
     const next = getConvenienceValues(value, isRounded, isAfterValue)
     setPickerValue((prev) => (arePickerValuesEqual(prev, next) ? prev : next))
-  }, [value, isRounded, isAfterValue, columns])
+  }, [value, isRounded, isAfterValue, columns, isSaveCancelButtonsVisible])
 
   useEffect(() => {
     if (isSaveCancelButtonsVisible) return

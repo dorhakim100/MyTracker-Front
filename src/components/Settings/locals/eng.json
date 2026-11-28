@@ -12,5 +12,11 @@
   "fixedMenu": "Fixed menu",
   "fixedMenuInfoTitle": "Fixed menu",
   "fixedMenuInfo": "When this is on, food follows a set menu instead of the daily diary.",
-  "health": "Health"
+  "health": "Health",
+  "rpe": "RPE / RIR",
+  "rpeInfoTitle": "RPE / RIR",
+  "rpeInfo": "Shows how hard each set should feel. Workout methods to better accurate workout intensity.\nRPE (Rating of Perceived Exertion) - rates how hard the set was from a scale of 1-10\nRIR (Reps in Reserve) - marks how many more reps a set had in reserve",
+  "publicWorkouts": "Public workouts",
+  "publicWorkoutsInfoTitle": "Public Workouts",
+  "publicWorkoutsInfo": "Workout templates can be shared with other users. Turn this off to keep your workout templates private."
 }

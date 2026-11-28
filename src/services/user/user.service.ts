@@ -6,7 +6,7 @@ const STORAGE_KEY_REMEMBERED_USER = 'rememberedUser'
 const REMEMBER_STORE = 'remember'
 const REMEMBER_RECORD_ID = STORAGE_KEY_REMEMBERED_USER
 
-import { User, UserDetails } from '../../types/user/User'
+import { User, UserDetails, UserSettings } from '../../types/user/User'
 import { UserCred } from '../../types/userCred/UserCred'
 import { UserFilter } from '../../types/userFilter/UserFilter'
 import { searchService } from '../search/search-service'
@@ -35,6 +35,7 @@ export const userService = {
   getById,
   remove,
   update,
+  updateSettings,
   requestTrainee,
   getRequests,
   updateRequest,
@@ -129,6 +130,15 @@ async function update(user: User) {
 
     delete savedUser.password
     return savedUser
+  } catch (err) {
+    throw err
+  }
+}
+
+async function updateSettings(userId: string, settings: UserSettings) {
+  try {
+    const saved = await httpService.put(`user/${userId}/settings`, settings)
+    return saved as UserSettings
   } catch (err) {
     throw err
   }
@@ -328,6 +338,8 @@ async function saveLoggedinUser(user: User) {
       trainees: user.trainees ?? [],
       trainersIds: user.trainersIds ?? [],
       isFixedMenu: user.isFixedMenu,
+      isRpeRir: user.isRpeRir,
+      isWorkoutsPublic: user.isWorkoutsPublic,
       activeWorkoutsCount: user.activeWorkoutsCount,
       streaks: user.streaks,
       // weights: user.weights ?? [],

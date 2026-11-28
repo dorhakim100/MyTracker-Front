@@ -16,6 +16,7 @@ import { HardnessGauge } from '../HardnessGauge/HardnessGauge'
 import { sessionStatsNs } from './locals'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
+import { useShowRpe } from '../../hooks/useShowRpe'
 import { useEffect, useMemo, useState } from 'react'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
 import {
@@ -53,6 +54,7 @@ export function SessionStats({
 }: SessionStatsProps) {
   const { t } = useTranslation(sessionStatsNs)
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
+  const showRpe = useShowRpe()
 
   const [selectedExercise, setSelectedExercise] =
     useState<ExerciseWithDetails | null>(null)
@@ -339,6 +341,7 @@ export function SessionStats({
                   </span>
                 )}
               </div>
+              {showRpe && (
               <div className='hardness-gauge-container'>
                 <HardnessGauge
                   size='small'
@@ -355,6 +358,7 @@ export function SessionStats({
                     : ''}
                 </Typography>
               </div>
+              )}
             </div>
           ))}
         </div>

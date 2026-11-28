@@ -1,0 +1,10 @@
+.boot-blank {
+  min-height: 100dvh;
+  background: var(--light-paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  .boot-blank {
+    background: $dark-gray;
+  }
+}

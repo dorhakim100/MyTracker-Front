@@ -28,7 +28,7 @@ export function InfoHint({ title, description, className }: InfoHintProps) {
         open={open}
         onClose={() => setOpen(false)}
         title={title}
-        className={className}
+        className={`info-hint-dialog ${className || ''}`}
       >
         <Typography variant='body2'>{description}</Typography>
       </CustomAlertDialog>

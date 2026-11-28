@@ -7,7 +7,7 @@ export const SET_FLIGHTS_CLIMBED = 'SET_FLIGHTS_CLIMBED'
 export const SET_HEALTH_SNAPSHOT = 'SET_HEALTH_SNAPSHOT'
 export const SET_HEALTH_LOADING = 'SET_HEALTH_LOADING'
 export interface HealthState {
-  permited: boolean
+  permitted: boolean
   googleHealthConnected: boolean
   steps: number
   burnedCalories: number
@@ -17,7 +17,7 @@ export interface HealthState {
 }
 
 const initialState: HealthState = {
-  permited: false,
+  permitted: false,
   googleHealthConnected: false,
   steps: 0,
   burnedCalories: 0,
@@ -31,7 +31,7 @@ export function healthReducer(state = initialState, action: any): HealthState {
   let newState = state
   switch (action.type) {
     case SET_PERMITTED:
-      newState = { ...state, permited: action.permited }
+      newState = { ...state, permitted: action.permitted }
       break
     case SET_GOOGLE_HEALTH_CONNECTED:
       newState = {

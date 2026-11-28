@@ -23,6 +23,7 @@ import { showErrorMsg } from '../../services/event-bus.service'
 import { ExerciseChatDialog } from '../ExerciseChatDialog/ExerciseChatDialog'
 import { MessageRole } from '../../types/message/Message'
 import { useChatRole } from '../../hooks/useChatRole'
+import { useShowRpe } from '../../hooks/useShowRpe'
 import Divider from '@mui/material/Divider'
 import { AnimatedWrapper } from '../AnimatedWrapper/AnimatedWrapper'
 import { capacitorService } from '../../services/capacitor.service'
@@ -51,6 +52,7 @@ function Row(props: {
   } = props
   const { t } = useTranslation()
   const [open, setOpen] = React.useState(false)
+  const showRpe = useShowRpe()
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
@@ -183,12 +185,14 @@ function Row(props: {
                     >
                       {t('exercise.reps')}
                     </TableCell>
-                    <TableCell
-                      align='center'
-                      sx={{ width: '30%' }}
-                    >
-                      {sets[0].rpe ? t('exercise.rpe') : t('exercise.rir')}
-                    </TableCell>
+                    {showRpe && (
+                      <TableCell
+                        align='center'
+                        sx={{ width: '30%' }}
+                      >
+                        {sets[0].rpe ? t('exercise.rpe') : t('exercise.rir')}
+                      </TableCell>
+                    )}
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -219,12 +223,14 @@ function Row(props: {
                         >
                           {set.reps.actual}
                         </TableCell>
-                        <TableCell
-                          align='center'
-                          sx={{ width: '30%' }}
-                        >
-                          {set.rpe?.actual ? set.rpe.actual : set.rir?.actual}
-                        </TableCell>
+                        {showRpe && (
+                          <TableCell
+                            align='center'
+                            sx={{ width: '30%' }}
+                          >
+                            {set.rpe?.actual ? set.rpe.actual : set.rir?.actual}
+                          </TableCell>
+                        )}
                       </TableRow>
                     ))}
                 </TableBody>

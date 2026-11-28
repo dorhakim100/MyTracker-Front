@@ -42,3 +42,7 @@ Work PC has GitLab, Figma, and Jira MCPs. Prefer them for tickets, designs, and 
 ## Speed
 
 Working vertical slices > perfect architecture. Reuse existing modules first. No drive-by refactors.
+
+## Logic
+
+Agents do not invent logic on their own. They may suggest a range, gate, or required field in chat, and they write it only after the user asks. Details: `.cursor/rules/no-invented-logic.mdc`.

@@ -15,6 +15,7 @@ import {
 import AddIcon from '@mui/icons-material/Add'
 
 import { RootState, store } from '../../store/store'
+import { useShowRpe } from '../../hooks/useShowRpe'
 import { Set } from '../../types/exercise/Exercise'
 import { ExerciseInstructions } from '../../types/exercise/ExerciseInstructions'
 import { instructionsService } from '../../services/instructions/instructions.service'
@@ -145,6 +146,7 @@ export function ExerciseEditor({
 }: ExerciseEditorProps) {
   const { t } = useTranslation()
   const { t: tEditor } = useTranslation(exerciseEditorNs)
+  const showRpe = useShowRpe()
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
@@ -646,26 +648,30 @@ export function ExerciseEditor({
                         minWidth={pickerWidth + 12}
                         afterString={kg}
                       />
-                      <PickerSelect
-                        className={`${prefs.favoriteColor}`}
-                        openClock={() => {
-                          setPickerOptions({
-                            type: set.rpe ? 'rpe' : 'rir',
-                            isOpen: true,
-                          })
-                          setEditSet({ ...set, index })
-                          setCurrentPickerValue(
+                      {showRpe && (
+                        <PickerSelect
+                          className={`${prefs.favoriteColor}`}
+                          openClock={() => {
+                            setPickerOptions({
+                              type: set.rpe ? 'rpe' : 'rir',
+                              isOpen: true,
+                            })
+                            setEditSet({ ...set, index })
+                            setCurrentPickerValue(
+                              set.rpe ? set.rpe.actual : set.rir?.actual ?? 2
+                            )
+                          }}
+                          option={{
+                            label: set.rpe ? 'RPE' : 'RIR',
+                            key: set.rpe ? 'rpe' : 'rir',
+                            type: 'number',
+                          }}
+                          value={
                             set.rpe ? set.rpe.actual : set.rir?.actual ?? 2
-                          )
-                        }}
-                        option={{
-                          label: set.rpe ? 'RPE' : 'RIR',
-                          key: set.rpe ? 'rpe' : 'rir',
-                          type: 'number',
-                        }}
-                        value={set.rpe ? set.rpe.actual : set.rir?.actual ?? 2}
-                        minWidth={pickerWidth}
-                      />
+                          }
+                          minWidth={pickerWidth}
+                        />
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -767,12 +773,14 @@ export function ExerciseEditor({
                 >
                   {t('exercise.weight')}
                 </Typography>
-                <Typography
-                  variant='h6'
-                  className='bold-header'
-                >
-                  {exercise.sets[0]?.rpe ? 'RPE' : 'RIR'}
-                </Typography>
+                {showRpe && (
+                  <Typography
+                    variant='h6'
+                    className='bold-header'
+                  >
+                    {exercise.sets[0]?.rpe ? 'RPE' : 'RIR'}
+                  </Typography>
+                )}
               </div>
             )}
             {exercise.sets &&
@@ -857,6 +865,7 @@ export function ExerciseEditor({
                               afterString={t('weight.kg')}
                             />
                           </div>
+                          {showRpe && (
                           <div className='rpe-rir-container'>
                             <PickerSelect
                               className={`${prefs.favoriteColor}`}
@@ -885,6 +894,7 @@ export function ExerciseEditor({
                               }
                             />
                           </div>
+                          )}
                           <div className='badges-container'>
                             {!isExpected && renderDoneControl(set, index)}
                           </div>

@@ -5,6 +5,16 @@
   flex-wrap: wrap;
 }
 
+.macros.clickable .banner {
+  cursor: pointer;
+
+  .custom-button-wrapper {
+    button {
+      padding: 0;
+    }
+  }
+}
+
 .macros .banner .swatch-macro-container {
   display: flex;
   align-items: center;

@@ -15,6 +15,63 @@
     min-height: calc(100vh - 375px);
   }
 
+  &.fill {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    justify-items: stretch;
+    // Title, divider, stage, footer. The stage is the only flexible row.
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+
+    > .custom-stepper-title {
+      grid-row: 1;
+    }
+
+    > .divider {
+      grid-row: 2;
+    }
+
+    > .custom-stepper-stage {
+      grid-row: 3;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      height: auto;
+      overflow: visible;
+
+      > * {
+        width: 100%;
+      }
+    }
+
+    > .custom-stepper-footer {
+      grid-row: 4;
+      width: 100%;
+    }
+  }
+
+  .stepper-compact {
+    display: grid;
+    gap: 0.4rem;
+
+    .stepper-count {
+      text-align: center;
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+
+    .stepper-progress {
+      height: 4px;
+      border-radius: 99px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+
+      .MuiLinearProgress-bar {
+        background: var(--accent);
+        transition: transform 280ms ease;
+      }
+    }
+  }
+
   &.rtl {
     .MuiStepConnector-root {
       left: calc(50% + 20px);
@@ -31,5 +88,11 @@
       grid-template-columns: 1fr 1fr;
       gap: 0.5rem;
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-stepper .stepper-progress .MuiLinearProgress-bar {
+    transition: none;
   }
 }

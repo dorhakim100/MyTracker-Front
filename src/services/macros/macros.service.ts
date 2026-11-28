@@ -54,6 +54,37 @@ export function calculateFatFromCalories(calories: number): number {
   return Math.abs(Math.round(calories / CALORIES_PER_GRAM.fats))
 }
 
+const PROTEIN_GRAMS_PER_KG = { lose: 2.5, maintain: 2.4, gain: 2.2 } as const
+const FAT_SHARE_OF_REMAINING = 0.4
+
+// Lose is 2.5g per kg, maintain 2.4, gain 2.2.
+// Of the calories left, 40% go to fat and the rest to carbs.
+export function suggestMacros(
+  calories: number,
+  weightKg = 0,
+  target: 'lose' | 'maintain' | 'gain' = 'maintain'
+) {
+  const safe = Number.isFinite(calories) ? Math.max(0, Math.round(calories)) : 0
+  const weight = Number.isFinite(weightKg) ? Math.max(0, weightKg) : 0
+  const proteinPerKg = PROTEIN_GRAMS_PER_KG[target]
+  const protein = weight
+    ? Math.min(Math.round(weight * proteinPerKg), Math.floor(safe / 4))
+    : Math.round(
+        (safe * (target === 'gain' ? 0.25 : 0.3)) / CALORIES_PER_GRAM.protein
+      )
+  const remaining = Math.max(0, safe - protein * CALORIES_PER_GRAM.protein)
+  const fat = Math.round(
+    (remaining * FAT_SHARE_OF_REMAINING) / CALORIES_PER_GRAM.fats
+  )
+  const carbs = Math.max(
+    0,
+    Math.round(
+      (remaining - fat * CALORIES_PER_GRAM.fats) / CALORIES_PER_GRAM.carbs
+    )
+  )
+  return { protein, carbs, fat }
+}
+
 export function calculateCaloriesFromMacros(
   macros: MacrosInGrams
 ): MacroCaloriesBreakdown {

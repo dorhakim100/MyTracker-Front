@@ -1,0 +1,43 @@
+.about-you-container {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.4rem, 2vh, 1rem);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  // The slide wrapper clips with overflow: hidden. A full-width row's
+  // border sits on that edge and gets shaved off, so keep it inside.
+  padding-inline: 2px;
+  min-height: 0;
+  text-align: start;
+
+  .about-you-date {
+    display: grid;
+    grid-template-columns: auto minmax(8.5rem, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .about-you-date-label,
+  .about-you-date-value {
+    text-align: start;
+  }
+
+  .about-you-date-value {
+    min-height: 1.5em;
+  }
+
+  .about-you-measures {
+    display: flex;
+    gap: 0.25rem;
+
+    .picker-select {
+      width: 100%;
+    }
+  }
+
+  .about-you-activity {
+    display: grid;
+    gap: 0.75rem;
+  }
+}

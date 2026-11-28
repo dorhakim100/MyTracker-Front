@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import Stepper from '@mui/material/Stepper'
 import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
+import LinearProgress from '@mui/material/LinearProgress'
 import Divider from '@mui/material/Divider'
 import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt'
 
@@ -29,6 +30,8 @@ interface CustomStepperProps<TStage extends string = string> {
   footerClassName?: string
   direction?: number
   stagesTitles?: string[]
+  layout?: 'default' | 'fill'
+  progress?: 'steps' | 'compact'
 }
 
 export function CustomStepper<TStage extends string = string>({
@@ -47,6 +50,8 @@ export function CustomStepper<TStage extends string = string>({
   footerClassName,
   direction = 1,
   stagesTitles,
+  layout = 'default',
+  progress = 'steps',
 }: CustomStepperProps<TStage>) {
   const { t } = useTranslation()
   finishText = t('common.save')
@@ -90,9 +95,9 @@ export function CustomStepper<TStage extends string = string>({
 
   return (
     <div
-      className={`custom-stepper ${className || ''} ${
-        prefs.lang === 'he' ? 'rtl' : ''
-      }`}
+      className={`custom-stepper ${layout === 'fill' ? 'fill' : ''} ${
+        className || ''
+      } ${prefs.lang === 'he' ? 'rtl' : ''}`}
     >
       {resolvedTitle && (
         <>
@@ -117,21 +122,37 @@ export function CustomStepper<TStage extends string = string>({
       </div>
 
       <div className={`custom-stepper-footer ${footerClassName || ''}`}>
-        <Stepper
-          activeStep={activeIndex}
-          alternativeLabel
-          className={`stepper ${prefs.isDarkMode ? 'dark-mode' : ''} ${
-            prefs.favoriteColor || ''
-          }`}
-        >
-          {stages.map((stage, index) => (
-            <Step key={stage}>
-              <StepLabel>
-                {stagesTitles?.[index] || capitalizeFirstLetter(stage)}
-              </StepLabel>
-            </Step>
-          ))}
-        </Stepper>
+        {progress === 'compact' ? (
+          <div className='stepper-compact'>
+            <span
+              className='stepper-count'
+              dir='ltr'
+            >
+              {activeIndex + 1} / {stages.length}
+            </span>
+            <LinearProgress
+              variant='determinate'
+              value={((activeIndex + 1) / stages.length) * 100}
+              className='stepper-progress'
+            />
+          </div>
+        ) : (
+          <Stepper
+            activeStep={activeIndex}
+            alternativeLabel
+            className={`stepper ${prefs.isDarkMode ? 'dark-mode' : ''} ${
+              prefs.favoriteColor || ''
+            }`}
+          >
+            {stages.map((stage, index) => (
+              <Step key={stage}>
+                <StepLabel>
+                  {stagesTitles?.[index] || capitalizeFirstLetter(stage)}
+                </StepLabel>
+              </Step>
+            ))}
+          </Stepper>
+        )}
 
         <div className='buttons-container'>
           <CustomButton

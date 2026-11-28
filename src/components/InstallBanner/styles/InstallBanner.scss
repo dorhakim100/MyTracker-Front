@@ -1,0 +1,47 @@
+.install-banner-container {
+  position: fixed;
+  z-index: 30;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.55rem 0.55rem 0.9rem;
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+  border-radius: 0.85rem;
+  background: var(--canvas-color);
+  color: var(--ink-on-canvas);
+  animation: install-banner-in 220ms ease-out;
+
+  .install-banner-label {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+  }
+
+  .install-banner-dismiss {
+    min-width: auto;
+  }
+}
+
+html.dark-mode .install-banner-container {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+@keyframes install-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .install-banner-container {
+    animation: none;
+  }
+}

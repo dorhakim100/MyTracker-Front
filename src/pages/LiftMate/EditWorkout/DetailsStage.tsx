@@ -17,6 +17,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import { ExpectedActual } from '../../../types/expectedActual/ExpectedActual'
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline'
 import { CustomButton } from '../../../CustomMui/CustomButton/CustomButton'
+import { useShowRpe } from '../../../hooks/useShowRpe'
 import { ExerciseDetails } from '../../../components/ExerciseDetails/ExerciseDetails'
 import { CustomSelect } from '../../../CustomMui/CustomSelect/CustomSelect'
 import { ExerciseEditor } from '../../../components/ExerciseEditor/ExerciseEditor'
@@ -66,6 +67,7 @@ export function DetailsStage({
   onInstructionsFilterChange,
   setInstructions,
 }: DetailsStageProps) {
+  const showRpe = useShowRpe()
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
@@ -262,16 +264,21 @@ export function DetailsStage({
                 />
                 <h4>{capitalizeFirstLetter(exerciseDetails.name)}</h4>
 
-                <CustomToggle
-                  options={RPE_RIR_TOGGLE_OPTIONS}
-                  value={exercise.sets[0]?.rpe ? 'rpe' : 'rir'}
-                  onChange={(value) => {
-                    onSwitchRpeRir(exercise.exerciseId, value as 'rpe' | 'rir')
-                  }}
-                  className={`rpe-rir-toggle ${
-                    prefs.isDarkMode ? 'dark-mode' : ''
-                  }`}
-                />
+                {showRpe && (
+                  <CustomToggle
+                    options={RPE_RIR_TOGGLE_OPTIONS}
+                    value={exercise.sets[0]?.rpe ? 'rpe' : 'rir'}
+                    onChange={(value) => {
+                      onSwitchRpeRir(
+                        exercise.exerciseId,
+                        value as 'rpe' | 'rir'
+                      )
+                    }}
+                    className={`rpe-rir-toggle ${
+                      prefs.isDarkMode ? 'dark-mode' : ''
+                    }`}
+                  />
+                )}
               </div>
 
               <ExerciseEditor

@@ -20,7 +20,7 @@ import {
 
 import { UserFilter } from '../../types/userFilter/UserFilter'
 import { UserCred } from '../../types/userCred/UserCred'
-import { User } from '../../types/user/User'
+import { User, UserSettings } from '../../types/user/User'
 import { Item } from '../../types/item/Item'
 import { Log } from '../../types/log/Log'
 import { LoggedToday } from '../../types/loggedToday/LoggedToday'
@@ -212,6 +212,45 @@ export async function updateUser(userToUpdate: User) {
   }
 }
 
+export async function updateUserSettings(
+  userId: string,
+  settings: UserSettings
+) {
+  try {
+    const saved = await userService.updateSettings(userId, settings)
+    const { user, traineeUser, trainees } = store.getState().userModule
+
+    if (user?._id === userId) {
+      store.dispatch({
+        type: SET_USER,
+        user: { ...user, ...saved },
+      })
+    }
+
+    if (traineeUser?._id === userId) {
+      setTraineeUser({ ...traineeUser, ...saved })
+    }
+
+    const traineeIdx = trainees.findIndex((trainee) => trainee._id === userId)
+    if (traineeIdx !== -1) {
+      const next = [...trainees]
+      next[traineeIdx] = { ...next[traineeIdx], ...saved }
+      setTrainees(next)
+    }
+
+    return saved
+  } catch (err) {
+    throw err
+  }
+}
+
+export async function refreshLoggedInUser(userId: string) {
+  const fresh = await userService.getById(userId)
+  const saved = await userService.saveLoggedinUser(fresh)
+  store.dispatch({ type: SET_USER, user: saved })
+  return saved
+}
+
 export function optimisticUpdateUser(userToUpdate: User) {
   store.dispatch({
     type: SET_USER,
@@ -320,13 +359,14 @@ export async function setRemembered() {
   try {
     setIsFirstLoading(true)
     const remembered = await userService.getRememberedUser()
+    const restored = remembered || (await userService.getLoggedinUser())
 
-    if (!remembered) return
+    if (!restored) return
 
     const user = {
-      ...remembered,
+      ...restored,
       meals:
-        remembered?.meals.map((meal: Meal) => mealService.modifyMeal(meal)) ||
+        restored.meals?.map((meal: Meal) => mealService.modifyMeal(meal)) ||
         [],
     }
 

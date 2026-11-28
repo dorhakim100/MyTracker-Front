@@ -1,3 +1,13 @@
 .info-hint-container {
   display: inline-flex;
 }
+
+.info-hint-dialog {
+  text-align: start;
+
+  .dialog-content,
+  .MuiDialogTitle-root {
+    text-align: start;
+    white-space: pre-line;
+  }
+}

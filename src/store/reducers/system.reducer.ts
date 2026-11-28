@@ -46,7 +46,7 @@ const initialState: SystemState = {
   isAddModal: false,
   isAccessibility: false,
   isPrefs: false,
-  isFirstLoading: false,
+  isFirstLoading: true,
   isModal: false,
   modalMessage: '',
   slideDirection: 1,
