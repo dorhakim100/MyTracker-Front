@@ -152,10 +152,7 @@ export function FixedBottomNavigation(props: {
     setIsAddModal(false)
   }
 
-  async function onSearchClick(ev: React.MouseEvent<HTMLButtonElement>) {
-    ev.stopPropagation()
-    ev.preventDefault()
-
+  async function onSearchClick() {
     setModalType(modalTypes.search)
     setSearchModalOpen(true)
     setIsAddModal(false)
