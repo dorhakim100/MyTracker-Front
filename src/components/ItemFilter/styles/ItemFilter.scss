@@ -117,55 +117,5 @@
 
   .search-container.dark-mode {
     background: var(--canvas-color);
-
-    .custom-select {
-      .MuiFormLabel-root {
-        background-color: $darker-gray !important;
-      }
-
-      &.blue {
-        .MuiFormLabel-root {
-          background-color: $darker-gray-blue !important;
-        }
-      }
-
-      &.green {
-        .MuiFormLabel-root {
-          background-color: $darker-gray-green !important;
-        }
-      }
-
-      &.yellow {
-        .MuiFormLabel-root {
-          background-color: $darker-gray-yellow !important;
-        }
-      }
-
-      &.red {
-        .MuiFormLabel-root {
-          background-color: $darker-gray-red !important;
-        }
-      }
-      &.orange {
-        .MuiFormLabel-root {
-          background-color: $darker-gray-orange !important;
-        }
-      }
-      &.purple {
-        .MuiFormLabel-root {
-          background-color: $darker-gray-purple !important;
-        }
-      }
-      &.pink {
-        .MuiFormLabel-root {
-          background-color: $darker-gray-pink !important;
-        }
-      }
-      &.deepPurple {
-        .MuiFormLabel-root {
-          background-color: $darker-gray-deep-purple !important;
-        }
-      }
-    }
   }
 }

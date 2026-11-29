@@ -135,25 +135,34 @@ body.dashboard {
   }
 }
 
+.MuiInputBase-root {
+  text-align: center;
+}
+
 .custom-select,
-.MuiInputBase-root,
 .picker-select {
   text-align: center;
-  &.picker-select {
-  }
+
+  // The notch cuts the border, so the label stays clear and takes whatever
+  // surface is behind it (page canvas, dialog, card, or wash).
   .MuiFormLabel-root {
-    padding: 0 5px;
+    padding: 0;
     font-weight: 700;
     letter-spacing: 0.3px;
     font-size: 14px;
-    background-color: $canvas-color !important;
+    background-color: transparent !important;
   }
-  &.primary {
-    &.dark-mode {
-      .MuiFormLabel-root {
-        // background-color: $darker-gray !important;
-      }
+
+  .MuiOutlinedInput-notchedOutline {
+    legend > span {
+      padding-inline: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.225px;
     }
+  }
+
+  &.primary {
     .MuiInputBase-colorPrimary,
     .MuiSelect-root {
       &.Mui-focused {
@@ -165,12 +174,6 @@ body.dashboard {
   }
 
   &.blue {
-    &.dark-mode {
-      .MuiFormLabel-root {
-        background-color: $darker-gray-blue !important;
-      }
-    }
-
     .MuiOutlinedInput-root {
       &.Mui-focused {
         fieldset {
@@ -181,11 +184,6 @@ body.dashboard {
   }
 
   &.green {
-    &.dark-mode {
-      .MuiFormLabel-root {
-        background-color: $darker-gray-green !important;
-      }
-    }
     .MuiOutlinedInput-root {
       &.Mui-focused {
         fieldset {
@@ -196,11 +194,6 @@ body.dashboard {
   }
 
   &.yellow {
-    &.dark-mode {
-      .MuiFormLabel-root {
-        background-color: $darker-gray-yellow !important;
-      }
-    }
     .MuiOutlinedInput-root {
       &.Mui-focused {
         fieldset {
@@ -210,11 +203,6 @@ body.dashboard {
     }
   }
   &.red {
-    &.dark-mode {
-      .MuiFormLabel-root {
-        background-color: $darker-gray-red !important;
-      }
-    }
     .MuiOutlinedInput-root {
       &.Mui-focused {
         fieldset {
@@ -224,11 +212,6 @@ body.dashboard {
     }
   }
   &.orange {
-    &.dark-mode {
-      .MuiFormLabel-root {
-        background-color: $darker-gray-orange !important;
-      }
-    }
     .MuiOutlinedInput-root {
       &.Mui-focused {
         fieldset {
@@ -238,11 +221,6 @@ body.dashboard {
     }
   }
   &.purple {
-    &.dark-mode {
-      .MuiFormLabel-root {
-        background-color: $darker-gray-purple !important;
-      }
-    }
     .MuiOutlinedInput-root {
       &.Mui-focused {
         fieldset {
@@ -251,20 +229,7 @@ body.dashboard {
       }
     }
   }
-  &.deepPurple {
-    &.dark-mode {
-      .MuiFormLabel-root {
-        background-color: $darker-gray-deep-purple !important;
-      }
-    }
-  }
   &.pink {
-    &.dark-mode {
-      .MuiFormLabel-root {
-        background-color: $darker-gray-pink !important;
-      }
-    }
-
     .MuiOutlinedInput-root {
       &.Mui-focused {
         fieldset {
@@ -274,11 +239,6 @@ body.dashboard {
     }
   }
   &.deepPurple {
-    &.dark-mode {
-      .MuiFormLabel-root {
-        background-color: $dark-gray-deep-purple !important;
-      }
-    }
     .MuiOutlinedInput-root {
       &.Mui-focused {
         fieldset {
@@ -289,60 +249,34 @@ body.dashboard {
   }
 }
 
-.slide-dialog-content:not(:has(.item-search)):not(
-    :has(.edit-workout-container)
-  ) {
-  .custom-select,
-  .MuiInputBase-root,
-  .picker-select {
-    &.dark-mode {
-      &.primary {
-        .MuiFormLabel-root {
-          background-color: $dark-gray !important;
-        }
-      }
-      &.blue {
-        .MuiFormLabel-root {
-          background-color: $dark-gray-blue !important;
-        }
-      }
-      &.green {
-        .MuiFormLabel-root {
-          background-color: $dark-gray-green !important;
-        }
-      }
-      &.yellow {
-        .MuiFormLabel-root {
-          background-color: $dark-gray-yellow !important;
-        }
-      }
-      &.red {
-        .MuiFormLabel-root {
-          background-color: $dark-gray-red !important;
-        }
-      }
-      &.orange {
-        .MuiFormLabel-root {
-          background-color: $dark-gray-orange !important;
-        }
-      }
-      &.purple {
-        .MuiFormLabel-root {
-          background-color: $dark-gray-purple !important;
-        }
-      }
-      &.deepPurple {
-        .MuiFormLabel-root {
-          background-color: $dark-gray-deep-purple !important;
-        }
-      }
-      &.pink {
-        .MuiFormLabel-root {
-          background-color: $dark-gray-pink !important;
-        }
-      }
-    }
-  }
+body:not(.dark-mode) .custom-select .MuiFormLabel-root,
+body:not(.dark-mode) .picker-select .MuiFormLabel-root {
+  color: var(--accent-ink) !important;
+}
+
+body.dark-mode .custom-select:not(.variant-thin) .MuiInputBase-root,
+body.dark-mode .picker-select .MuiInputBase-root {
+  outline: none !important;
+}
+
+body.dark-mode .custom-select:not(.variant-thin) .MuiOutlinedInput-notchedOutline,
+body.dark-mode .picker-select .MuiOutlinedInput-notchedOutline {
+  border-color: color-mix(
+    in srgb,
+    var(--accent) var(--chrome-ring),
+    transparent
+  );
+}
+
+body.dark-mode
+  .custom-select:not(.variant-thin)
+  .MuiOutlinedInput-root:hover
+  .MuiOutlinedInput-notchedOutline,
+body.dark-mode
+  .picker-select
+  .MuiOutlinedInput-root:hover
+  .MuiOutlinedInput-notchedOutline {
+  border-color: color-mix(in srgb, var(--accent) 68%, transparent);
 }
 
 .custom-select.variant-thin {

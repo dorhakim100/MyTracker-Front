@@ -142,6 +142,7 @@ export async function duplicateWorkout(
     savedWorkout = await workoutService.save(workoutToDuplicate)
 
     let timesPerWeek: number | undefined
+    let weekNumber: number | undefined
     if (workout._id) {
       const weekNumberDoneStatuses =
         await instructionsService.getWeekNumberDone(workout._id)
@@ -156,6 +157,7 @@ export async function duplicateWorkout(
 
       if (instructions && savedWorkout && savedWorkout._id) {
         timesPerWeek = instructions.timesPerWeek
+        weekNumber = 1
         const duplicatedInstructions = duplicateInstructionsData(
           instructions,
           savedWorkout._id
@@ -172,6 +174,7 @@ export async function duplicateWorkout(
       isNewInstructions: true,
       timesPerWeek,
       doneTimes: 0,
+      weekNumber,
     }
 
     store.dispatch({

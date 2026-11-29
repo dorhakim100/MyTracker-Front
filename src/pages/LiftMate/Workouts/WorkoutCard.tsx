@@ -286,12 +286,19 @@ export function WorkoutCard({
           onClick={onOpenRoutine}
         >
           <div className='header-container'>
-            <MarqueeText
-              variant='h6'
-              className='workout-name'
-            >
-              {workout.name}
-            </MarqueeText>
+            <div className='workout-title'>
+              <MarqueeText
+                variant='h6'
+                className='workout-name'
+              >
+                {workout.name}
+              </MarqueeText>
+              {workout.weekNumber != null && (
+                <span className='workout-week'>
+                  {t('workout.week')} {workout.weekNumber}
+                </span>
+              )}
+            </div>
             <span className='workout-unread'>
               <ChatUnreadBadge
                 count={getWorkoutCount(workout._id)}

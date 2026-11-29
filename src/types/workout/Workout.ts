@@ -12,6 +12,7 @@ export interface Workout {
 
   doneTimes?: number
   timesPerWeek?: number
+  weekNumber?: number | null
   instructionExerciseIds?: string[]
   instructionExercises?: Exercise[]
 }
