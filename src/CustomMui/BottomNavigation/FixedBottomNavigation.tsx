@@ -146,13 +146,22 @@ export function FixedBottomNavigation(props: {
     }
   }, [activeRoute, filteredRoutes])
 
-  async function onAiClick() {
+  async function onAiClick(ev: React.MouseEvent) {
+    ev.stopPropagation()
+    ev.preventDefault()
+
+    capacitorService.vibrate('Light')
+
     setModalType(modalTypes.ai)
     setSearchModalOpen(true)
     setIsAddModal(false)
   }
 
-  async function onSearchClick() {
+  async function onSearchClick(ev: React.MouseEvent) {
+    ev.stopPropagation()
+    ev.preventDefault()
+    capacitorService.vibrate('Light')
+
     setModalType(modalTypes.search)
     setSearchModalOpen(true)
     setIsAddModal(false)
