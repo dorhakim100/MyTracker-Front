@@ -328,6 +328,7 @@ export function WorkoutSession({
         ...instructionsService.getEmptySet(),
         setIndex: 0,
         userId: sessionDay.workout.forUserId || '',
+        isDuringWorkout: true,
       }
       const newExercises = isExerciseAlreadyAdded
         ? instructions.exercises.filter(
