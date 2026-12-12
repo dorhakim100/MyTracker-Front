@@ -1,5 +1,6 @@
 import { apps } from '../assets/config/apps'
 import { BODY_PARTS } from '../assets/config/body-parts'
+import { EQUIPMENT_GROUPS } from '../assets/config/equipments'
 import { Route } from '../assets/routes/routes'
 import { LineChartRangeKey } from '../components/LineChart/LineChartControls'
 import { App } from '../types/app/App'
@@ -542,4 +543,10 @@ export function muscleColor(id: string, isDarkMode: boolean) {
   const color = CHART_COLORS[id]
   if (!color) return 'var(--ink-on-canvas)'
   return isDarkMode ? color.dark : color.light
+}
+
+export function equipmentColor(id: string, isDarkMode: boolean) {
+  const group = EQUIPMENT_GROUPS.find((item) => item.id === id)
+  if (!group) return 'var(--ink-on-canvas)'
+  return isDarkMode ? group.color.dark : group.color.light
 }

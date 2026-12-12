@@ -44,11 +44,13 @@ async function getWeek(forUserId: string, mode: WeekMode) {
 
 async function getDistribution(
   forUserId: string,
-  timeframe: DistributionTimeframe
+  timeframe: DistributionTimeframe,
+  by: 'muscle' | 'equipment' = 'muscle'
 ) {
   return httpService.get(`${KEY}/distribution`, {
     forUserId,
     timeframe,
     includePrevious: false,
+    by,
   }) as Promise<DistributionSummary>
 }

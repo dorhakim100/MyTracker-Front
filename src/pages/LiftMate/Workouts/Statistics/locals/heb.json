@@ -5,6 +5,8 @@
   "last7": "7 ימים אחרונים",
   "muscleDistribution": "התפלגות שרירים",
   "muscleDistributionHint": "איך הסטים מתחלקים בין קבוצות השרירים",
+  "equipmentDistribution": "התפלגות ציוד",
+  "equipmentDistributionHint": "איך הסטים מתחלקים בין סוגי הציוד",
   "loadFailed": "לא הצלחנו לטעון את הסטטיסטיקה",
   "weekRecords": "שיאים השבוע",
   "doneRoutines": "אימונים השבוע"

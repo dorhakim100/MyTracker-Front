@@ -1,0 +1,23 @@
+{
+  "allEquipment": "כל הציוד",
+  "clearSelection": "נקה ציוד",
+  "thisWeek": "השבוע",
+  "year": "שנה",
+  "all": "הכל",
+  "routines": "שגרות",
+  "exercises": "תרגילים",
+  "volume": "נפח",
+  "weight": "משקל",
+  "sets": "סטים",
+  "kg": "{{value}} ק״ג",
+  "loadFailed": "לא הצלחנו לטעון את התפלגות הציוד",
+  "loadWorkoutFailed": "לא הצלחנו לפתוח את השגרה",
+  "barbell": "מוט",
+  "dumbbell": "משקולת יד",
+  "machine": "מכונה",
+  "smith": "סמית'",
+  "cable": "כבל",
+  "bodyweight": "משקל גוף",
+  "bands": "גומיות",
+  "kettlebell": "קטלבל"
+}

@@ -25,6 +25,7 @@ import { exerciseImage } from '../../../../assets/config/exercise-image'
 import { statisticsNs } from './locals'
 import { WeekStrip } from './WeekStrip/WeekStrip'
 import { MuscleDistribution } from './MuscleDistribution/MuscleDistribution'
+import { EquipmentDistribution } from './EquipmentDistribution/EquipmentDistribution'
 import './locals'
 import {
   capitalizeFirstLetter,
@@ -101,8 +102,25 @@ export function Statistics({ forUserId }: StatisticsProps) {
   const [mode, setMode] = useState<WeekMode | null>(null)
   const [summary, setSummary] = useState<WeekSummary | null>(null)
   const [loading, setLoading] = useState(true)
-  const [distributionOpen, setDistributionOpen] = useState(false)
+  const [distributionOpen, setDistributionOpen] = useState<
+    'muscle' | 'equipment' | null
+  >(null)
   const [record, setRecord] = useState<ExerciseWeekRecords | null>(null)
+
+  const pages = [
+    {
+      id: 'muscle-distribution' as const,
+      image: '/muscles/all.webp',
+      title: t('muscleDistribution'),
+      hint: t('muscleDistributionHint'),
+    },
+    {
+      id: 'equipment-distribution' as const,
+      image: '/equipments/all.jpg',
+      title: t('equipmentDistribution'),
+      hint: t('equipmentDistributionHint'),
+    },
+  ]
 
   useEffect(() => {
     if (!forUserId) return
@@ -228,18 +246,18 @@ export function Statistics({ forUserId }: StatisticsProps) {
         className={`statistics-pages ${prefs.isDarkMode ? 'dark-mode' : ''}`}
         variant='card'
         isLoading={loading}
-        skeletonCount={1}
-        items={[{ id: 'muscle-distribution' }]}
+        skeletonCount={2}
+        items={pages}
         getKey={(item) => item.id}
-        renderLeft={() => (
+        renderLeft={(item) => (
           <img
             className='page-row-image'
-            src='/muscles/all.webp'
+            src={item.image}
             alt=''
           />
         )}
-        renderPrimaryText={() => t('muscleDistribution')}
-        renderSecondaryText={() => t('muscleDistributionHint')}
+        renderPrimaryText={(item) => item.title}
+        renderSecondaryText={(item) => item.hint}
         renderRight={() => (
           <div className='chevron-container'>
             <Chevron
@@ -248,7 +266,11 @@ export function Statistics({ forUserId }: StatisticsProps) {
             />
           </div>
         )}
-        onItemClick={() => setDistributionOpen(true)}
+        onItemClick={(item) =>
+          setDistributionOpen(
+            item.id === 'equipment-distribution' ? 'equipment' : 'muscle'
+          )
+        }
       />
       {records.length > 0 && (
         <div className='week-records-container'>
@@ -306,11 +328,18 @@ export function Statistics({ forUserId }: StatisticsProps) {
       )}
 
       <SlideDialog
-        open={distributionOpen}
-        onClose={() => setDistributionOpen(false)}
+        open={distributionOpen === 'muscle'}
+        onClose={() => setDistributionOpen(null)}
         title={t('muscleDistribution')}
         type='full'
         component={<MuscleDistribution forUserId={forUserId} />}
+      />
+      <SlideDialog
+        open={distributionOpen === 'equipment'}
+        onClose={() => setDistributionOpen(null)}
+        title={t('equipmentDistribution')}
+        type='full'
+        component={<EquipmentDistribution forUserId={forUserId} />}
       />
       <SlideDialog
         open={Boolean(record)}

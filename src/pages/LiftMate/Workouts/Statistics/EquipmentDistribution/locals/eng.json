@@ -1,0 +1,23 @@
+{
+  "allEquipment": "All equipment",
+  "clearSelection": "Clear equipment",
+  "thisWeek": "This week",
+  "year": "Year",
+  "all": "All",
+  "routines": "Routines",
+  "exercises": "Exercises",
+  "volume": "Volume",
+  "weight": "Weight",
+  "sets": "Sets",
+  "kg": "{{value}} kg",
+  "loadFailed": "Could not load equipment distribution",
+  "loadWorkoutFailed": "Could not open this routine",
+  "barbell": "Barbell",
+  "dumbbell": "Dumbbell",
+  "machine": "Machine",
+  "smith": "Smith",
+  "cable": "Cable",
+  "bodyweight": "Bodyweight",
+  "bands": "Bands",
+  "kettlebell": "Kettlebell"
+}

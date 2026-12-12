@@ -23,6 +23,7 @@ interface RadarChartProps {
   selectedId: string | null
   onSelect: (id: string) => void
   reduceMotion?: boolean
+  colorForId?: (id: string, isDarkMode: boolean) => string
 }
 
 const START_ANGLE = 90
@@ -65,6 +66,7 @@ export function RadarChart({
   selectedId,
   onSelect,
   reduceMotion = false,
+  colorForId = muscleColor,
 }: RadarChartProps) {
   const isDarkMode = useSelector(
     (state: RootState) => state.systemModule.prefs.isDarkMode
@@ -119,6 +121,7 @@ export function RadarChart({
                 points={points}
                 selectedId={selectedId}
                 isDarkMode={isDarkMode}
+                colorForId={colorForId}
                 onSelect={onSelect}
               />
             )}
@@ -192,6 +195,7 @@ function SpokeLabel({
   points,
   selectedId,
   isDarkMode,
+  colorForId,
   onSelect,
 }: {
   tickProps: {
@@ -202,6 +206,7 @@ function SpokeLabel({
   points: RadarPoint[]
   selectedId: string | null
   isDarkMode: boolean
+  colorForId: (id: string, isDarkMode: boolean) => string
   onSelect: (id: string) => void
 }) {
   const point = points[tickProps.index ?? -1]
@@ -231,7 +236,7 @@ function SpokeLabel({
         y={y}
         textAnchor='middle'
         dominantBaseline='middle'
-        fill={muscleColor(point.id, isDarkMode)}
+        fill={colorForId(point.id, isDarkMode)}
         opacity={selectedId && !selected ? 0.45 : 1}
         fontWeight={selected ? 700 : 500}
         fontSize={13}

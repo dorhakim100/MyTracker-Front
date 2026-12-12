@@ -5,6 +5,8 @@
   "last7": "Last 7 days",
   "muscleDistribution": "Muscle distribution",
   "muscleDistributionHint": "How your sets spread across muscle groups",
+  "equipmentDistribution": "Equipment distribution",
+  "equipmentDistributionHint": "How your sets spread across equipment",
   "loadFailed": "Could not load statistics",
   "weekRecords": "Personal Records this week",
   "doneRoutines": "Routines this week"
