@@ -10,6 +10,7 @@ import {
   optimisticUpdateUser,
   updateUser,
 } from '../../store/actions/user.actions'
+import { syncUserStreaks } from '../../store/actions/streak.actions'
 import { setIsLoading } from '../../store/actions/system.actions'
 import { showSuccessMsg, showErrorMsg } from '../../services/event-bus.service'
 import { CaloriesEdit } from './CaloriesEdit'
@@ -22,6 +23,7 @@ import { HealthActivity } from '../HealthActivity/HealthActivity'
 import { streakTypes, type User } from '../../types/user/User'
 import { roundToNearest50 } from '../../services/macros/macros.service'
 import { goalService } from '../../services/goal/goal.service'
+import { stampLoggedTodayGoalCalories } from '../../services/day/stamp-day-goal.service'
 import { LiveStreak } from '../LiveStreak/LiveStreak'
 // import FlagIcon from '@mui/icons-material/Flag'
 
@@ -74,10 +76,16 @@ export function CaloriesProgress({
     try {
       if (!userToEdit || !user) return
       setIsLoading(true)
-      optimisticUpdateUser(userToEdit)
       onClose()
       const savedGoal = await goalService.save({ ...userToEdit.currGoal })
-      await updateUser({ ...userToEdit, currGoal: savedGoal })
+      let nextUser = { ...userToEdit, currGoal: savedGoal }
+      nextUser = await stampLoggedTodayGoalCalories(
+        nextUser,
+        savedGoal.dailyCalories
+      )
+      optimisticUpdateUser(nextUser)
+      await updateUser(nextUser)
+      syncUserStreaks()
       showSuccessMsg(t('messages.success.updateCalories'))
     } catch {
       showErrorMsg(t('messages.error.updateCalories'))

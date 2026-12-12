@@ -19,7 +19,9 @@ import {
   optimisticUpdateUser,
   updateUser,
 } from '../../store/actions/user.actions'
+import { stampLoggedTodayGoalCalories } from '../../services/day/stamp-day-goal.service'
 import { User } from '../../types/user/User'
+import { syncUserStreaks } from '../../store/actions/streak.actions'
 
 import { DeleteAction } from '../DeleteAction/DeleteAction'
 import { capitalizeFirstLetter } from '../../services/util.service'
@@ -70,13 +72,23 @@ export function GoalsCard() {
         newGoals = [savedGoal, ...user.goals]
       }
 
-      const newUser = {
+      const isActive =
+        savedGoal.isSelected || savedGoal._id === user.currGoal?._id
+      let newUser = {
         ...user,
         goals: newGoals,
+        ...(isActive ? { currGoal: savedGoal } : {}),
+      }
+      if (isActive) {
+        newUser = await stampLoggedTodayGoalCalories(
+          newUser,
+          savedGoal.dailyCalories
+        )
       }
       optimisticUpdateUser(newUser)
       onCloseGoalDetails()
       await updateUser(newUser)
+      if (isActive) syncUserStreaks()
       showSuccessMsg(t('messages.success.saveGoal'))
     } catch {
       showErrorMsg(t('messages.error.saveGoal'))
@@ -95,7 +107,7 @@ export function GoalsCard() {
 
   const onActivateGoal = async (goal: Goal) => {
     if (!user) return showErrorMsg(t('messages.error.saveGoal'))
-    const newUser = {
+    let newUser = {
       ...user,
       currGoal: goal,
       goals: user.goals.map((g) =>
@@ -104,9 +116,11 @@ export function GoalsCard() {
           : { ...g, isSelected: false }
       ),
     }
-    optimisticUpdateUser(newUser)
     try {
+      newUser = await stampLoggedTodayGoalCalories(newUser, goal.dailyCalories)
+      optimisticUpdateUser(newUser)
       await goalService.selectGoal(goal._id, user._id)
+      syncUserStreaks()
 
       showSuccessMsg(t('messages.success.saveGoal'))
     } catch {

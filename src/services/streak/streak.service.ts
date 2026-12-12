@@ -84,9 +84,11 @@ function consumedToday(user: User): boolean | null {
   if (!isCalorieTarget(goal)) return false
   if (!today.logs?.length) return false
 
+  const goalCalories =
+    Math.round(Number(today.goalCalories) || 0) || goal.dailyCalories
   const value = Math.round(Number(today.calories) || 0)
-  const low = Math.max(0, goal.dailyCalories - 200)
-  const high = goal.dailyCalories + 200
+  const low = Math.max(0, goalCalories - 200)
+  const high = goalCalories + 200
   return value >= low && value <= high
 }
 

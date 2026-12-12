@@ -16,7 +16,9 @@ import {
   optimisticUpdateUser,
   updateUser,
 } from '../../store/actions/user.actions'
+import { syncUserStreaks } from '../../store/actions/streak.actions'
 import { goalService } from '../../services/goal/goal.service'
+import { stampLoggedTodayGoalCalories } from '../../services/day/stamp-day-goal.service'
 
 const proteinColor = 'var(--macro-protein)'
 const carbsColor = 'var(--macro-carbs)'
@@ -84,10 +86,16 @@ export function MacrosProgress({
     try {
       if (!userToEdit) return
       setIsLoading(true)
-      optimisticUpdateUser(userToEdit)
       onClose()
       const savedGoal = await goalService.save({ ...userToEdit.currGoal })
-      await updateUser({ ...userToEdit, currGoal: savedGoal })
+      let nextUser = { ...userToEdit, currGoal: savedGoal }
+      nextUser = await stampLoggedTodayGoalCalories(
+        nextUser,
+        savedGoal.dailyCalories
+      )
+      optimisticUpdateUser(nextUser)
+      await updateUser(nextUser)
+      syncUserStreaks()
       showSuccessMsg(t('messages.success.updateMacros'))
     } catch {
       showErrorMsg(t('messages.error.updateMacros'))

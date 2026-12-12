@@ -14,6 +14,8 @@ export interface Goal {
 
   startDate: number
   endDate: number | undefined
+  /** When the goal was deselected; may be missing on older docs. */
+  endedAt?: number | null
 
   target: 'lose' | 'maintain' | 'gain'
   targetWeight: number
