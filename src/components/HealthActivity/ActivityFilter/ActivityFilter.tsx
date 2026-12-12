@@ -76,15 +76,15 @@ export function ActivityFilter({
           <p className='activity-period'>
             <bdi>{period}</bdi>
           </p>{' '}
-          {target && (
-            <div className='activity-goal-tag'>
-              <GoalTag
-                target={target}
-                label={goalLabel}
-              />
-            </div>
-          )}
         </div>
+        {target && (
+          <div className='activity-goal-tag'>
+            <GoalTag
+              target={target}
+              label={goalLabel}
+            />
+          </div>
+        )}
         <div className='activity-paging-actions'>
           <CustomButton
             isIcon

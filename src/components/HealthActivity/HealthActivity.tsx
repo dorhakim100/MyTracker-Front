@@ -91,6 +91,7 @@ export function HealthActivity({
   const [loading, setLoading] = useState(true)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [direction, setDirection] = useState(1)
+  const [motionMode, setMotionMode] = useState<'slide' | 'zoom'>('slide')
   const [motionKey, setMotionKey] = useState('activity')
   const hasPage = useRef(false)
   const queryRef = useRef({ userId, vendor, metric, frame, end, source })
@@ -138,7 +139,9 @@ export function HealthActivity({
     if (next === frame) return
     capacitorService.vibrate('Light')
     const frames: ActivityFrame[] = ['week', 'month', 'quarter', 'year']
-    setDirection(frames.indexOf(next) >= frames.indexOf(frame) ? 1 : -1)
+    // Broader timeframe → zoom out; narrower → zoom in
+    setMotionMode('zoom')
+    setDirection(frames.indexOf(next) > frames.indexOf(frame) ? 1 : -1)
     setSelectedIndex(null)
     setEnd(undefined)
     setFrame(next)
@@ -146,6 +149,7 @@ export function HealthActivity({
 
   function onPrevious() {
     if (!page) return
+    setMotionMode('slide')
     setDirection(-1)
     setSelectedIndex(null)
     setEnd(previousEnd(page))
@@ -153,12 +157,14 @@ export function HealthActivity({
 
   function onNext() {
     if (!page) return
+    setMotionMode('slide')
     setDirection(1)
     setSelectedIndex(null)
     setEnd(nextEnd(page))
   }
 
   function onToday() {
+    setMotionMode('slide')
     setDirection(1)
     setSelectedIndex(null)
     setEnd(undefined)
@@ -261,6 +267,7 @@ export function HealthActivity({
         className='activity-page'
         motionKey={motionKey}
         direction={direction}
+        mode={motionMode}
       >
         <div className='activity-ring'>
           <CircularProgress
