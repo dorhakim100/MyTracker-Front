@@ -29,6 +29,7 @@ import { MarqueeText } from '../../components/MarqueeText/MarqueeText'
 import { CustomSkeleton } from '../CustomSkeleton/CustomSkeleton'
 // import CircularProgress from '@mui/material/CircularProgress'
 import { useDragHaptics } from '../../hooks/useDragHaptics'
+import { useVirtualList } from '../../hooks/useVirtualList'
 
 const ITEM_HEIGHT = 65
 
@@ -117,6 +118,10 @@ export interface CustomListProps<T> {
   slideIncomingToTop?: boolean
   variant?: 'card'
   renderUnderText?: (item: T) => React.ReactNode
+  /** Opt-in. Ignored when drag or swipe is enabled. */
+  virtualized?: boolean
+  getScrollElement?: () => HTMLElement | null
+  scrollElement?: HTMLElement | null
 }
 
 export function CustomList<T>({
@@ -146,12 +151,31 @@ export function CustomList<T>({
   slideIncomingToTop = false,
   variant,
   renderUnderText,
+  virtualized = false,
+  getScrollElement,
+  scrollElement,
 }: // onDragStart,
 CustomListProps<T>) {
   const [reorderedItems, setReorderedItems] = useState<T[]>(items || [])
   const seenKeysRef = useRef<Set<string>>(new Set())
   const getKeyRef = useRef(getKey)
   getKeyRef.current = getKey
+  const virtualListRef = useRef<HTMLDivElement>(null)
+  const swipeEnabled =
+    typeof isSwipeable === 'function' || Boolean(isSwipeable)
+  const shouldVirtualize = virtualized && !isDragable && !swipeEnabled
+  const {
+    virtualItems,
+    totalSize,
+    scrollMargin,
+    measureElement,
+  } = useVirtualList({
+    count: shouldVirtualize ? reorderedItems.length : 0,
+    layout: variant === 'card' ? 'card' : 'list',
+    getScrollElement,
+    scrollElement,
+    listRef: virtualListRef,
+  })
   const { onPointerDown, onPointerMove, onPointerUp } = useDragHaptics({
     itemHeight: ITEM_HEIGHT,
   })
@@ -307,7 +331,7 @@ CustomListProps<T>) {
     event.stopPropagation()
   }
 
-  const renderList = (item: T, dragProvided: DraggableProvided) => {
+  const renderList = (item: T, dragProvided?: DraggableProvided) => {
     const renderUnderTextContent =
       variant === 'card' && renderUnderText ? renderUnderText(item) : null
 
@@ -369,7 +393,7 @@ CustomListProps<T>) {
             {renderRight(item)}
           </div>
         ) : null}
-        {isDragable && (
+        {isDragable && dragProvided ? (
           <span
             {...dragProvided.dragHandleProps}
             className='drag-handle'
@@ -380,7 +404,7 @@ CustomListProps<T>) {
           >
             <DragIndicatorIcon fontSize='small' />
           </span>
-        )}
+        ) : null}
       </ListItemButton>
     )
   }
@@ -423,6 +447,67 @@ CustomListProps<T>) {
     return (
       <div className='no-results-container'>
         <span>{noResultsMessage}</span>
+      </div>
+    )
+  }
+
+  if (shouldVirtualize) {
+    return (
+      <div
+        className={listClassName}
+        ref={listContainerRef}
+      >
+        <List>
+          <div
+            ref={virtualListRef}
+            className='custom-list-virtual'
+            style={{
+              height: totalSize,
+              width: '100%',
+              position: 'relative',
+            }}
+          >
+            {virtualItems.map((virtualRow) => {
+              const item = reorderedItems[virtualRow.index]
+              if (item === undefined) return null
+              const key = getKey
+                ? getKey(item, virtualRow.index)
+                : virtualRow.index
+              const itemKey = key + ''
+
+              return (
+                <div
+                  key={itemKey}
+                  data-index={virtualRow.index}
+                  ref={measureElement}
+                  className='custom-list-virtual-row'
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    transform: `translateY(${
+                      virtualRow.start - scrollMargin
+                    }px)`,
+                  }}
+                >
+                  {renderList(item)}
+                </div>
+              )
+            })}
+          </div>
+          {isLoadingMoreItems &&
+            (variant === 'card' ? (
+              <CardSkeletons
+                count={2}
+                isDarkMode={prefs.isDarkMode}
+              />
+            ) : (
+              <div className='loading-more-items-container'>
+                <SkeletonList SKELETON_NUMBER={3} />
+              </div>
+            ))}
+        </List>
       </div>
     )
   }

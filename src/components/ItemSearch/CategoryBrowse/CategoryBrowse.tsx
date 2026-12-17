@@ -1,15 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { useSelector } from 'react-redux'
 
-import { ItemCard } from '../../ItemCard/ItemCard'
 import { ItemCardSkeleton } from '../../ItemCard/ItemCardSkeleton/ItemCardSkeleton'
 import { EmptyState } from '../EmptyState/EmptyState'
-import { BottomReachIndicator } from '../../BottomReachIndicator/BottomReachIndicator'
+import { ItemBrowseGrid } from '../ItemBrowseGrid/ItemBrowseGrid'
 import { Item } from '../../../types/item/Item'
 import { ItemCategoryId } from '../../../assets/config/item-categories'
 import { useItemsByCategory } from '../../../hooks/useItemsByCategory'
-import { searchService } from '../../../services/search/search-service'
-import { RootState } from '../../../store/store'
 import { itemSearchCategoriesNs } from '../locals'
 
 interface CategoryBrowseProps {
@@ -28,7 +24,6 @@ export function CategoryBrowse({
   onFavoriteClick,
 }: CategoryBrowseProps) {
   const { t } = useTranslation(itemSearchCategoriesNs)
-  const user = useSelector((state: RootState) => state.userModule.user)
   const {
     items,
     isLoading,
@@ -59,28 +54,16 @@ export function CategoryBrowse({
       ) : !items.length ? (
         <EmptyState text={t('noCategoryResults')} />
       ) : (
-        <>
-          <div className='category-browse-grid'>
-            {items.map((item) => (
-              <ItemCard
-                key={item.searchId || item._id}
-                item={item}
-                isFavorite={searchService.isFavorite(item, user) || false}
-                onClick={onItemClick}
-                onFavoriteClick={onFavoriteClick}
-              />
-            ))}
-          </div>
-          <div className='category-browse-sentinel'>
-            <BottomReachIndicator
-              hasMore={!!hasNextPage}
-              isLoading={isFetchingNextPage}
-              onReachBottom={() => {
-                fetchNextPage()
-              }}
-            />
-          </div>
-        </>
+        <ItemBrowseGrid
+          items={items}
+          hasMore={!!hasNextPage}
+          isLoadingMore={isFetchingNextPage}
+          onItemClick={onItemClick}
+          onFavoriteClick={onFavoriteClick}
+          onReachBottom={async () => {
+            await fetchNextPage()
+          }}
+        />
       )}
     </div>
   )

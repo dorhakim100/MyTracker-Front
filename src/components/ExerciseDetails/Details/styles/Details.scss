@@ -9,6 +9,10 @@
     border-radius: 0.5rem;
   }
 
+  .custom-list-item {
+    min-height: 82px !important;
+  }
+
   .header-container {
     display: flex;
     justify-content: space-between;

@@ -269,6 +269,7 @@ export function ChangeExercise({
           />
         ) : filteredSuggestedExercises.length > 0 ? (
           <CustomList
+            virtualized
             items={filteredSuggestedExercises}
             renderPrimaryText={(exercise) =>
               capitalizeFirstLetter(exercise.name)

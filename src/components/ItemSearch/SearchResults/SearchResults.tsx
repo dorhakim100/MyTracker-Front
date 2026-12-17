@@ -1,18 +1,11 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSelector } from 'react-redux'
 
-import { ItemCard } from '../../ItemCard/ItemCard'
 import { ItemCardSkeleton } from '../../ItemCard/ItemCardSkeleton/ItemCardSkeleton'
 import { EmptyState } from '../EmptyState/EmptyState'
-import { BottomReachIndicator } from '../../BottomReachIndicator/BottomReachIndicator'
+import { ItemBrowseGrid } from '../ItemBrowseGrid/ItemBrowseGrid'
 import { Item } from '../../../types/item/Item'
 import { ItemCategoryId } from '../../../assets/config/item-categories'
 import { useItemsByCategory } from '../../../hooks/useItemsByCategory'
-import { searchService } from '../../../services/search/search-service'
-import { RootState } from '../../../store/store'
-
-const PAGE_SIZE = 20
 
 interface SearchResultsProps {
   items: Item[]
@@ -45,8 +38,6 @@ export function SearchResults({
   onFavoriteClick,
 }: SearchResultsProps) {
   const { t } = useTranslation()
-  const user = useSelector((state: RootState) => state.userModule.user)
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
   // A query that names a category keeps going through that category once the
   // search hits run out.
@@ -62,13 +53,10 @@ export function SearchResults({
   })
 
   const allItems = mergeUniqueItems(items, categoryItems)
-  const visibleItems = allItems.slice(0, visibleCount)
-  const hasMore = visibleCount < allItems.length || !!hasNextPage
+  const hasMore = !!hasNextPage
 
-  const onReachBottom = () => {
-    const nextCount = visibleCount + PAGE_SIZE
-    setVisibleCount(nextCount)
-    if (nextCount >= allItems.length && hasNextPage) fetchNextPage()
+  const onReachBottom = async () => {
+    if (hasNextPage) await fetchNextPage()
   }
 
   if (isLoading || (!allItems.length && isCategoryLoading)) {
@@ -93,24 +81,14 @@ export function SearchResults({
 
   return (
     <div className='search-results-container'>
-      <div className='category-browse-grid'>
-        {visibleItems.map((item) => (
-          <ItemCard
-            key={getSearchItemKey(item)}
-            item={item}
-            isFavorite={searchService.isFavorite(item, user) || false}
-            onClick={onItemClick}
-            onFavoriteClick={onFavoriteClick}
-          />
-        ))}
-      </div>
-      <div className='category-browse-sentinel'>
-        <BottomReachIndicator
-          hasMore={hasMore}
-          isLoading={isFetchingNextPage}
-          onReachBottom={onReachBottom}
-        />
-      </div>
+      <ItemBrowseGrid
+        items={allItems}
+        hasMore={hasMore}
+        isLoadingMore={isFetchingNextPage}
+        onItemClick={onItemClick}
+        onFavoriteClick={onFavoriteClick}
+        onReachBottom={onReachBottom}
+      />
     </div>
   )
 }

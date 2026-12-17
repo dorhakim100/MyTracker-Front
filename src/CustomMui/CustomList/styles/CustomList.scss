@@ -143,6 +143,11 @@
     gap: 0.7rem;
   }
 
+  .custom-list-virtual-row {
+    box-sizing: border-box;
+    padding-bottom: 0.7rem;
+  }
+
   .custom-list-item {
     min-height: 76px;
     border-radius: 8px;

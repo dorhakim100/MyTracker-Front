@@ -125,6 +125,7 @@ export function Details({
           <CustomList
             variant='card'
             className={isDarkMode ? 'dark-mode' : ''}
+            virtualized
             items={similarExercises}
             getKey={(item) => item.exerciseId}
             renderPrimaryText={(item) => (

@@ -19,6 +19,7 @@ import {
   SlideDialogTabsContext,
   type SlideDialogTabs,
 } from './slide-dialog-tabs'
+import { SlideDialogScrollerContext } from './slide-dialog-scroller'
 import { useKeyboardHeight } from '../../hooks/useKeyboardHeight'
 import {
   popSlideDialogZIndex,
@@ -467,6 +468,7 @@ function DashboardDrawer({
 }) {
   const isRtl = prefs.lang === 'he'
   const transitionMs = SHEET_DURATION * 1000
+  const [scroller, setScroller] = React.useState<HTMLDivElement | null>(null)
 
   return (
     <Drawer
@@ -513,8 +515,13 @@ function DashboardDrawer({
         />
       </div>
       {tabBar}
-      <div className='slide-dialog-content'>
-        <div className='slide-dialog-body-inner'>{component}</div>
+      <div
+        className='slide-dialog-content'
+        ref={setScroller}
+      >
+        <SlideDialogScrollerContext.Provider value={scroller}>
+          <div className='slide-dialog-body-inner'>{component}</div>
+        </SlideDialogScrollerContext.Provider>
       </div>
     </Drawer>
   )
@@ -588,7 +595,9 @@ function SlideDialogSheet({
           prefs.isDarkMode ? 'dark-mode' : ''
         }`}
       >
-        <div className='slide-dialog-body-inner'>{component}</div>
+        <SlideDialogScrollerContext.Provider value={scroller}>
+          <div className='slide-dialog-body-inner'>{component}</div>
+        </SlideDialogScrollerContext.Provider>
       </Sheet.Content>
     </Sheet.Container>
   )
