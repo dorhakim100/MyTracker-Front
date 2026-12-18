@@ -325,12 +325,14 @@ export function CustomTabPanel({
   value,
   options,
   disableAnimation = false,
+  fade = true,
   className,
   children,
 }: {
   value: string
   options: { value: string }[]
   disableAnimation?: boolean
+  fade?: boolean
   className?: string
   children: ReactNode
 }) {
@@ -342,6 +344,7 @@ export function CustomTabPanel({
     <SlideAnimation
       motionKey={value}
       direction={direction}
+      fade={fade}
       className={className}
     >
       {children}

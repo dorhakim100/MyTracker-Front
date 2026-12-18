@@ -11,6 +11,7 @@ interface SlideAnimationProps {
   mode?: SlideMotionMode
   duration?: number
   distance?: number
+  fade?: boolean
   className?: string
   onClick?: () => void
   overflow?: 'hidden' | 'scroll'
@@ -26,6 +27,7 @@ export function SlideAnimation({
   mode = 'slide',
   duration = 0.25,
   distance = 360,
+  fade = true,
   className,
   overflow = 'hidden',
   onClick,
@@ -55,12 +57,12 @@ export function SlideAnimation({
       : {
           enter: (dir: number) => ({
             x: dir > 0 ? distance : -distance,
-            opacity: 0,
+            ...(fade ? { opacity: 0 } : {}),
           }),
-          center: { x: 0, opacity: 1 },
+          center: { x: 0, ...(fade ? { opacity: 1 } : {}) },
           exit: (dir: number) => ({
             x: dir > 0 ? -distance : distance,
-            opacity: 0,
+            ...(fade ? { opacity: 0 } : {}),
           }),
         }
 

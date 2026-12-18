@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { ClockPicker } from '../Pickers/ClockPicker'
+import type { ClockPickerValues } from '../Pickers/ClockPicker'
 import { MINUTE_IN_MS } from '../../assets/config/times'
 import { restingTimerEditNs } from './locals'
 
@@ -8,6 +9,8 @@ interface RestingTimerEditProps {
   updateRestingTime: (restingTime: number) => void
   onClose: () => void
   forWholeExercise?: boolean
+  onPreview?: (restingTime: number) => void
+  onCancel?: () => void
 }
 
 const restingTimeValues = [
@@ -22,8 +25,14 @@ export function RestingTimerEdit({
   updateRestingTime,
   onClose,
   forWholeExercise = false,
+  onPreview,
+  onCancel,
 }: RestingTimerEditProps) {
   const { t } = useTranslation(restingTimerEditNs)
+
+  function onValuesChange(values: ClockPickerValues) {
+    onPreview?.(values.numberOfServings * MINUTE_IN_MS)
+  }
 
   return (
     <div className='resting-timer-edit-container'>
@@ -32,6 +41,8 @@ export function RestingTimerEdit({
         onChange={(_, newValue) => {
           updateRestingTime(newValue * MINUTE_IN_MS)
         }}
+        onValuesChange={onPreview ? onValuesChange : undefined}
+        sentOnCancel={onCancel}
         onClose={onClose}
         isAfterValue={false}
         valuesToDisplay={restingTimeValues}

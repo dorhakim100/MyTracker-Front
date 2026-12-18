@@ -22,15 +22,10 @@ import { instructionsService } from '../../services/instructions/instructions.se
 import { showErrorMsg, showSuccessMsg } from '../../services/event-bus.service'
 import { CustomButton } from '../../CustomMui/CustomButton/CustomButton'
 import { PickerSelect } from '../Pickers/PickerSelect'
-import { ClockPicker } from '../Pickers/ClockPicker'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
 import { DeleteAction } from '../DeleteAction/DeleteAction'
 import { SwipeableWrapper } from '../SwipeableWrapper/SwipeableWrapper'
 import { ExpectedActual } from '../../types/expectedActual/ExpectedActual'
-import {
-  pickerButtonsValues,
-  pickerMinMaxValues,
-} from '../../assets/config/exercise-editor-pickers'
 
 import CheckIcon from '@mui/icons-material/Check'
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked'
@@ -48,19 +43,24 @@ import { useDebouncedCallback } from '../../hooks/useDebouncedCallback'
 import DeleteIcon from '@mui/icons-material/Delete'
 import { capacitorService } from '../../services/capacitor.service'
 import { exerciseEditorNs } from './locals'
+import { setEditNs } from './SetEdit/locals'
 import { SetMark } from '../SetMark/SetMark'
-import { SetTypeSheet } from './SetTypeSheet/SetTypeSheet'
 import { setTypeSheetNs } from './SetTypeSheet/locals'
+import {
+  SetEdit,
+  type SetEditMetric,
+  type SetEditTab,
+} from './SetEdit/SetEdit'
 import {
   applyFailureEffort,
   restOf,
+  setMark,
   setTypeOf,
   withStoredType,
 } from '../../services/set/set-type'
 import { SetType } from '../../types/exercise/SetType'
 import { formatTime } from '../../services/util.service'
 import { DEFAULT_RESTING_TIME, MINUTE_IN_MS } from '../../assets/config/times'
-import { RestingTimerEdit } from '../RestingTimerEdit/RestingTimerEdit'
 
 export interface ExerciseEditorProps {
   exercise: ExerciseInstructions
@@ -95,13 +95,6 @@ interface EditSet extends Set {
   index: number
 }
 
-type PickerType = 'reps' | 'weight' | 'rpe' | 'rir' | null
-
-interface PickerOption {
-  isOpen: boolean
-  type: PickerType
-}
-
 function displayMetric(value?: number, suffix?: string) {
   if (value == null) return 'N/A'
   return suffix ? `${value} ${suffix}` : `${value}`
@@ -131,6 +124,37 @@ function withEditedLoad(set: Set, edited: Set): Set {
   }
 }
 
+function sameDraft(a: EditSet, b: EditSet) {
+  return (
+    a.index === b.index &&
+    a.restingTime === b.restingTime &&
+    a.reps?.actual === b.reps?.actual &&
+    a.reps?.expected === b.reps?.expected &&
+    a.weight?.actual === b.weight?.actual &&
+    a.weight?.expected === b.weight?.expected &&
+    a.rpe?.actual === b.rpe?.actual &&
+    a.rpe?.expected === b.rpe?.expected &&
+    a.rir?.actual === b.rir?.actual &&
+    a.rir?.expected === b.rir?.expected &&
+    setTypeOf(a, 'expected') === setTypeOf(b, 'expected') &&
+    setTypeOf(a, 'actual') === setTypeOf(b, 'actual')
+  )
+}
+
+function withMetric(
+  set: EditSet,
+  metric: SetEditMetric,
+  value: number,
+  planning: boolean,
+): EditSet {
+  const nextValue = metric === 'rir' ? Math.floor(value) : value
+  const current = set[metric] as ExpectedActual<number> | undefined
+  const metricValue: ExpectedActual<number> = planning
+    ? { expected: nextValue, actual: nextValue }
+    : { expected: current?.expected || nextValue, actual: nextValue }
+  return { ...set, [metric]: metricValue }
+}
+
 export function ExerciseEditor({
   exercise,
   previousInstructions,
@@ -147,23 +171,20 @@ export function ExerciseEditor({
 }: ExerciseEditorProps) {
   const { t } = useTranslation()
   const { t: tEditor } = useTranslation(exerciseEditorNs)
+  const { t: tSetEdit } = useTranslation(setEditNs)
   const showRpe = useShowRpe()
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
   const isRtl = prefs.lang === 'he'
-  const [pickerOptions, setPickerOptions] = useState<PickerOption>({
-    isOpen: false,
-    type: null,
-  })
-
   const [editSet, setEditSet] = useState<EditSet | null>(null)
+  const [editOpen, setEditOpen] = useState(false)
+  const [editTab, setEditTab] = useState<SetEditTab>('reps')
+  const setRef = useRef<EditSet | null>(null)
+  const savedDraft = useRef<EditSet | null>(null)
   const [addingSet, setAddingSet] = useState(false)
   const addingSetRef = useRef(false)
-  const [currentPickerValue, setCurrentPickerValue] = useState<number>(0)
   const [justDoneIndex, setJustDoneIndex] = useState<number | null>(null)
-  const [typeSetIndex, setTypeSetIndex] = useState<number | null>(null)
-  const [restSetIndex, setRestSetIndex] = useState<number | null>(null)
   const [savingTypeIndex, setSavingTypeIndex] = useState<number | null>(null)
   const { t: tType } = useTranslation(setTypeSheetNs)
 
@@ -280,11 +301,12 @@ export function ExerciseEditor({
   }
 
   const onChangeSetType = async (type: SetType) => {
-    if (typeSetIndex == null) return
-    const index = typeSetIndex
+    if (!editSet) return
+    const index = editSet.index
     cancelUpdate()
-    const current = exercise.sets[index]
-    const next =
+    const current =
+      setRef.current?.index === index ? setRef.current : editSet
+    const nextSet =
       type === 'failure'
         ? applyFailureEffort(current, Boolean(isExpected))
         : {
@@ -293,9 +315,23 @@ export function ExerciseEditor({
               ? { expected: type, actual: type }
               : { expected: setTypeOf(current, 'expected'), actual: type },
           }
-    const sets = exercise.sets.map((set, i) => (i === index ? next : set))
+    const next: EditSet = { ...nextSet, index }
+    savedDraft.current = next
+    setRef.current = next
+    setEditSet(next)
+    const previous = exercise.sets[index]
+    const restChanged = previous?.restingTime !== next.restingTime
+    const sets = exercise.sets.map((set, i) => {
+      if (i === index) return next
+      const follows =
+        restChanged &&
+        isExpected &&
+        i > index &&
+        setTypeOf(set, 'expected') === setTypeOf(previous, 'expected')
+      if (!follows) return set
+      return { ...withStoredType(set), restingTime: next.restingTime }
+    })
     const updated = { ...exercise, sets }
-    setTypeSetIndex(null)
     if (isExpected) {
       await updateExercise(updated, index)
       return
@@ -311,66 +347,96 @@ export function ExerciseEditor({
   }
 
   const onSetRest = async (minutes: number) => {
-    if (restSetIndex == null) return
-    const index = restSetIndex
+    if (!editSet) return
+    const index = editSet.index
+    cancelUpdate()
     const restingTime = minutes * MINUTE_IN_MS
-    const source = exercise.sets[index]
+    const next: EditSet = { ...withStoredType(editSet), restingTime, index }
+    savedDraft.current = next
+    setRef.current = next
+    setEditSet(next)
     const sets = exercise.sets.map((set, i) => {
+      if (i === index) return next
       const follows =
         isExpected &&
         i > index &&
-        setTypeOf(set, 'expected') === setTypeOf(source, 'expected')
-      if (i !== index && !follows) return set
+        setTypeOf(set, 'expected') === setTypeOf(editSet, 'expected')
+      if (!follows) return set
       return { ...withStoredType(set), restingTime }
     })
-    setRestSetIndex(null)
     await updateExercise({ ...exercise, sets }, index)
   }
 
-  const onClosePicker = () => {
-    setPickerOptions({
-      isOpen: false,
-      type: null,
-    })
+  const onPickerChange = (metric: SetEditMetric, value: number) => {
+    if (!editSet) return
+    const next = withMetric(editSet, metric, value, Boolean(isExpected))
+    setRef.current = next
+    setEditSet(next)
   }
 
-  const onPickerChange = (value: number) => {
-    if (!editSet) return
+  function previewMetric(metric: SetEditMetric, value: number) {
+    if (!setRef.current) return
+    setRef.current = withMetric(
+      setRef.current,
+      metric,
+      value,
+      Boolean(isExpected),
+    )
+  }
 
-    let newSet = { ...editSet }
+  function cancelSetEdit() {
+    setRef.current = null
+    setEditSet(null)
+    setEditOpen(false)
+  }
 
-    if (pickerOptions.type === 'rir') {
-      value = Math.floor(value)
+  function commitDraft() {
+    const draft = setRef.current
+    if (!draft || !editSet || sameDraft(draft, editSet)) return
+    setEditSet(draft)
+  }
+
+  function openSetEdit(set: Set, index: number, tab: SetEditTab) {
+    const next: EditSet = { ...withStoredType(set), index }
+    savedDraft.current = next
+    setRef.current = next
+    setEditTab(tab)
+    setEditSet(next)
+    setEditOpen(true)
+  }
+
+  function closeSetEdit() {
+    commitDraft()
+    setEditOpen(false)
+  }
+
+  function editTitle() {
+    if (!editSet) return t('common.edit')
+    const shown = exercise.sets.map((item, index) =>
+      index === editSet.index ? editSet : item,
+    )
+    const type = setTypeOf(editSet)
+    if (type === 'normal') {
+      return tSetEdit('titleNumber', {
+        number: setMark(shown, editSet.index),
+      })
     }
-
-    const type = pickerOptions.type as keyof Set
-    if (isExpected) {
-      newSet = {
-        ...newSet,
-        [type]: {
-          expected: value,
-          actual: value,
-        },
-      }
-    } else {
-      newSet = {
-        ...newSet,
-        [type]: {
-          expected: (newSet[type] as ExpectedActual<number>)?.expected || value,
-          actual: value,
-        },
-      }
-    }
-    setEditSet(newSet)
+    return tSetEdit('titleTyped', { type: tType(type) })
   }
 
   useEffect(() => {
     const newExercise = { ...exercise }
     if (!newExercise || !editSet) return
+    if (savedDraft.current && sameDraft(savedDraft.current, editSet)) return
+    savedDraft.current = editSet
+    const previous = exercise.sets[editSet.index]
+    const restChanged = previous?.restingTime !== editSet.restingTime
     newExercise.sets = newExercise.sets.map((set, index) => {
       if (editSet.index === index) return editSet
       if (isExpected && isLaterSameType(set, index, editSet)) {
-        return withEditedLoad(set, editSet)
+        const loaded = withEditedLoad(set, editSet)
+        if (!restChanged) return loaded
+        return { ...withStoredType(loaded), restingTime: editSet.restingTime }
       }
       return set
     })
@@ -389,10 +455,6 @@ export function ExerciseEditor({
 
     debouncedUpdateExercise(newExercise, editSet.index)
   }, [editSet])
-
-  const getIsAfterValue = (type: PickerType): boolean => {
-    return type === 'rpe' || type === 'weight'
-  }
 
   const previousExercise = previousInstructions?.exercises.find(
     (item) => item.exerciseId === exercise.exerciseId,
@@ -569,18 +631,11 @@ export function ExerciseEditor({
                           isDashboard ? 'dashboard' : ''
                         }`}
                         showSpinner={savingTypeIndex === index}
-                        onClick={() => setTypeSetIndex(index)}
+                        onClick={() => openSetEdit(set, index, 'type')}
                       />
                       <PickerSelect
                         className={`${prefs.favoriteColor}`}
-                        openClock={() => {
-                          setPickerOptions({
-                            type: 'reps',
-                            isOpen: true,
-                          })
-                          setEditSet({ ...set, index })
-                          setCurrentPickerValue(set.reps.actual || 0)
-                        }}
+                        openClock={() => openSetEdit(set, index, 'reps')}
                         option={{
                           label: t('exercise.reps'),
                           key: 'reps',
@@ -593,14 +648,7 @@ export function ExerciseEditor({
                         className={`weight-picker ${prefs.favoriteColor} ${
                           isRtl ? 'rtl' : ''
                         }`}
-                        openClock={() => {
-                          setPickerOptions({
-                            type: 'weight',
-                            isOpen: true,
-                          })
-                          setEditSet({ ...set, index })
-                          setCurrentPickerValue(set.weight.actual || 0)
-                        }}
+                        openClock={() => openSetEdit(set, index, 'weight')}
                         option={{
                           label: t('exercise.weight'),
                           key: 'weight',
@@ -613,16 +661,7 @@ export function ExerciseEditor({
                       {showRpe && (
                         <PickerSelect
                           className={`${prefs.favoriteColor}`}
-                          openClock={() => {
-                            setPickerOptions({
-                              type: set.rpe ? 'rpe' : 'rir',
-                              isOpen: true,
-                            })
-                            setEditSet({ ...set, index })
-                            setCurrentPickerValue(
-                              set.rpe ? set.rpe.actual : (set.rir?.actual ?? 2),
-                            )
-                          }}
+                          openClock={() => openSetEdit(set, index, 'effort')}
                           option={{
                             label: set.rpe ? 'RPE' : 'RIR',
                             key: set.rpe ? 'rpe' : 'rir',
@@ -766,19 +805,12 @@ export function ExerciseEditor({
                               isDashboard ? 'dashboard' : ''
                             }`}
                             showSpinner={savingTypeIndex === index}
-                            onClick={() => setTypeSetIndex(index)}
+                            onClick={() => openSetEdit(set, index, 'type')}
                           />
                           <div className="reps-container">
                             <PickerSelect
                               className={`${prefs.favoriteColor}`}
-                              openClock={() => {
-                                setPickerOptions({
-                                  type: 'reps',
-                                  isOpen: true,
-                                })
-                                setEditSet({ ...set, index })
-                                setCurrentPickerValue(set.reps.actual || 0)
-                              }}
+                              openClock={() => openSetEdit(set, index, 'reps')}
                               option={{
                                 label: t('exercise.reps'),
                                 key: 'reps',
@@ -795,14 +827,7 @@ export function ExerciseEditor({
                               className={`weight-picker ${
                                 prefs.favoriteColor
                               } ${isRtl ? 'rtl' : ''}`}
-                              openClock={() => {
-                                setPickerOptions({
-                                  type: 'weight',
-                                  isOpen: true,
-                                })
-                                setEditSet({ ...set, index })
-                                setCurrentPickerValue(set.weight.actual || 0)
-                              }}
+                              openClock={() => openSetEdit(set, index, 'weight')}
                               option={{
                                 label: t('exercise.weight'),
                                 key: 'weight',
@@ -819,18 +844,7 @@ export function ExerciseEditor({
                             <div className="rpe-rir-container">
                               <PickerSelect
                                 className={`${prefs.favoriteColor}`}
-                                openClock={() => {
-                                  setPickerOptions({
-                                    type: set.rpe ? 'rpe' : 'rir',
-                                    isOpen: true,
-                                  })
-                                  setEditSet({ ...set, index })
-                                  setCurrentPickerValue(
-                                    set.rpe
-                                      ? set.rpe.actual
-                                      : (set.rir?.actual ?? 2),
-                                  )
-                                }}
+                                openClock={() => openSetEdit(set, index, 'effort')}
                                 option={{
                                   label: set.rpe ? 'RPE' : 'RIR',
                                   key: set.rpe ? 'rpe' : 'rir',
@@ -930,101 +944,38 @@ export function ExerciseEditor({
         )}
       </div>
       <SlideDialog
-        title={
-          pickerOptions.type
-            ? tEditor('editType', {
-                type: t(`exercise.${pickerOptions.type}`),
-              })
-            : t('common.edit')
-        }
-        open={pickerOptions.isOpen}
-        onClose={() => {
-          onClosePicker()
-        }}
+        title={editTitle()}
+        type='half'
+        open={editOpen}
+        onClose={closeSetEdit}
         component={
-          <ClockPicker
-            value={currentPickerValue}
-            onChange={(_, value) => onPickerChange(value)}
-            sentOnCancel={() => {}}
-            isAfterValue={getIsAfterValue(pickerOptions.type)}
-            buttonsValues={
-              pickerButtonsValues[
-                pickerOptions.type as keyof typeof pickerButtonsValues
-              ]
-            }
-            minValue={
-              pickerMinMaxValues[
-                pickerOptions.type as keyof typeof pickerMinMaxValues
-              ].min
-            }
-            maxValue={
-              pickerMinMaxValues[
-                pickerOptions.type as keyof typeof pickerMinMaxValues
-              ].max
-            }
-            onClose={onClosePicker}
-          />
-        }
-      />
-      <SlideDialog
-        title={tType('title')}
-        type="half"
-        open={typeSetIndex != null}
-        onClose={() => {
-          setTypeSetIndex(null)
-          setRestSetIndex(null)
-        }}
-        component={
-          <SetTypeSheet
-            sets={exercise.sets}
-            index={typeSetIndex ?? 0}
-            onSelect={(type) => {
-              onChangeSetType(type).catch(() =>
-                showErrorMsg(t('messages.error.updateSet')),
-              )
-            }}
-            restLabel={
-              typeSetIndex != null
-                ? tType('rest', {
-                    time: formatTime(
-                      restOf(
-                        exercise.sets[typeSetIndex] || {},
-                        exercise.restingTime || DEFAULT_RESTING_TIME,
-                      ) || DEFAULT_RESTING_TIME,
-                    ),
-                  })
-                : undefined
-            }
-            onEditRest={
-              typeSetIndex != null
-                ? () => setRestSetIndex(typeSetIndex)
-                : undefined
-            }
-          />
-        }
-      />
-      <SlideDialog
-        title={t('exercise.editRestingTime')}
-        type="half"
-        open={restSetIndex != null}
-        onClose={() => setRestSetIndex(null)}
-        component={
-          <RestingTimerEdit
-            restingTime={
-              restSetIndex == null
-                ? DEFAULT_RESTING_TIME
-                : restOf(
-                    exercise.sets[restSetIndex] || {},
-                    exercise.restingTime || DEFAULT_RESTING_TIME,
-                  ) || DEFAULT_RESTING_TIME
-            }
-            updateRestingTime={(ms) => {
-              onSetRest(ms / MINUTE_IN_MS).catch(() =>
-                showErrorMsg(t('messages.error.updateSet')),
-              )
-            }}
-            onClose={() => setRestSetIndex(null)}
-          />
+          editSet ? (
+            <SetEdit
+              open={editOpen}
+              initialTab={editTab}
+              set={editSet}
+              sets={exercise.sets}
+              showEffort={showRpe}
+              exerciseRest={exercise.restingTime || DEFAULT_RESTING_TIME}
+              onPreviewValue={previewMetric}
+              onValueChange={onPickerChange}
+              onDismiss={closeSetEdit}
+              onCancel={cancelSetEdit}
+              onSelectType={(type) => {
+                onChangeSetType(type).catch(() =>
+                  showErrorMsg(t('messages.error.updateSet')),
+                )
+              }}
+              onRestChange={(ms) => {
+                onSetRest(ms / MINUTE_IN_MS).catch(() =>
+                  showErrorMsg(t('messages.error.updateSet')),
+                )
+              }}
+              onCommit={commitDraft}
+            />
+          ) : (
+            <></>
+          )
         }
       />
     </>

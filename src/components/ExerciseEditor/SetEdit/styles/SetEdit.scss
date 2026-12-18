@@ -1,0 +1,13 @@
+.set-edit-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.set-edit-tabs {
+  .MuiTab-root {
+    min-width: 0;
+    padding-inline: 0.25rem !important;
+    white-space: nowrap;
+  }
+}
