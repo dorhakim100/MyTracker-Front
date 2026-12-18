@@ -1,7 +1,7 @@
 {
   "changeGoal": "Change goal",
   "hintTitle": "Day goal",
-  "hint": "On, this save sets the selected date. Off, it updates your goal from today, the same way a goal change works now.",
+  "hint": "On - sets goal only for the selected date.\nOff - updates your goal onwards, starting from today.",
   "confirmTitle": "Update your goal?",
   "confirmBody": "This updates your goal, not just the selected day. It applies from today.",
   "updateGoal": "Update goal"
