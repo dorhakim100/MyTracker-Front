@@ -26,6 +26,7 @@ export interface ExerciseDetail {
 
 export interface Set {
   _id?: string
+  setId?: string
   reps: ExpectedActual<number>
   weight: ExpectedActual<number>
   rpe?: ExpectedActual<number>

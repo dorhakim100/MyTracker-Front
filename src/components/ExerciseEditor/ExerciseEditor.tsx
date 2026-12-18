@@ -14,7 +14,7 @@ import {
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 
-import { RootState, store } from '../../store/store'
+import { RootState } from '../../store/store'
 import { useShowRpe } from '../../hooks/useShowRpe'
 import { Set } from '../../types/exercise/Exercise'
 import { ExerciseInstructions } from '../../types/exercise/ExerciseInstructions'
@@ -64,27 +64,28 @@ import { RestingTimerEdit } from '../RestingTimerEdit/RestingTimerEdit'
 
 export interface ExerciseEditorProps {
   exercise: ExerciseInstructions
-  exerciseSets?: Set[]
   previousInstructions?: Instructions | null
   isExpected?: boolean
   updateExercise: (
     exercise: ExerciseInstructions,
     setIndex: number,
-    showDoneSpinner?: boolean
+    showDoneSpinner?: boolean,
   ) => Promise<void> | void
   addSet?: (
     exercise: ExerciseInstructions,
-    setIndex: number
+    setIndex: number,
   ) => Promise<void> | void
   removeSet?: (
     exercise: ExerciseInstructions,
-    setIndex: number
+    setIndex: number,
+    setId?: string,
   ) => Promise<void> | void
   markSetAsDone?: (
     exercise: ExerciseInstructions,
-    setIndex: number
+    setIndex: number,
   ) => Promise<void> | void
   isOpen?: boolean
+  cancelPendingEdit?: { current: (() => void) | null }
   isInstructionsLoadingProp?: boolean
   isFirstWeek?: boolean
   isLoading?: boolean
@@ -132,7 +133,6 @@ function withEditedLoad(set: Set, edited: Set): Set {
 
 export function ExerciseEditor({
   exercise,
-  exerciseSets,
   previousInstructions,
   isExpected,
   updateExercise,
@@ -140,6 +140,7 @@ export function ExerciseEditor({
   removeSet,
   markSetAsDone,
   isOpen = true,
+  cancelPendingEdit,
   isInstructionsLoadingProp = false,
   isFirstWeek = false,
   isLoading = false,
@@ -148,7 +149,7 @@ export function ExerciseEditor({
   const { t: tEditor } = useTranslation(exerciseEditorNs)
   const showRpe = useShowRpe()
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
   const isRtl = prefs.lang === 'he'
   const [pickerOptions, setPickerOptions] = useState<PickerOption>({
@@ -157,6 +158,8 @@ export function ExerciseEditor({
   })
 
   const [editSet, setEditSet] = useState<EditSet | null>(null)
+  const [addingSet, setAddingSet] = useState(false)
+  const addingSetRef = useRef(false)
   const [currentPickerValue, setCurrentPickerValue] = useState<number>(0)
   const [justDoneIndex, setJustDoneIndex] = useState<number | null>(null)
   const [typeSetIndex, setTypeSetIndex] = useState<number | null>(null)
@@ -165,20 +168,20 @@ export function ExerciseEditor({
   const { t: tType } = useTranslation(setTypeSheetNs)
 
   const sessionDay = useSelector(
-    (stateSelector: RootState) => stateSelector.workoutModule.sessionDay
+    (stateSelector: RootState) => stateSelector.workoutModule.sessionDay,
   )
   const currUpdatedExerciseSettings = useSelector(
     (stateSelector: RootState) =>
-      stateSelector.workoutModule.currUpdatedExerciseSettings
+      stateSelector.workoutModule.currUpdatedExerciseSettings,
   )
   const { width: windowWidth } = useWindowDimentions()
   const isDashboard = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.isDashboard
+    (stateSelector: RootState) => stateSelector.systemModule.isDashboard,
   )
 
   const stableUpdateExercise = useCallback(
     (ex: ExerciseInstructions, idx: number) => updateExercise(ex, idx),
-    [updateExercise]
+    [updateExercise],
   )
 
   const delay = isExpected ? 0 : 4000
@@ -210,7 +213,11 @@ export function ExerciseEditor({
   // isInstructionsLoading = true
   const { debouncedFn: debouncedUpdateExercise, cancel: cancelUpdate } =
     useDebouncedCallback(stableUpdateExercise, delay)
+  if (cancelPendingEdit) cancelPendingEdit.current = cancelUpdate
   const onAddSet = async () => {
+    if (addingSetRef.current) return
+    addingSetRef.current = true
+    setAddingSet(true)
     cancelUpdate()
     const existingSet =
       exercise.sets[exercise.sets.length - 1] ||
@@ -242,6 +249,9 @@ export function ExerciseEditor({
       showSuccessMsg(t('messages.success.addSet'))
     } catch {
       showErrorMsg(t('messages.error.addSet'))
+    } finally {
+      addingSetRef.current = false
+      setAddingSet(false)
     }
   }
 
@@ -251,14 +261,17 @@ export function ExerciseEditor({
       showErrorMsg(t('messages.error.deleteSet'))
       return
     }
-    const newSets = exercise.sets.filter((_, index) => index !== indexToRemove)
+    const removed = exercise.sets[indexToRemove]
+    const newSets = exercise.sets
+      .filter((_, index) => index !== indexToRemove)
+      .map((set, index) => ({ ...set, setNumber: index + 1 }))
     const updatedExercise = { ...exercise, sets: newSets }
 
     try {
       if (isExpected) {
         await updateExercise(updatedExercise, indexToRemove)
       } else if (removeSet) {
-        await removeSet(updatedExercise, indexToRemove)
+        await removeSet(updatedExercise, indexToRemove, removed?.setId)
       }
       showSuccessMsg(t('messages.success.deleteSet'))
     } catch {
@@ -368,7 +381,7 @@ export function ExerciseEditor({
         instructions: {
           ...sessionDay.instructions,
           exercises: sessionDay.instructions.exercises.map((ex) =>
-            ex.exerciseId === exercise.exerciseId ? newExercise : ex
+            ex.exerciseId === exercise.exerciseId ? newExercise : ex,
           ),
         },
       })
@@ -377,51 +390,12 @@ export function ExerciseEditor({
     debouncedUpdateExercise(newExercise, editSet.index)
   }, [editSet])
 
-  useEffect(() => {
-    if (!exerciseSets?.length || !exercise.exerciseId) return
-
-    const currentSession = store.getState().workoutModule.sessionDay
-    if (!currentSession?.instructions) return
-
-    const currentExercise = currentSession.instructions.exercises.find(
-      (ex) => ex.exerciseId === exercise.exerciseId
-    )
-    if (!currentExercise) return
-
-    let didChange = false
-    const newSets = currentExercise.sets.map((setToUpdate, index) => {
-      const match = exerciseSets.find(
-        (set) =>
-          set.exerciseId === exercise.exerciseId && set.setNumber === index + 1
-      )
-      if (!match || match.isDone == null) return setToUpdate
-
-      const isDone = Boolean(match.isDone)
-      if (Boolean(setToUpdate.isDone) === isDone) return setToUpdate
-
-      didChange = true
-      return { ...setToUpdate, isDone }
-    })
-
-    if (!didChange) return
-
-    setSelectedSessionDay({
-      ...currentSession,
-      instructions: {
-        ...currentSession.instructions,
-        exercises: currentSession.instructions.exercises.map((ex) =>
-          ex.exerciseId === exercise.exerciseId ? { ...ex, sets: newSets } : ex
-        ),
-      },
-    })
-  }, [exerciseSets, exercise.exerciseId])
-
   const getIsAfterValue = (type: PickerType): boolean => {
     return type === 'rpe' || type === 'weight'
   }
 
   const previousExercise = previousInstructions?.exercises.find(
-    (item) => item.exerciseId === exercise.exerciseId
+    (item) => item.exerciseId === exercise.exerciseId,
   )
   const showPreviousWeek = Boolean(previousInstructions) && !isFirstWeek
 
@@ -434,10 +408,7 @@ export function ExerciseEditor({
       disableTouchListener={!isDashboard}
       disableFocusListener={!isDashboard}
     >
-      <span
-        style={{ display: 'inline-flex' }}
-        className='checkbox-container'
-      >
+      <span style={{ display: 'inline-flex' }} className="checkbox-container">
         {currUpdatedExerciseSettings.exerciseId === exercise.exerciseId &&
         currUpdatedExerciseSettings.setIndex === index ? (
           <CircularProgress
@@ -451,7 +422,7 @@ export function ExerciseEditor({
             sx={{ marginTop: '5px' }}
             icon={
               <RadioButtonUncheckedIcon
-                className='not-finished'
+                className="not-finished"
                 sx={{ color: 'white' }}
               />
             }
@@ -494,45 +465,39 @@ export function ExerciseEditor({
           isDashboard ? 'dashboard' : ''
         }`}
       >
-        <div className='set-review-layout'>
-          <div className='set-rail'>
-            <div className='badges-container'>
+        <div className="set-review-layout">
+          <div className="set-rail">
+            <div className="badges-container">
               {renderDoneControl(set, index)}
             </div>
             <CustomButton
-              className='delete-set-button red'
+              className="delete-set-button red"
               text={t('exercise.deleteSet')}
               onClick={() => onDeleteSet(index)}
               icon={<DeleteIcon />}
               isIcon={true}
             />
           </div>
-          <div className='previous-week-table-wrap'>
-            <Typography
-              variant='body2'
-              className='previous-week-caption'
-            >
+          <div className="previous-week-table-wrap">
+            <Typography variant="body2" className="previous-week-caption">
               {tEditor('previousWeek')}
             </Typography>
-            <Table
-              size='small'
-              className='previous-week-table'
-            >
+            <Table size="small" className="previous-week-table">
               <TableHead>
                 <TableRow>
                   <TableCell />
                   <TableCell />
-                  <TableCell align='center'>{t('exercise.reps')}</TableCell>
-                  <TableCell align='center'>{t('exercise.weight')}</TableCell>
-                  <TableCell align='center'>{effortLabel}</TableCell>
+                  <TableCell align="center">{t('exercise.reps')}</TableCell>
+                  <TableCell align="center">{t('exercise.weight')}</TableCell>
+                  <TableCell align="center">{effortLabel}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                <TableRow className='static-row'>
-                  <TableCell className='row-label'>
+                <TableRow className="static-row">
+                  <TableCell className="row-label">
                     {tEditor('expected')}
                   </TableCell>
-                  <TableCell className='set-mark-cell'>
+                  <TableCell className="set-mark-cell">
                     {previousSet && (
                       <SetMark
                         sets={previousExpected}
@@ -542,21 +507,21 @@ export function ExerciseEditor({
                       />
                     )}
                   </TableCell>
-                  <TableCell align='center'>
+                  <TableCell align="center">
                     {displayMetric(previousSet?.reps?.expected)}
                   </TableCell>
-                  <TableCell align='center'>
+                  <TableCell align="center">
                     {displayMetric(previousSet?.weight?.expected, kg)}
                   </TableCell>
-                  <TableCell align='center'>
+                  <TableCell align="center">
                     {displayEffort(previousSet, 'expected')}
                   </TableCell>
                 </TableRow>
-                <TableRow className='static-row'>
-                  <TableCell className='row-label'>
+                <TableRow className="static-row">
+                  <TableCell className="row-label">
                     {tEditor('actual')}
                   </TableCell>
-                  <TableCell className='set-mark-cell'>
+                  <TableCell className="set-mark-cell">
                     {previousSet && (
                       <SetMark
                         sets={previousActual}
@@ -566,39 +531,36 @@ export function ExerciseEditor({
                       />
                     )}
                   </TableCell>
-                  <TableCell align='center'>
+                  <TableCell align="center">
                     {displayMetric(previousSet?.reps?.actual)}
                   </TableCell>
-                  <TableCell align='center'>
+                  <TableCell align="center">
                     {displayMetric(previousSet?.weight?.actual, kg)}
                   </TableCell>
-                  <TableCell align='center'>
+                  <TableCell align="center">
                     {displayEffort(previousSet, 'actual')}
                   </TableCell>
                 </TableRow>
-                <TableRow className='next-week-caption'>
-                  <TableCell
-                    className='next-week-label'
-                    colSpan={5}
-                  >
-                    <div className='next-week-caption-row'>
+                <TableRow className="next-week-caption">
+                  <TableCell className="next-week-label" colSpan={5}>
+                    <div className="next-week-caption-row">
                       <span>{tEditor('nextWeek')}</span>
-                      <span className='next-week-rest'>
+                      <span className="next-week-rest">
                         {tType('rest', {
                           time: formatTime(
                             restOf(
                               set,
-                              exercise.restingTime || DEFAULT_RESTING_TIME
-                            )
+                              exercise.restingTime || DEFAULT_RESTING_TIME,
+                            ),
                           ),
                         })}
                       </span>
                     </div>
                   </TableCell>
                 </TableRow>
-                <TableRow className='next-week-row'>
+                <TableRow className="next-week-row">
                   <TableCell colSpan={5}>
-                    <div className='next-week-fields'>
+                    <div className="next-week-fields">
                       <SetMark
                         sets={exercise.sets}
                         index={index}
@@ -658,7 +620,7 @@ export function ExerciseEditor({
                             })
                             setEditSet({ ...set, index })
                             setCurrentPickerValue(
-                              set.rpe ? set.rpe.actual : set.rir?.actual ?? 2
+                              set.rpe ? set.rpe.actual : (set.rir?.actual ?? 2),
                             )
                           }}
                           option={{
@@ -667,7 +629,7 @@ export function ExerciseEditor({
                             type: 'number',
                           }}
                           value={
-                            set.rpe ? set.rpe.actual : set.rir?.actual ?? 2
+                            set.rpe ? set.rpe.actual : (set.rir?.actual ?? 2)
                           }
                           minWidth={pickerWidth}
                         />
@@ -681,7 +643,7 @@ export function ExerciseEditor({
         </div>
         {isDashboard && isExpected && (
           <CustomButton
-            className='delete-set-button red'
+            className="delete-set-button red"
             text={t('exercise.deleteSet')}
             onClick={() => onDeleteSet(index)}
             icon={<DeleteIcon />}
@@ -754,30 +716,18 @@ export function ExerciseEditor({
         {showBody && (
           <>
             {isDashboard && !showPreviousWeek && !isInstructionsLoading && (
-              <div className='dashboard-exercise-editor-container-headers'>
-                <Typography
-                  variant='h6'
-                  className='bold-header'
-                >
+              <div className="dashboard-exercise-editor-container-headers">
+                <Typography variant="h6" className="bold-header">
                   {t('exercise.sets')}
                 </Typography>
-                <Typography
-                  variant='h6'
-                  className='bold-header'
-                >
+                <Typography variant="h6" className="bold-header">
                   {t('exercise.reps')}
                 </Typography>
-                <Typography
-                  variant='h6'
-                  className='bold-header'
-                >
+                <Typography variant="h6" className="bold-header">
                   {t('exercise.weight')}
                 </Typography>
                 {showRpe && (
-                  <Typography
-                    variant='h6'
-                    className='bold-header'
-                  >
+                  <Typography variant="h6" className="bold-header">
                     {exercise.sets[0]?.rpe ? 'RPE' : 'RIR'}
                   </Typography>
                 )}
@@ -818,7 +768,7 @@ export function ExerciseEditor({
                             showSpinner={savingTypeIndex === index}
                             onClick={() => setTypeSetIndex(index)}
                           />
-                          <div className='reps-container'>
+                          <div className="reps-container">
                             <PickerSelect
                               className={`${prefs.favoriteColor}`}
                               openClock={() => {
@@ -840,7 +790,7 @@ export function ExerciseEditor({
                               }
                             />
                           </div>
-                          <div className='weight-container'>
+                          <div className="weight-container">
                             <PickerSelect
                               className={`weight-picker ${
                                 prefs.favoriteColor
@@ -866,42 +816,44 @@ export function ExerciseEditor({
                             />
                           </div>
                           {showRpe && (
-                          <div className='rpe-rir-container'>
-                            <PickerSelect
-                              className={`${prefs.favoriteColor}`}
-                              openClock={() => {
-                                setPickerOptions({
-                                  type: set.rpe ? 'rpe' : 'rir',
-                                  isOpen: true,
-                                })
-                                setEditSet({ ...set, index })
-                                setCurrentPickerValue(
+                            <div className="rpe-rir-container">
+                              <PickerSelect
+                                className={`${prefs.favoriteColor}`}
+                                openClock={() => {
+                                  setPickerOptions({
+                                    type: set.rpe ? 'rpe' : 'rir',
+                                    isOpen: true,
+                                  })
+                                  setEditSet({ ...set, index })
+                                  setCurrentPickerValue(
+                                    set.rpe
+                                      ? set.rpe.actual
+                                      : (set.rir?.actual ?? 2),
+                                  )
+                                }}
+                                option={{
+                                  label: set.rpe ? 'RPE' : 'RIR',
+                                  key: set.rpe ? 'rpe' : 'rir',
+                                  type: 'number',
+                                }}
+                                value={
                                   set.rpe
                                     ? set.rpe.actual
-                                    : set.rir?.actual ?? 2
-                                )
-                              }}
-                              option={{
-                                label: set.rpe ? 'RPE' : 'RIR',
-                                key: set.rpe ? 'rpe' : 'rir',
-                                type: 'number',
-                              }}
-                              value={
-                                set.rpe ? set.rpe.actual : set.rir?.actual ?? 2
-                              }
-                              minWidth={
-                                windowWidth > 1050 ? windowWidth / 10 : 70
-                              }
-                            />
-                          </div>
+                                    : (set.rir?.actual ?? 2)
+                                }
+                                minWidth={
+                                  windowWidth > 1050 ? windowWidth / 10 : 70
+                                }
+                              />
+                            </div>
                           )}
-                          <div className='badges-container'>
+                          <div className="badges-container">
                             {!isExpected && renderDoneControl(set, index)}
                           </div>
                           {(isDashboard && isExpected) ||
                           (!showPreviousWeek && isExpected) ? (
                             <CustomButton
-                              className='delete-set-button red'
+                              className="delete-set-button red"
                               text={t('exercise.deleteSet')}
                               onClick={() => onDeleteSet(index)}
                               icon={<DeleteIcon />}
@@ -964,11 +916,12 @@ export function ExerciseEditor({
             )}
 
             {!isInstructionsLoading && (
-              <div className='controls-container'>
+              <div className="controls-container">
                 <CustomButton
                   icon={<AddIcon />}
                   text={t('exercise.addSet')}
                   onClick={onAddSet}
+                  disabled={addingSet}
                   fullWidth
                 />
               </div>
@@ -1015,7 +968,7 @@ export function ExerciseEditor({
       />
       <SlideDialog
         title={tType('title')}
-        type='half'
+        type="half"
         open={typeSetIndex != null}
         onClose={() => {
           setTypeSetIndex(null)
@@ -1027,23 +980,23 @@ export function ExerciseEditor({
             index={typeSetIndex ?? 0}
             onSelect={(type) => {
               onChangeSetType(type).catch(() =>
-                showErrorMsg(t('messages.error.updateSet'))
+                showErrorMsg(t('messages.error.updateSet')),
               )
             }}
             restLabel={
-              isExpected && typeSetIndex != null
+              typeSetIndex != null
                 ? tType('rest', {
                     time: formatTime(
                       restOf(
                         exercise.sets[typeSetIndex] || {},
-                        exercise.restingTime || DEFAULT_RESTING_TIME
-                      ) || DEFAULT_RESTING_TIME
+                        exercise.restingTime || DEFAULT_RESTING_TIME,
+                      ) || DEFAULT_RESTING_TIME,
                     ),
                   })
                 : undefined
             }
             onEditRest={
-              isExpected && typeSetIndex != null
+              typeSetIndex != null
                 ? () => setRestSetIndex(typeSetIndex)
                 : undefined
             }
@@ -1052,7 +1005,7 @@ export function ExerciseEditor({
       />
       <SlideDialog
         title={t('exercise.editRestingTime')}
-        type='half'
+        type="half"
         open={restSetIndex != null}
         onClose={() => setRestSetIndex(null)}
         component={
@@ -1062,12 +1015,12 @@ export function ExerciseEditor({
                 ? DEFAULT_RESTING_TIME
                 : restOf(
                     exercise.sets[restSetIndex] || {},
-                    exercise.restingTime || DEFAULT_RESTING_TIME
+                    exercise.restingTime || DEFAULT_RESTING_TIME,
                   ) || DEFAULT_RESTING_TIME
             }
             updateRestingTime={(ms) => {
               onSetRest(ms / MINUTE_IN_MS).catch(() =>
-                showErrorMsg(t('messages.error.updateSet'))
+                showErrorMsg(t('messages.error.updateSet')),
               )
             }}
             onClose={() => setRestSetIndex(null)}

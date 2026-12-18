@@ -21,8 +21,12 @@ type AnimatedElement =
   | 'thead'
   | 'button'
 
-interface AnimatedWrapperProps
-  extends Omit<HTMLMotionProps<'div'>, 'children'> {
+type AnimationType = 'slideIn' | 'grow'
+
+interface AnimatedWrapperProps extends Omit<
+  HTMLMotionProps<'div'>,
+  'children'
+> {
   children: ReactNode
   /** Which HTML element to render (e.g. 'div', 'li', 'tr'). */
   as?: AnimatedElement
@@ -44,6 +48,7 @@ interface AnimatedWrapperProps
   amount?: number | 'some' | 'all'
   /** Custom transition; overrides duration/delay defaults when provided. */
   transition?: Transition
+  animationType?: AnimationType
 }
 
 export function AnimatedWrapper({
@@ -60,11 +65,12 @@ export function AnimatedWrapper({
   whileInView,
   viewport,
   transition,
+  animationType = 'slideIn',
   ...motionProps
 }: AnimatedWrapperProps) {
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
   const isDashboard = useSelector(
-    (state: RootState) => state.systemModule.isDashboard
+    (state: RootState) => state.systemModule.isDashboard,
   )
   disabled = isDashboard ? true : disabled
 
@@ -72,10 +78,9 @@ export function AnimatedWrapper({
 
   const defaultInitial = {
     opacity: disabled ? 1 : 0.5,
-    x: disabled ? 0 : effectiveXOffset,
+    x: disabled || animationType !== 'slideIn' ? 0 : effectiveXOffset,
     y: offsetY,
-    // scale: 0.9,
-    scale: 1,
+    scale: disabled || animationType !== 'grow' ? 1 : 0.8,
   }
   const defaultWhileInView = { opacity: 1, x: 0, y: 0, scale: 1 }
 

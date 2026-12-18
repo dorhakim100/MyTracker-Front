@@ -139,7 +139,6 @@ async function exerciseForPlay(
     equipments: details?.equipments || exercise.equipments,
     mainMuscles: details?.mainMuscles,
     secondaryMuscles: details?.secondaryMuscles,
-    sets: (exercise.sets || []).map((set) => ({ ...set, isDone: false })),
     withoutExpected: exercise.withoutExpected,
   }
 }

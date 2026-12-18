@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card, Typography, Divider } from '@mui/material'
 import { useSelector } from 'react-redux'
@@ -38,7 +38,6 @@ import {
   withStoredType,
 } from '../../services/set/set-type'
 import { showErrorMsg } from '../../services/event-bus.service'
-import { setService } from '../../services/set/set.service'
 import { RestingTimerEdit } from '../RestingTimerEdit/RestingTimerEdit'
 import { restingTimerEditNs } from '../RestingTimerEdit/locals'
 import { DEFAULT_RESTING_TIME } from '../../assets/config/times'
@@ -80,27 +79,27 @@ interface ExerciseCardProps {
   updateExercise?: (
     exercise: ExerciseInstructions,
     setIndex: number,
-    showDoneSpinner?: boolean
+    showDoneSpinner?: boolean,
   ) => Promise<void> | void
   addSet?: (
     exercise: ExerciseInstructions,
-    setIndex: number
+    setIndex: number,
   ) => Promise<void> | void
   removeSet?: (
     exercise: ExerciseInstructions,
-    setIndex: number
+    setIndex: number,
   ) => Promise<void> | void
   markSetAsDone?: (
     exercise: ExerciseInstructions,
     setIndex: number,
-    isAll?: boolean
+    isAll?: boolean,
   ) => Promise<void> | void
   reorderSets?: (exercise: ExerciseInstructions) => Promise<void> | void
   isOpen?: boolean
   onOpenChange?: () => void
   onChangeExercise?: (
     oldExercise: Exercise,
-    newExercise: Exercise
+    newExercise: Exercise,
   ) => Promise<void> | void
   isLoading?: boolean
 }
@@ -131,21 +130,21 @@ export function ExerciseCard({
   const { t: tChat } = useTranslation(exerciseChatNs)
   const { t: tTimer } = useTranslation(restingTimerEditNs)
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
   const showRpe = useShowRpe()
 
   const { traineeUser, user } = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule
+    (stateSelector: RootState) => stateSelector.userModule,
   )
   const displayUser = traineeUser || user
 
   const sessionDay = useSelector(
-    (stateSelector: RootState) => stateSelector.workoutModule.sessionDay
+    (stateSelector: RootState) => stateSelector.workoutModule.sessionDay,
   )
 
   const isDashboard = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.isDashboard
+    (stateSelector: RootState) => stateSelector.systemModule.isDashboard,
   )
 
   const { width: windowWidth } = useWindowDimentions()
@@ -158,12 +157,12 @@ export function ExerciseCard({
     setInstructions({
       ...instructions,
       exercises: instructions.exercises.map((e) =>
-        e.exerciseId === exercise.exerciseId ? exercise : e
+        e.exerciseId === exercise.exerciseId ? exercise : e,
       ),
     })
   }
 
-  const [exerciseSets, setExerciseSets] = useState<Set[]>([])
+  const cancelPendingEdit = useRef<(() => void) | null>(null)
   const [isChatOpen, setIsChatOpen] = useState(false)
   const chatRole = useChatRole(isExpected)
   const { getExerciseCount, hasExerciseMessages } = useUnreadSummary(chatRole)
@@ -195,7 +194,7 @@ export function ExerciseCard({
   const plannedIntensity = useMemo(() => {
     if (!isExpected || !previousInstructions) return null
     const previousExercise = previousInstructions.exercises.find(
-      (item) => item.exerciseId === exercise.exerciseId
+      (item) => item.exerciseId === exercise.exerciseId,
     )
     if (!previousExercise?.sets.length) return null
     return averagePlannedIntensity(previousExercise.sets)
@@ -220,19 +219,19 @@ export function ExerciseCard({
     },
     isExpected &&
       showRpe && {
-      title: exerciseInstructions?.sets[0]?.rpe
-        ? t('exercise.toggleToRir')
-        : t('exercise.toggleToRpe'),
-      icon: <SwitchLeftIcon />,
-      onClick: async () => {
-        capacitorService.vibrate('Light')
-        const modeToSet = exerciseInstructions?.sets[0]?.rpe ? 'rir' : 'rpe'
+        title: exerciseInstructions?.sets[0]?.rpe
+          ? t('exercise.toggleToRir')
+          : t('exercise.toggleToRpe'),
+        icon: <SwitchLeftIcon />,
+        onClick: async () => {
+          capacitorService.vibrate('Light')
+          const modeToSet = exerciseInstructions?.sets[0]?.rpe ? 'rir' : 'rpe'
 
-        if (onSwitchRpeRir) {
-          onSwitchRpeRir(exercise.exerciseId, modeToSet)
-        }
+          if (onSwitchRpeRir) {
+            onSwitchRpeRir(exercise.exerciseId, modeToSet)
+          }
+        },
       },
-    },
     isExpected && {
       title: t('exercise.editRestingTime'),
       icon: <AccessAlarmIcon />,
@@ -327,6 +326,7 @@ export function ExerciseCard({
   async function onMarkAsDone(isDoneToSet: boolean) {
     if (!exerciseInstructions) return
     if (!markSetAsDone || !sessionDay?._id) return
+    cancelPendingEdit.current?.()
     const newExerciseInstructions: ExerciseInstructions = {
       ...exerciseInstructions,
       sets: exerciseInstructions.sets.map((set) => ({
@@ -339,34 +339,11 @@ export function ExerciseCard({
     try {
       // Find the first undone set index, or use 0 if all are done
       const setIndex = newExerciseInstructions.sets.findIndex(
-        (set) => set.isDone === isDoneToSet
+        (set) => set.isDone === isDoneToSet,
       )
       const indexToUse = setIndex !== -1 ? setIndex : 0
 
       await markSetAsDone(newExerciseInstructions, indexToUse, true)
-      const sets = await setService.getSetsBySessionIdAndExerciseId(
-        sessionDay._id,
-        exercise.exerciseId
-      )
-
-      const promises = sets.map(async (set: Set) => {
-        let cleanedSet: Set = {
-          ...set,
-          isDone: isDoneToSet,
-        }
-        // Remove the unused RPE/RIR field - only keep the one that's actually used
-        if (cleanedSet.rir) {
-          const { ...setWithoutRpe } = cleanedSet
-          cleanedSet = setWithoutRpe
-        } else if (cleanedSet.rpe) {
-          const { ...setWithoutRir } = cleanedSet
-          cleanedSet = setWithoutRir
-        }
-
-        await setService.save(cleanedSet)
-      })
-
-      await Promise.all(promises)
     } catch {
       showErrorMsg(t('messages.error.updateSet'))
     }
@@ -377,24 +354,6 @@ export function ExerciseCard({
     setIsInstructionsLoading(true)
     getPreviousInstructions()
   }, [instructions, isExpected])
-
-  useEffect(() => {
-    const getExerciseSets = async () => {
-      if (!sessionDay?._id) return
-      try {
-        const sets = await setService.getSetsBySessionIdAndExerciseId(
-          sessionDay._id,
-          exercise.exerciseId
-        )
-
-        setExerciseSets(sets)
-      } catch {
-        showErrorMsg(t('messages.error.getSets'))
-      }
-    }
-
-    getExerciseSets()
-  }, [sessionDay?._id])
 
   function openDetailsDialog() {
     setSlideDialogOptions({
@@ -551,7 +510,7 @@ export function ExerciseCard({
                 restingTime,
               })),
             }
-          : e
+          : e,
       ),
     })
   }
@@ -559,48 +518,38 @@ export function ExerciseCard({
   if (!exerciseInstructions || !exercise) return null
 
   const exerciseInfo = (
-    <div className='exercise-card-info'>
-      <div className='texts-container'>
-        <Typography
-          variant='h6'
-          component='div'
-          className='exercise-card-name'
-        >
-          <MarqueeText variant='h6'>
+    <div className="exercise-card-info">
+      <div className="texts-container">
+        <Typography variant="h6" component="div" className="exercise-card-name">
+          <MarqueeText variant="h6">
             {capitalizeFirstLetter(exercise.name)}
           </MarqueeText>
         </Typography>
 
         {exercise.muscleGroups && exercise.muscleGroups.length > 0 && (
           <Typography
-            variant='body2'
-            component='div'
-            className='exercise-card-muscle-groups'
+            variant="body2"
+            component="div"
+            className="exercise-card-muscle-groups"
           >
-            <MarqueeText variant='body2'>
+            <MarqueeText variant="body2">
               {capitalizeFirstLetter(
                 exercise?.mainMuscles
                   ?.concat(exercise?.secondaryMuscles || [])
-                  .join(', ') || ''
+                  .join(', ') || '',
               )}
             </MarqueeText>
           </Typography>
         )}
       </div>
-      <EquipmentBadges
-        equipments={exercise.equipments}
-        size='s'
-      />
+      <EquipmentBadges equipments={exercise.equipments} size="s" />
     </div>
   )
 
   return (
     <>
-      <AnimatedWrapper disabled={isOpen}>
-        <FillProgress
-          value={percentageDone}
-          className='exercise-card-fill'
-        >
+      <AnimatedWrapper disabled={isOpen} animationType="grow">
+        <FillProgress value={percentageDone} className="exercise-card-fill">
           <Card
             className={`exercise-card-container ${className} ${
               prefs.isDarkMode ? 'dark-mode' : ''
@@ -609,9 +558,9 @@ export function ExerciseCard({
             } ${windowWidth < 900 ? 'mobile' : 'desktop'}`}
             onClick={handleClick}
           >
-            <div className='exercise-card-actions'>
+            <div className="exercise-card-actions">
               <CustomOptionsMenu
-                className='more-options-container'
+                className="more-options-container"
                 options={menuOptions}
                 triggerElement={
                   <CustomButton
@@ -620,7 +569,7 @@ export function ExerciseCard({
                     className={`more-options ${prefs.favoriteColor} ${
                       prefs.isDarkMode ? 'dark-mode' : ''
                     }`}
-                    variant='flat'
+                    variant="flat"
                   />
                 }
               />
@@ -629,11 +578,11 @@ export function ExerciseCard({
                 <ChatUnreadBadge
                   count={getExerciseCount(
                     instructions.workoutId,
-                    exercise.exerciseId
+                    exercise.exerciseId,
                   )}
                   hasMessages={hasExerciseMessages(
                     instructions.workoutId,
-                    exercise.exerciseId
+                    exercise.exerciseId,
                   )}
                   className={prefs.favoriteColor}
                 >
@@ -645,7 +594,7 @@ export function ExerciseCard({
                       setIsChatOpen(true)
                     }}
                     tooltipTitle={tChat('openChat')}
-                    variant='flat'
+                    variant="flat"
                   />
                 </ChatUnreadBadge>
               )}
@@ -661,12 +610,12 @@ export function ExerciseCard({
                   tooltipTitle={
                     isOpen ? t('exercise.collapse') : t('exercise.expand')
                   }
-                  variant='flat'
+                  variant="flat"
                 />
               )}
             </div>
             <div
-              className='exercise-card-content'
+              className="exercise-card-content"
               onClick={() => {
                 if (!isOpen && onOpenChange) {
                   onOpenChange()
@@ -679,7 +628,7 @@ export function ExerciseCard({
                 <img
                   src={exercise.image}
                   alt={exercise.name}
-                  className='exercise-card-image'
+                  className="exercise-card-image"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none'
                   }}
@@ -687,7 +636,7 @@ export function ExerciseCard({
               )}
 
               {isExpected ? (
-                <div className='exercise-card-heading'>
+                <div className="exercise-card-heading">
                   {exerciseInfo}
                   {isExpected && (
                     <>
@@ -696,33 +645,30 @@ export function ExerciseCard({
                           prefs.isDarkMode ? 'dark-mode' : ''
                         }`}
                       />
-                      <div className='resting-time-container'>
+                      <div className="resting-time-container">
                         <AccessAlarmIcon />
-                        <span className='resting-time-copy'>
+                        <span className="resting-time-copy">
                           <span>
                             {t('exercise.restingTime')}{' '}
                             {formatTime(
                               exerciseInstructions.restingTime ||
-                                DEFAULT_RESTING_TIME
+                                DEFAULT_RESTING_TIME,
                             )}
                           </span>
-                          <span className='resting-time-scope'>
+                          <span className="resting-time-scope">
                             {tTimer('allSets')}
                           </span>
                         </span>
                       </div>
                     </>
                   )}
-                  <div className='exercise-intensity'>
+                  <div className="exercise-intensity">
                     <HardnessGauge
-                      size='small'
+                      size="small"
                       actualRpe={plannedIntensity}
                       accuracy={null}
                     />
-                    <Typography
-                      variant='caption'
-                      className='bold-header'
-                    >
+                    <Typography variant="caption" className="bold-header">
                       {plannedIntensity?.toFixed(1)}
                     </Typography>
                   </div>
@@ -742,8 +688,8 @@ export function ExerciseCard({
                 isFirstWeek={
                   instructions._id ? instructions.weekNumber === 1 : true
                 }
-                exerciseSets={exerciseSets}
                 previousInstructions={previousInstructions}
+                cancelPendingEdit={cancelPendingEdit}
                 exercise={exerciseInstructions}
                 isOpen={isOpen}
                 updateExercise={
@@ -756,7 +702,7 @@ export function ExerciseCard({
                             image: exercise.image,
                           },
                           setIndex,
-                          showDoneSpinner
+                          showDoneSpinner,
                         )
                 }
                 addSet={
@@ -765,7 +711,7 @@ export function ExerciseCard({
                     : (exerciseToUpdate, setIndex) =>
                         addSet?.(
                           { ...exerciseToUpdate, image: exercise.image },
-                          setIndex
+                          setIndex,
                         )
                 }
                 removeSet={
@@ -774,7 +720,7 @@ export function ExerciseCard({
                     : (exerciseToUpdate, setIndex) =>
                         removeSet?.(
                           { ...exerciseToUpdate, image: exercise.image },
-                          setIndex
+                          setIndex,
                         )
                 }
                 markSetAsDone={
@@ -784,7 +730,7 @@ export function ExerciseCard({
                         markSetAsDone?.(
                           { ...exerciseToUpdate, image: exercise.image },
                           setIndex,
-                          isAll
+                          isAll,
                         )
                 }
                 isExpected={isExpected}

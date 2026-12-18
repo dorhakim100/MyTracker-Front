@@ -771,27 +771,50 @@ export function WorkoutSession({
     })
 
     try {
-      // Save instructions to backend
-      const savedInstructions = await saveNewInstructions(newInstructions)
+      const setToSave = cleanSet(exercise.sets[setIndex])
+      const savedSet = await setService.saveSetBySessionIdAndExerciseId(
+        sessionDay._id,
+        exercise.exerciseId,
+        {
+          ...setToSave,
+          userId: sessionDay.workout.forUserId || '',
+          setNumber: setIndex + 1,
+        },
+        setIndex,
+        true
+      )
+      const setId = savedSet?._id ? String(savedSet._id) : undefined
+      const instructionsWithSetId = setId
+        ? {
+            ...newInstructions,
+            exercises: newInstructions.exercises.map((item) =>
+              item.exerciseId === exercise.exerciseId
+                ? {
+                    ...item,
+                    sets: item.sets.map((set, index) =>
+                      index === setIndex
+                        ? { ...set, setId, setNumber: index + 1 }
+                        : set
+                    ),
+                  }
+                : item
+            ),
+          }
+        : newInstructions
+      if (setId) {
+        setSelectedSessionDay({
+          ...sessionDay,
+          instructions: instructionsWithSetId,
+        })
+      }
+
+      const savedInstructions = await saveNewInstructions(instructionsWithSetId)
       if (savedInstructions) {
         setSelectedSessionDay({
           ...sessionDay,
           instructions: savedInstructions,
         })
       }
-
-      // Save the new set to backend
-      const setToSave = cleanSet(exercise.sets[setIndex])
-      await setService.saveSetBySessionIdAndExerciseId(
-        sessionDay._id,
-        exercise.exerciseId,
-        {
-          ...setToSave,
-          userId: sessionDay.workout.forUserId || '',
-        },
-        setIndex,
-        true // isNew
-      )
       invalidateSets(exercise.exerciseId, sessionDay.workout.forUserId, 20)
     } catch {
       // Rollback on error
@@ -806,7 +829,8 @@ export function WorkoutSession({
   // Removes a set from an exercise
   const removeSet = async (
     exercise: ExerciseInstructions,
-    setIndex: number
+    setIndex: number,
+    setId?: string
   ): Promise<void> => {
     if (!sessionDay._id || !sessionDay.workout.forUserId) {
       showErrorMsg(t('messages.error.updateSet'))
@@ -823,12 +847,19 @@ export function WorkoutSession({
     })
 
     try {
-      // Remove set from backend
-      await setService.removeSetBySessionIdAndExerciseId(
-        sessionDay._id,
-        exercise.exerciseId,
-        setIndex
-      )
+      if (setId) {
+        await setService.removeSetById(
+          setId,
+          exercise.sets.map((set) => set.setId || '')
+        )
+      } else {
+        await setService.removeSetBySessionIdAndExerciseId(
+          sessionDay._id,
+          exercise.exerciseId,
+          setIndex,
+          exercise.sets.map((set) => set.setId || '')
+        )
+      }
 
       // Save instructions to backend
       const savedInstructions = await saveNewInstructions(newInstructions)
@@ -944,7 +975,7 @@ export function WorkoutSession({
               sessionDay._id || '',
               exercise.exerciseId,
               set,
-              set.index || idx,
+              idx,
               false // isNew - updating existing set
             )
           })
@@ -966,24 +997,20 @@ export function WorkoutSession({
         )
       }
 
-      const [savedInstructions] = await Promise.all(promises)
+      await Promise.all(promises)
 
       if (exercise.sets[setIndex].isDone) {
         await statsService.openFrame(sessionDay._id)
-      }
-
-      if (savedInstructions) {
-        setSelectedSessionDay({
-          ...sessionDay,
-          instructions: savedInstructions,
-        })
       }
 
       if (isExerciseDoneValue) {
         handleOpenChange(exercise.exerciseId, false)
       }
       if (isAllExercisesDone) {
-        await handleAllExercisesCompleted(savedInstructions || newInstructions)
+        await handleAllExercisesCompleted({
+          ...newInstructions,
+          isFinished: true,
+        })
         setTimeout(() => {
           smoothScroll()
         }, 250)

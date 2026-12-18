@@ -14,6 +14,7 @@ export const setService = {
   remove,
   saveSetBySessionIdAndExerciseId,
   removeSetBySessionIdAndExerciseId,
+  removeSetById,
   removeSetsBySessionIdAndExerciseId,
   getSetsBySessionIdAndExerciseId,
   getEmptySet,
@@ -85,6 +86,13 @@ async function saveSetBySessionIdAndExerciseId(
   isNew: boolean
 ) {
   try {
+    if (!isNew && set.setId) {
+      const fields = { ...set }
+      delete fields.setNumber
+      delete fields.setId
+      delete fields._id
+      return httpService.put(`${KEY}/${set.setId}`, fields)
+    }
     const savedSet = await httpService[isNew ? 'post' : 'put'](
       `${KEY}/session/${sessionId}/exercise/${exerciseId}/${setIndex}`,
       set
@@ -96,15 +104,24 @@ async function saveSetBySessionIdAndExerciseId(
   }
 }
 
+async function removeSetById(setId: string, orderedSetIds: string[]) {
+  try {
+    await httpService.delete(`${KEY}/${setId}`, { orderedSetIds })
+  } catch (err) {
+    throw err
+  }
+}
+
 async function removeSetBySessionIdAndExerciseId(
   sessionId: string,
   exerciseId: string,
-  setIndex: number
+  setIndex: number,
+  orderedSetIds: string[] = []
 ) {
   try {
     await httpService.delete(
       `${KEY}/session/${sessionId}/exercise/${exerciseId}/${setIndex}`,
-      null
+      { orderedSetIds }
     )
   } catch (err) {
     throw err
