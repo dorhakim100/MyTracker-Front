@@ -97,7 +97,7 @@ export function MacrosDistribution({
             errorMessage={t('messages.error.updateMacros')}
           />
         }
-        title={t('common.edit')}
+        title={t('goal.editGoal')}
       />
     </>
   )

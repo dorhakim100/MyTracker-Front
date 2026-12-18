@@ -121,7 +121,7 @@ export function CaloriesProgress({
             errorMessage={t('messages.error.updateCalories')}
           />
         }
-        title={t('common.edit')}
+        title={t('goal.editGoal')}
         // onSave={onSave}
       />
       {enableHistory && (
