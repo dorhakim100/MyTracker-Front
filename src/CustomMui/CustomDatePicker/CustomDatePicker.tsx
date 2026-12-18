@@ -35,7 +35,6 @@ export function CustomDatePicker({
   const { t } = useTranslation()
   const lang = useSelector((state: RootState) => state.systemModule.prefs.lang)
   const [open, setOpen] = useState(false)
-  console.log('size', size)
   const localIso = useMemo(
     () => value || new Date().toISOString().split('T')[0],
     [value],
