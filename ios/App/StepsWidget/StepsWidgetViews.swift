@@ -73,10 +73,10 @@ struct WidgetEntryTheme {
 
 private enum WidgetRingMetrics {
     static let ringSize: CGFloat = 92
-    static let textSize: CGFloat = 18
+    static let textSize: CGFloat = 19
     static let titleFontSize: CGFloat = 14
     static let titleBottomSpacing: CGFloat = 6
-    static let subtitleSize: CGFloat = 10
+    static let subtitleSize: CGFloat = 9
     static let lineWidth: CGFloat = 7
 }
 

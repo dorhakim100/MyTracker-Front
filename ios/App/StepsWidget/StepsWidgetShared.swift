@@ -393,6 +393,16 @@ enum StepsWidgetFormatting {
         formattedNumber(value)
     }
 
+    /// Short goal label for ring captions (e.g. 10500 → "10.5k"). Display only.
+    static func compactNumber(_ value: Int) -> String {
+        guard value >= 1000 else { return "\(value)" }
+        let compact = (Double(value) / 100.0).rounded() / 10.0
+        if compact.truncatingRemainder(dividingBy: 1) == 0 {
+            return "\(Int(compact))k"
+        }
+        return String(format: "%.1fk", compact)
+    }
+
     static func outOfLabel(lang: String) -> String {
         lang == "he" ? "מתוך" : "Out of"
     }
@@ -434,7 +444,7 @@ enum StepsWidgetFormatting {
     }
 
     static func outOfText(lang: String, value: Int) -> String {
-        "\(outOfLabel(lang: lang)) \(formattedNumber(value))"
+        "\(outOfLabel(lang: lang)) \(compactNumber(value))"
     }
 }
 
