@@ -20,6 +20,7 @@ import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
 import { logService } from '../../services/log/log.service'
+import { isDayGoal } from '../../services/day/day-goal.service'
 import { MealItem } from '../../types/mealItem/MealItem'
 import { Meal } from '../../types/meal/Meal'
 import { Log } from '../../types/log/Log'
@@ -448,9 +449,10 @@ export function ItemDetails({
   const dayProgressPreview = useMemo(() => {
     if (!canShowDayProgress || !selectedDay || !user?.currGoal) return null
 
+    const dayGoal = isDayGoal(selectedDay.dayGoal) ? selectedDay.dayGoal : null
     return getItemDetailsDayProgressPreview({
       selectedDay,
-      goals: {
+      goals: dayGoal ?? {
         calories: user.currGoal.dailyCalories,
         protein: user.currGoal.macros.protein,
         carbs: user.currGoal.macros.carbs,

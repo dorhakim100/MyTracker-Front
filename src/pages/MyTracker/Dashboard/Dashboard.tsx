@@ -26,6 +26,7 @@ import {
   setSelectedDiaryDay,
 } from '../../../store/actions/user.actions'
 import { getDateFromISO, getPercentage } from '../../../services/util.service'
+import { effectiveTodayTargets } from '../../../services/day/day-goal.service'
 import { CircularProgress, Typography } from '@mui/material'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import ReplayIcon from '@mui/icons-material/Replay'
@@ -85,6 +86,10 @@ const DashboardNutrition = memo(function DashboardNutrition() {
   const showStatsCarousel = width < 1100
   const { shouldTrigger } = useOnDayChange()
   const calories = userToCheck?.loggedToday?.calories ?? 0
+  const targets = useMemo(
+    () => effectiveTodayTargets(userToCheck),
+    [userToCheck]
+  )
 
   const macros = useMemo(() => {
     const logs = userToCheck?.loggedToday?.logs ?? []
@@ -98,9 +103,9 @@ const DashboardNutrition = memo(function DashboardNutrition() {
       fats += log.macros.fat
     }
 
-    const proteinGoal = userToCheck?.currGoal?.macros.protein ?? 0
-    const carbsGoal = userToCheck?.currGoal?.macros.carbs ?? 0
-    const fatsGoal = userToCheck?.currGoal?.macros.fat ?? 0
+    const proteinGoal = targets.protein
+    const carbsGoal = targets.carbs
+    const fatsGoal = targets.fat
 
     return {
       protein: {
@@ -119,7 +124,7 @@ const DashboardNutrition = memo(function DashboardNutrition() {
         current: fats,
       },
     }
-  }, [userToCheck, shouldTrigger])
+  }, [userToCheck, shouldTrigger, targets])
 
   const statsCarouselItems = useMemo(() => {
     if (!userToCheck) return []
@@ -146,7 +151,7 @@ const DashboardNutrition = memo(function DashboardNutrition() {
             currentCarbs={macros.carbs.current}
             currentFats={macros.fats.current}
             currentCalories={calories}
-            goalCalories={userToCheck.currGoal?.dailyCalories}
+            goalCalories={targets.calories}
           />,
         ]
       return [
@@ -170,7 +175,7 @@ const DashboardNutrition = memo(function DashboardNutrition() {
           currentCarbs={macros.carbs.current}
           currentFats={macros.fats.current}
           currentCalories={calories}
-          goalCalories={userToCheck.currGoal?.dailyCalories}
+          goalCalories={targets.calories}
         />,
       ]
     }
@@ -178,9 +183,9 @@ const DashboardNutrition = memo(function DashboardNutrition() {
     return [
       <CaloriesProgress
         key="calories"
-        percentageValue={calories / userToCheck.currGoal?.dailyCalories}
+        percentageValue={calories / targets.calories}
         current={calories}
-        goal={userToCheck.currGoal?.dailyCalories}
+        goal={targets.calories}
         enableHistory
       />,
       <MacrosProgress
@@ -198,7 +203,7 @@ const DashboardNutrition = memo(function DashboardNutrition() {
         currentCarbs={macros.carbs.current}
         currentFats={macros.fats.current}
         currentCalories={calories}
-        goalCalories={userToCheck.currGoal?.dailyCalories}
+        goalCalories={targets.calories}
       />,
     ]
   }, [userToCheck, calories, macros, currMealPeriod, menu, t])

@@ -72,7 +72,7 @@ function sharesFromGrams(
   proteinGrams: number,
   carbsGrams: number,
   fatGrams: number,
-  dailyCalories: number
+  dailyCalories: number,
 ): MacroShares {
   const proteinCalories = calculateProteinCalories(proteinGrams)
   const carbsCalories = calculateCarbCalories(carbsGrams)
@@ -92,11 +92,11 @@ function sharesFromGrams(
 function redistribute(
   current: MacroShares,
   macro: MacroKey,
-  value: number
+  value: number,
 ): MacroShares {
   const nextValue = Math.min(
     SLIDER_MAX,
-    Math.max(SLIDER_MIN, Math.round(value))
+    Math.max(SLIDER_MIN, Math.round(value)),
   )
   const others = MACRO_KEYS.filter((key) => key !== macro)
   const remaining = 100 - nextValue
@@ -136,7 +136,7 @@ function shiftCalories(
   current: MacroShares,
   macro: MacroKey,
   deltaPercent: number,
-  dailyCalories: number
+  dailyCalories: number,
 ): MacroShares {
   if (!deltaPercent || !dailyCalories) return current
 
@@ -160,7 +160,7 @@ function shiftCalories(
   others.forEach((key) => {
     next[key] = Math.max(
       0,
-      current[key] + toSpread * (current[key] / othersTotal)
+      current[key] + toSpread * (current[key] / othersTotal),
     )
   })
   return next
@@ -168,7 +168,7 @@ function shiftCalories(
 
 function distributionFromSource(
   goalToEdit: Goal | Partial<Goal> | undefined,
-  user: User | null
+  user: User | null,
 ): DistributionState {
   const protein =
     goalToEdit?.macros?.protein || user?.currGoal?.macros.protein || 0
@@ -195,19 +195,19 @@ export function MacrosDistributionEdit({
 }: MacrosDistributionEditProps) {
   const { t } = useTranslation()
   const user = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule.user
+    (stateSelector: RootState) => stateSelector.userModule.user,
   )
 
   const userToEdit = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule.userToEdit
+    (stateSelector: RootState) => stateSelector.userModule.userToEdit,
   )
 
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
 
   const [distribution, setDistribution] = useState<DistributionState>(() =>
-    distributionFromSource(goalToEdit, user)
+    distributionFromSource(goalToEdit, user),
   )
 
   const {
@@ -235,7 +235,7 @@ export function MacrosDistributionEdit({
           current.calories,
           macro,
           delta,
-          dailyCaloriesRef.current
+          dailyCaloriesRef.current,
         ),
       }
     })
@@ -341,16 +341,16 @@ export function MacrosDistributionEdit({
           prefs.favoriteColor || ''
         }`}
       >
-        <Typography variant='h5'>{t('macros.distribution')}</Typography>
+        {/* <Typography variant='h5'>{t('macros.distribution')}</Typography> */}
         {macros.map((macro) => (
           <div
-            className='macro-container'
+            className="macro-container"
             key={`percentage-edit-${macro.nameKey}`}
           >
-            <div className='macro-title'>
-              <Typography variant='h6'>{t(macro.nameKey)}</Typography>
-              <Typography variant='body1'>{macro.value}%</Typography>
-              <Typography variant='body1'>
+            <div className="macro-title">
+              <Typography variant="h6">{t(macro.nameKey)}</Typography>
+              <Typography variant="body1">{macro.value}%</Typography>
+              <Typography variant="body1">
                 ~<RollingNumber value={roundToNearest50(macro.calories)} />{' '}
                 {t('macros.kcal')}
               </Typography>
@@ -365,10 +365,7 @@ export function MacrosDistributionEdit({
             />
           </div>
         ))}
-        <SaveCancel
-          onCancel={onCancel}
-          onSave={onSave}
-        />
+        <SaveCancel onCancel={onCancel} onSave={onSave} />
       </div>
     </Box>
   )

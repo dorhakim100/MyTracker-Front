@@ -3,7 +3,10 @@ import { useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { he } from 'date-fns/locale'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
-import { CustomButton, type CustomButtonVariant } from '../CustomButton/CustomButton'
+import {
+  CustomButton,
+  type CustomButtonVariant,
+} from '../CustomButton/CustomButton'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { MobileDatePicker } from '@mui/x-date-pickers/MobileDatePicker'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
@@ -15,6 +18,9 @@ interface CustomDatePickerProps {
   ariaLabel?: string
   className?: string
   variant?: CustomButtonVariant
+  /** Blocks every day before today. Today stays selectable. */
+  disablePast?: boolean
+  size?: 'small' | 'medium'
 }
 
 export function CustomDatePicker({
@@ -23,14 +29,16 @@ export function CustomDatePicker({
   ariaLabel,
   className,
   variant = 'medium',
+  disablePast = false,
+  size = 'medium',
 }: CustomDatePickerProps) {
   const { t } = useTranslation()
   const lang = useSelector((state: RootState) => state.systemModule.prefs.lang)
   const [open, setOpen] = useState(false)
-
+  console.log('size', size)
   const localIso = useMemo(
     () => value || new Date().toISOString().split('T')[0],
-    [value]
+    [value],
   )
 
   const dateValue = useMemo(() => new Date(localIso), [localIso])
@@ -61,7 +69,7 @@ export function CustomDatePicker({
         ariaLabel={ariaLabel || 'open date picker'}
         onClick={onOpen}
         variant={variant}
-        size={variant === 'flat' ? 'small' : 'medium'}
+        size={size}
         className={`custom-date-picker-button${
           variant === 'flat' ? '' : className ? ` ${className}` : ''
         }`}
@@ -70,6 +78,7 @@ export function CustomDatePicker({
 
       <MobileDatePicker
         value={dateValue}
+        disablePast={disablePast}
         onChange={(newDate: Date | null) => {
           if (!newDate) return
           const iso = toIsoDateOnly(newDate)

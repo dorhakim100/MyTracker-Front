@@ -15,6 +15,8 @@ interface DayControllerProps {
   isToday: boolean
   onDayChange: (diff: number) => void
   onDateChange: (date: string) => void
+  datePickerVariant?: 'flat' | 'medium'
+  datePickerSize?: 'small' | 'medium'
 }
 
 export function DayController({
@@ -23,26 +25,30 @@ export function DayController({
   isToday,
   onDayChange,
   onDateChange,
+  datePickerVariant = 'medium',
+  datePickerSize = 'medium',
 }: DayControllerProps) {
   const { t } = useTranslation()
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
   const isDashboard = useSelector(
-    (state: RootState) => state.systemModule.isDashboard
+    (state: RootState) => state.systemModule.isDashboard,
   )
   return (
-    <div className='day-controller-container'>
+    <div className="day-controller-container">
       <Tooltip
         title={t('day.previousDay')}
         disableHoverListener={!isDashboard}
         disableTouchListener={!isDashboard}
         disableFocusListener={!isDashboard}
       >
-        <IconButton onClick={async () => {
-          onDayChange(-1)
-          capacitorService.vibrate('Light')
-        }}>
+        <IconButton
+          onClick={async () => {
+            onDayChange(-1)
+            capacitorService.vibrate('Light')
+          }}
+        >
           {prefs.lang === 'he' ? <ArrowForwardIcon /> : <ArrowBackIcon />}
         </IconButton>
       </Tooltip>
@@ -51,13 +57,12 @@ export function DayController({
           isToday ? `today ${prefs.favoriteColor}` : ''
         } ${prefs.isDarkMode ? 'dark-mode' : ''}`}
       >
-        <TimesContainer
-          isClock={false}
-          selectedDay={selectedDay}
-        />
+        <TimesContainer isClock={false} selectedDay={selectedDay} />
         <CustomDatePicker
           value={selectedDayDate}
           onChange={onDateChange}
+          variant={datePickerVariant}
+          size={datePickerSize}
         />
       </div>
       <Tooltip
@@ -66,10 +71,12 @@ export function DayController({
         disableTouchListener={!isDashboard}
         disableFocusListener={!isDashboard}
       >
-        <IconButton onClick={async () => {
-          onDayChange(1)
-          capacitorService.vibrate('Light')
-        }}>
+        <IconButton
+          onClick={async () => {
+            onDayChange(1)
+            capacitorService.vibrate('Light')
+          }}
+        >
           {prefs.lang === 'he' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
         </IconButton>
       </Tooltip>

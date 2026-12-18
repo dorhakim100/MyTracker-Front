@@ -1,6 +1,6 @@
 import { httpService } from '../http.service'
 import { makeId } from '../util.service'
-import { LoggedToday } from '../../types/loggedToday/LoggedToday'
+import { DayGoal, LoggedToday } from '../../types/loggedToday/LoggedToday'
 
 const KEY = 'day'
 
@@ -11,6 +11,8 @@ export const dayService = {
   remove,
   getEmptyDay,
   getDefaultFilter,
+  findDay,
+  saveDayGoal,
   // getMaxPage,
 }
 
@@ -52,6 +54,18 @@ async function save(day: LoggedToday) {
   } catch (err) {
     throw err
   }
+}
+
+async function findDay(
+  userId: string,
+  date: string
+): Promise<LoggedToday | null> {
+  const day = await httpService.get(`${KEY}/lookup`, { userId, date })
+  return day || null
+}
+
+async function saveDayGoal(userId: string, date: string, dayGoal: DayGoal) {
+  return await httpService.post(`${KEY}/goal`, { userId, date, dayGoal })
 }
 
 function getEmptyDay() {

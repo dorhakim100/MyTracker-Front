@@ -26,7 +26,7 @@ export function Diary() {
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
   const user = useSelector((state: RootState) => state.userModule.user)
   const selectedDayDiary = useSelector(
-    (state: RootState) => state.userModule.selectedDay
+    (state: RootState) => state.userModule.selectedDay,
   )
   const timer = useSelector((state: RootState) => state.workoutModule.timer)
 
@@ -173,8 +173,10 @@ export function Diary() {
           isToday={isToday}
           onDayChange={onDayChange}
           onDateChange={onDateChange}
+          datePickerVariant="flat"
+          datePickerSize="small"
         />
-        <div className='macros-accordion-container'>
+        <div className="macros-accordion-container">
           <CustomAccordion
             title={t('macros.macros')}
             cmp={
@@ -191,13 +193,7 @@ export function Diary() {
                 }
               />
             }
-            icon={
-              <CustomIcon
-                name='macros'
-                size='m'
-                variant='subtle'
-              />
-            }
+            icon={<CustomIcon name="macros" size="m" variant="subtle" />}
           />
         </div>
 
@@ -214,7 +210,7 @@ export function Diary() {
               const caloriesToSet = getMealCalories(currMeal)
               const hasItems =
                 selectedDayDiary?.logs?.filter(
-                  (log) => log.meal.toLocaleLowerCase() === currMeal
+                  (log) => log.meal.toLocaleLowerCase() === currMeal,
                 ) || []
 
               return (

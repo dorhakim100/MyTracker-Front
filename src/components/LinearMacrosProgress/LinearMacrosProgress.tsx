@@ -4,6 +4,10 @@ import { RootState } from '../../store/store'
 
 import { CustomLinearProgress } from '../../CustomMui/CustomLinearProgress/CustomLinearProgress'
 import { Divider } from '@mui/material'
+import {
+  isDayGoal,
+  standingDayGoal,
+} from '../../services/day/day-goal.service'
 
 const caloriesColor = 'var(--primary-color)'
 
@@ -28,17 +32,23 @@ export function LinearMacrosProgress({
   const user = useSelector(
     (stateSelector: RootState) => stateSelector.userModule.user
   )
+  const selectedDay = useSelector(
+    (stateSelector: RootState) => stateSelector.userModule.selectedDay
+  )
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
+  const targets = isDayGoal(selectedDay?.dayGoal)
+    ? selectedDay.dayGoal
+    : standingDayGoal(user?.currGoal)
   if (user)
     return (
       <div className='linear-macros-progress'>
         {caloriesProgress !== undefined && (
           <CustomLinearProgress
             currentValue={caloriesProgress + ''}
-            goalValue={user?.currGoal?.dailyCalories + ''}
-            value={(caloriesProgress / user?.currGoal?.dailyCalories) * 100}
+            goalValue={targets.calories + ''}
+            value={(caloriesProgress / targets.calories) * 100}
             header={t('macros.calories')}
             color={caloriesColor}
           />
@@ -47,8 +57,8 @@ export function LinearMacrosProgress({
         {proteinProgress !== undefined && (
           <CustomLinearProgress
             currentValue={proteinProgress + ''}
-            goalValue={user?.currGoal?.macros.protein + ''}
-            value={(proteinProgress / user.currGoal.macros.protein) * 100}
+            goalValue={targets.protein + ''}
+            value={(proteinProgress / targets.protein) * 100}
             header={t('macros.protein')}
             color={proteinColor}
             isGram={true}
@@ -58,8 +68,8 @@ export function LinearMacrosProgress({
         {carbsProgress !== undefined && (
           <CustomLinearProgress
             currentValue={carbsProgress + ''}
-            goalValue={user?.currGoal?.macros.carbs + ''}
-            value={(carbsProgress / user?.currGoal?.macros.carbs) * 100}
+            goalValue={targets.carbs + ''}
+            value={(carbsProgress / targets.carbs) * 100}
             header={t('macros.carbs')}
             color={carbsColor}
             isGram={true}
@@ -69,8 +79,8 @@ export function LinearMacrosProgress({
         {fatsProgress !== undefined && (
           <CustomLinearProgress
             currentValue={fatsProgress + ''}
-            goalValue={user?.currGoal?.macros.fat + ''}
-            value={(fatsProgress / user?.currGoal?.macros.fat) * 100}
+            goalValue={targets.fat + ''}
+            value={(fatsProgress / targets.fat) * 100}
             header={t('macros.fats')}
             color={fatsColor}
             isGram={true}

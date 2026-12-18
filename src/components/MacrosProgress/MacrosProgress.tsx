@@ -4,21 +4,13 @@ import { Card, Typography } from '@mui/material'
 
 import { CircularProgress } from '../CircularProgress/CircularProgress'
 import { useSelector } from 'react-redux'
-import { RootState, store } from '../../store/store'
+import { RootState } from '../../store/store'
 import { EditIcon } from '../EditIcon/EditIcon'
 import { CustomIcon } from '../../CustomMui/CustomIcon/CustomIcon'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
 import { GoalBanner } from '../GoalBanner/GoalBanner'
 import { EditMacros } from './EditMacros'
-import { showSuccessMsg, showErrorMsg } from '../../services/event-bus.service'
-import { setIsLoading } from '../../store/actions/system.actions'
-import {
-  optimisticUpdateUser,
-  updateUser,
-} from '../../store/actions/user.actions'
-import { syncUserStreaks } from '../../store/actions/streak.actions'
-import { goalService } from '../../services/goal/goal.service'
-import { stampLoggedTodayGoalCalories } from '../../services/day/stamp-day-goal.service'
+import { DayGoalEdit } from '../DayGoalEdit/DayGoalEdit'
 
 const proteinColor = 'var(--macro-protein)'
 const carbsColor = 'var(--macro-carbs)'
@@ -81,29 +73,6 @@ export function MacrosProgress({
     setOpenModal(false)
   }
 
-  const onSave = async () => {
-    const userToEdit = store.getState().userModule.userToEdit
-    try {
-      if (!userToEdit) return
-      setIsLoading(true)
-      onClose()
-      const savedGoal = await goalService.save({ ...userToEdit.currGoal })
-      let nextUser = { ...userToEdit, currGoal: savedGoal }
-      nextUser = await stampLoggedTodayGoalCalories(
-        nextUser,
-        savedGoal.dailyCalories
-      )
-      optimisticUpdateUser(nextUser)
-      await updateUser(nextUser)
-      syncUserStreaks()
-      showSuccessMsg(t('messages.success.updateMacros'))
-    } catch {
-      showErrorMsg(t('messages.error.updateMacros'))
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
   return (
     <>
       <Card
@@ -152,9 +121,19 @@ export function MacrosProgress({
         open={openModal}
         onClose={onClose}
         component={
-          <EditMacros
-            onCancel={onClose}
-            onSave={onSave}
+          <DayGoalEdit
+            open={openModal}
+            onClose={onClose}
+            successMessage={t('messages.success.updateMacros')}
+            errorMessage={t('messages.error.updateMacros')}
+            renderEditor={(slot) => (
+              <EditMacros
+                goalToEdit={slot.goalToEdit}
+                goalRef={slot.goalRef}
+                onCancel={slot.onCancel}
+                onSave={slot.onSave}
+              />
+            )}
           />
         }
         title={t('macros.editMacros')}

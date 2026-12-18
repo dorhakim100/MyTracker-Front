@@ -4,26 +4,18 @@ import { Card, Typography } from '@mui/material'
 import { CircularProgress } from '../CircularProgress/CircularProgress'
 
 import { useSelector } from 'react-redux'
-import { RootState, store } from '../../store/store'
+import { RootState } from '../../store/store'
 import { useMemo, useState } from 'react'
-import {
-  optimisticUpdateUser,
-  updateUser,
-} from '../../store/actions/user.actions'
-import { syncUserStreaks } from '../../store/actions/streak.actions'
-import { setIsLoading } from '../../store/actions/system.actions'
-import { showSuccessMsg, showErrorMsg } from '../../services/event-bus.service'
 import { CaloriesEdit } from './CaloriesEdit'
+import { DayGoalEdit } from '../DayGoalEdit/DayGoalEdit'
 
 import { EditIcon } from '../EditIcon/EditIcon'
 import { CustomIcon } from '../../CustomMui/CustomIcon/CustomIcon'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
 import { HealthActivity } from '../HealthActivity/HealthActivity'
 // import { GoalBanner } from '../GoalBanner/GoalBanner'
-import { streakTypes, type User } from '../../types/user/User'
+import { streakTypes } from '../../types/user/User'
 import { roundToNearest50 } from '../../services/macros/macros.service'
-import { goalService } from '../../services/goal/goal.service'
-import { stampLoggedTodayGoalCalories } from '../../services/day/stamp-day-goal.service'
 import { LiveStreak } from '../LiveStreak/LiveStreak'
 // import FlagIcon from '@mui/icons-material/Flag'
 
@@ -69,30 +61,6 @@ export function CaloriesProgress({
 
   const onClose = () => {
     setOpenModal(false)
-  }
-
-  const onSave = async () => {
-    const userToEdit = store.getState().userModule.userToEdit
-    try {
-      if (!userToEdit || !user) return
-      setIsLoading(true)
-      onClose()
-      const savedGoal = await goalService.save({ ...userToEdit.currGoal })
-      let nextUser = { ...userToEdit, currGoal: savedGoal }
-      nextUser = await stampLoggedTodayGoalCalories(
-        nextUser,
-        savedGoal.dailyCalories
-      )
-      optimisticUpdateUser(nextUser)
-      await updateUser(nextUser)
-      syncUserStreaks()
-      showSuccessMsg(t('messages.success.updateCalories'))
-    } catch {
-      showErrorMsg(t('messages.error.updateCalories'))
-      optimisticUpdateUser(user as User)
-    } finally {
-      setIsLoading(false)
-    }
   }
 
   function getPercentageValue() {
@@ -146,9 +114,19 @@ export function CaloriesProgress({
         open={openModal}
         onClose={onClose}
         component={
-          <CaloriesEdit
-            onCancel={onClose}
-            onSave={onSave}
+          <DayGoalEdit
+            open={openModal}
+            onClose={onClose}
+            successMessage={t('messages.success.updateCalories')}
+            errorMessage={t('messages.error.updateCalories')}
+            renderEditor={(slot) => (
+              <CaloriesEdit
+                goalToEdit={slot.goalToEdit}
+                goalRef={slot.goalRef}
+                onCancel={slot.onCancel}
+                onSave={slot.onSave}
+              />
+            )}
           />
         }
         title={t('macros.editCalories')}

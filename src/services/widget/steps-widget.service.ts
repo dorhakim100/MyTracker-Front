@@ -5,6 +5,7 @@ import { getFixedNumber } from '../util.service'
 import { getApiBaseUrl, getLoginToken } from '../http.service'
 import { store } from '../../store/store'
 import { getAccentHex } from './steps-widget.colors'
+import { effectiveTodayTargets } from '../day/day-goal.service'
 import type {
   StepsWidgetHealthOverrides,
   StepsWidgetPayload,
@@ -43,7 +44,8 @@ function buildPayload(
   const { prefs } = state.systemModule
   const user = state.userModule.user
   const favoriteColor = prefs.favoriteColor || 'primary'
-  const caloriesGoal = user?.currGoal?.dailyCalories ?? 2000
+  const targets = effectiveTodayTargets(user)
+  const caloriesGoal = targets.calories || 2000
   const logs = user?.loggedToday?.logs ?? []
 
   return {
@@ -59,11 +61,11 @@ function buildPayload(
       healthOverrides?.flightsClimbed ?? flightsClimbed ?? 0
     ),
     proteinCurrent: sumLoggedMacro(logs, 'protein'),
-    proteinGoal: Math.round(user?.currGoal?.macros.protein ?? 0),
+    proteinGoal: targets.protein,
     carbsCurrent: sumLoggedMacro(logs, 'carbs'),
-    carbsGoal: Math.round(user?.currGoal?.macros.carbs ?? 0),
+    carbsGoal: targets.carbs,
     fatsCurrent: sumLoggedMacro(logs, 'fat'),
-    fatsGoal: Math.round(user?.currGoal?.macros.fat ?? 0),
+    fatsGoal: targets.fat,
     favoriteColor,
     accentHex: getAccentHex(favoriteColor),
     isDarkMode: prefs.isDarkMode ?? false,

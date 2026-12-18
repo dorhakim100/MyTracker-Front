@@ -70,7 +70,7 @@ export function CustomButton({
 }: CustomButtonProps) {
   const resolvedVariant = variant ?? (isIcon ? 'medium' : 'strong')
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
   const isNeutral = resolvedVariant === 'black' || resolvedVariant === 'white'
   const colorClass = isNeutral ? '' : prefs.favoriteColor || ''
@@ -78,13 +78,13 @@ export function CustomButton({
     resolvedVariant === 'black'
       ? 'dark'
       : resolvedVariant === 'white'
-      ? 'light'
-      : prefs.isDarkMode
-      ? 'dark'
-      : 'light'
+        ? 'light'
+        : prefs.isDarkMode
+          ? 'dark'
+          : 'light'
 
   const isDashboard = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.isDashboard
+    (stateSelector: RootState) => stateSelector.systemModule.isDashboard,
   )
 
   // const resolvedBg = backgroundColor || prefs.favoriteColor || undefined
@@ -162,14 +162,14 @@ export function CustomButton({
                 }}
               >
                 {icon}
-              </IconButton>
+              </IconButton>,
             )}
           </span>
         </Tooltip>
       ) : (
         withBeam(
           <Button
-            variant='contained'
+            variant="contained"
             size={size}
             fullWidth={fullWidth}
             aria-label={
@@ -191,7 +191,7 @@ export function CustomButton({
             {icon && isIconReverse && icon}
             {text}
             {icon && !isIconReverse && icon}
-          </Button>
+          </Button>,
         )
       )}
     </ClickAnimation>
