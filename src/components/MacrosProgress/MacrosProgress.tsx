@@ -9,7 +9,6 @@ import { EditIcon } from '../EditIcon/EditIcon'
 import { CustomIcon } from '../../CustomMui/CustomIcon/CustomIcon'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
 import { GoalBanner } from '../GoalBanner/GoalBanner'
-import { EditMacros } from './EditMacros'
 import { DayGoalEdit } from '../DayGoalEdit/DayGoalEdit'
 
 const proteinColor = 'var(--macro-protein)'
@@ -124,19 +123,12 @@ export function MacrosProgress({
           <DayGoalEdit
             open={openModal}
             onClose={onClose}
+            field='macros'
             successMessage={t('messages.success.updateMacros')}
             errorMessage={t('messages.error.updateMacros')}
-            renderEditor={(slot) => (
-              <EditMacros
-                goalToEdit={slot.goalToEdit}
-                goalRef={slot.goalRef}
-                onCancel={slot.onCancel}
-                onSave={slot.onSave}
-              />
-            )}
           />
         }
-        title={t('macros.editMacros')}
+        title={t('common.edit')}
         // onSave={onSave}
       />
     </>

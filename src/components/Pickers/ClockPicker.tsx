@@ -49,6 +49,7 @@ export function ClockPicker({
   columns,
   columnValues,
   onSaveValues,
+  onValuesChange,
   header,
   height = CLOCK_PICKER_HEIGHT,
   labelsClassName,
@@ -71,6 +72,7 @@ export function ClockPicker({
   columns?: ClockPickerColumnConfig[]
   columnValues?: ClockPickerValues
   onSaveValues?: (values: ClockPickerValues) => void
+  onValuesChange?: (values: ClockPickerValues) => void
   header?: ReactNode | ((values: ClockPickerValues) => ReactNode)
   height?: number
   labelsClassName?: string
@@ -105,6 +107,8 @@ export function ClockPicker({
     columnValues || getConvenienceValues(value, isRounded, isAfterValue)
   )
   const [slideNonce, setSlideNonce] = useState(0)
+  const onValuesChangeRef = useRef(onValuesChange)
+  onValuesChangeRef.current = onValuesChange
 
   const hasLiveCommitted = useRef(false)
   const commitRef = useRef<(shouldClose: boolean) => void>(() => {})
@@ -122,6 +126,10 @@ export function ClockPicker({
     const next = getConvenienceValues(value, isRounded, isAfterValue)
     setPickerValue((prev) => (arePickerValuesEqual(prev, next) ? prev : next))
   }, [value, isRounded, isAfterValue, columns, isSaveCancelButtonsVisible])
+
+  useEffect(() => {
+    onValuesChangeRef.current?.(pickerValue)
+  }, [pickerValue])
 
   useEffect(() => {
     if (isSaveCancelButtonsVisible) return

@@ -6,7 +6,6 @@ import { CircularProgress } from '../CircularProgress/CircularProgress'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
 import { useMemo, useState } from 'react'
-import { CaloriesEdit } from './CaloriesEdit'
 import { DayGoalEdit } from '../DayGoalEdit/DayGoalEdit'
 
 import { EditIcon } from '../EditIcon/EditIcon'
@@ -117,19 +116,12 @@ export function CaloriesProgress({
           <DayGoalEdit
             open={openModal}
             onClose={onClose}
+            field='calories'
             successMessage={t('messages.success.updateCalories')}
             errorMessage={t('messages.error.updateCalories')}
-            renderEditor={(slot) => (
-              <CaloriesEdit
-                goalToEdit={slot.goalToEdit}
-                goalRef={slot.goalRef}
-                onCancel={slot.onCancel}
-                onSave={slot.onSave}
-              />
-            )}
           />
         }
-        title={t('macros.editCalories')}
+        title={t('common.edit')}
         // onSave={onSave}
       />
       {enableHistory && (

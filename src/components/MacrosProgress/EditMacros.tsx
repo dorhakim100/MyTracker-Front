@@ -7,6 +7,7 @@ import {
   calculateFatCalories,
   calculateProteinCalories,
 } from '../../services/macros/macros.service'
+import { useRef } from 'react'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
 import { Box, Typography } from '@mui/material'
@@ -25,7 +26,7 @@ interface EditMacrosProps {
   fats?: number
   editCustomLog?: (macros: MacrosType) => void
   onCancel?: () => void
-  onSave?: () => void
+  onSave?: () => void | false
   isEditingPer100g?: boolean
 }
 
@@ -138,9 +139,38 @@ export function EditMacros({
     setUserToEdit(userToUpdate)
   }
 
+  const keepOpen = useRef(false)
+
   function handleSave(values: ClockPickerValues) {
     applyMacros(values)
-    onSave?.()
+    keepOpen.current = onSave?.() === false
+  }
+
+  function onPickerClose() {
+    if (keepOpen.current) {
+      keepOpen.current = false
+      return
+    }
+    onCancel?.()
+  }
+
+  const committedMacros = useRef(initialValues)
+
+  function onMacrosChange(values: ClockPickerValues) {
+    const committed = committedMacros.current
+    if (
+      values.carbs === committed.carbs &&
+      values.protein === committed.protein &&
+      values.fats === committed.fats
+    ) {
+      return
+    }
+    committedMacros.current = {
+      carbs: values.carbs,
+      protein: values.protein,
+      fats: values.fats,
+    }
+    applyMacros(values)
   }
 
   function getLabel(name: string) {
@@ -193,7 +223,8 @@ export function EditMacros({
         buttonsValues={[]}
         height={150}
         onSaveValues={handleSave}
-        onClose={onCancel}
+        onValuesChange={onMacrosChange}
+        onClose={onPickerClose}
       />
     </Box>
   )

@@ -7,7 +7,6 @@ import { RootState } from '../../store/store'
 import { EditIcon } from '../EditIcon/EditIcon'
 import { CustomIcon } from '../../CustomMui/CustomIcon/CustomIcon'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
-import { MacrosDistributionEdit } from './MacrosDistributionEdit'
 import { MacrosDonut } from '../MacrosDonut/MacrosDonut'
 import { DayGoalEdit } from '../DayGoalEdit/DayGoalEdit'
 
@@ -93,19 +92,12 @@ export function MacrosDistribution({
           <DayGoalEdit
             open={open}
             onClose={onClose}
+            field="distribution"
             successMessage={t('messages.success.updateMacros')}
             errorMessage={t('messages.error.updateMacros')}
-            renderEditor={(slot) => (
-              <MacrosDistributionEdit
-                goalToEdit={slot.goalToEdit}
-                goalRef={slot.goalRef}
-                onCancel={slot.onCancel}
-                onSave={slot.onSave}
-              />
-            )}
           />
         }
-        title={t('macros.editDistribution')}
+        title={t('common.edit')}
       />
     </>
   )

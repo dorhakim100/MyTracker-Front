@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -7,8 +7,13 @@ import Typography from '@mui/material/Typography'
 import { CustomAlertDialog } from '../../CustomMui/CustomAlertDialog/CustomAlertDialog'
 import { CustomDatePicker } from '../../CustomMui/CustomDatePicker/CustomDatePicker'
 import { CustomIOSSwitch } from '../../CustomMui/CustomIOSSwitch/CustomIOSSwitch'
+import { CustomTabPanel } from '../../CustomMui/CustomTabs/CustomTabs'
 import { InfoHint } from '../InfoHint/InfoHint'
 import { SaveCancel } from '../SaveCancel/SaveCancel'
+import { CaloriesEdit } from '../CaloriesProgress/CaloriesEdit'
+import { EditMacros } from '../MacrosProgress/EditMacros'
+import { MacrosDistributionEdit } from '../MacrosDistribution/MacrosDistributionEdit'
+import { useSlideDialogTabs } from '../SlideDialog/slide-dialog-tabs'
 import { dayService } from '../../services/day/day.service'
 import {
   previousDayKey,
@@ -33,19 +38,14 @@ import type { User } from '../../types/user/User'
 import { dayGoalEditNs } from './locals'
 import './locals'
 
-interface EditorSlot {
-  goalToEdit: Goal
-  goalRef: React.RefObject<Goal | Partial<Goal>>
-  onSave: () => void
-  onCancel: () => void
-}
+export type DayGoalField = 'calories' | 'macros' | 'distribution'
 
 interface DayGoalEditProps {
   open: boolean
   onClose: () => void
+  field: DayGoalField
   successMessage: string
   errorMessage: string
-  renderEditor: (slot: EditorSlot) => React.ReactNode
 }
 
 function labelForDate(key: string, lang: string) {
@@ -86,11 +86,12 @@ function numbersFromDraft(draft: Goal | Partial<Goal> | null): DayGoal | null {
 export function DayGoalEdit({
   open,
   onClose,
+  field: fieldProp,
   successMessage,
   errorMessage,
-  renderEditor,
 }: DayGoalEditProps) {
   const { t } = useTranslation(dayGoalEditNs)
+  const { t: tCommon } = useTranslation()
   const lang = useSelector((state: RootState) => state.systemModule.prefs.lang)
   const favoriteColor = useSelector(
     (state: RootState) => state.systemModule.prefs.favoriteColor,
@@ -98,20 +99,55 @@ export function DayGoalEdit({
 
   const [forDate, setForDate] = useState(true)
   const [date, setDate] = useState(israelTodayKey)
-  const [seedGoal, setSeedGoal] = useState<Goal | null>(null)
+  const [field, setField] = useState<DayGoalField>(fieldProp)
+  const [shownGoal, setShownGoal] = useState<Goal | null>(null)
   const [seedKey, setSeedKey] = useState(0)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const goalRef = useRef<Goal | Partial<Goal>>({})
   const forDateRef = useRef(forDate)
+  const fieldRef = useRef(field)
   forDateRef.current = forDate
+  fieldRef.current = field
+
+  const onFieldChange = useCallback((next: string) => {
+    if (next !== 'calories' && next !== 'macros' && next !== 'distribution')
+      return
+    if (next === fieldRef.current) return
+    const draft = goalRef.current
+    if (draft?.macros) setShownGoal(draft as Goal)
+    setField(next)
+  }, [])
+
+  const tabOptions = useMemo(
+    () => [
+      { value: 'calories' as const, label: tCommon('macros.calories') },
+      { value: 'macros' as const, label: tCommon('macros.macros') },
+      { value: 'distribution' as const, label: tCommon('macros.distribution') },
+    ],
+    [tCommon],
+  )
+
+  const dialogTabs = useMemo(
+    () => ({
+      options: tabOptions,
+      variant: 'fullWidth' as const,
+      value: field,
+      onChange: onFieldChange,
+    }),
+    [field, onFieldChange, tabOptions],
+  )
+
+  useSlideDialogTabs(dialogTabs)
 
   useEffect(() => {
     if (!open) return
+    setField(fieldProp)
     setForDate(true)
     setDate(israelTodayKey())
     setConfirmOpen(false)
-  }, [open])
+    setShownGoal(null)
+  }, [open, fieldProp])
 
   useEffect(() => {
     if (!open) return
@@ -137,7 +173,7 @@ export function DayGoalEdit({
         if (cancelled || !numbers) return
         const next = goalFromNumbers(standing, numbers)
         goalRef.current = next
-        setSeedGoal(next)
+        setShownGoal(next)
         setSeedKey((key) => key + 1)
         setLoading(false)
       })
@@ -158,6 +194,7 @@ export function DayGoalEdit({
       return
     }
     setConfirmOpen(true)
+    return false
   }
 
   async function saveDate() {
@@ -251,15 +288,39 @@ export function DayGoalEdit({
         />
         <InfoHint title={t('hintTitle')} description={t('hint')} />
       </div>
-      {open && !loading && seedGoal && (
-        <div key={seedKey} className="day-goal-editor">
-          {renderEditor({
-            goalToEdit: seedGoal,
-            goalRef,
-            onSave: requestSave,
-            onCancel: onClose,
-          })}
-        </div>
+      {open && !loading && shownGoal && (
+        <CustomTabPanel
+          value={field}
+          options={tabOptions}
+          className="slide-dialog-tab-panel"
+        >
+          <div key={seedKey} className="day-goal-editor">
+            {field === 'calories' && (
+              <CaloriesEdit
+                goalToEdit={shownGoal}
+                goalRef={goalRef}
+                onCancel={onClose}
+                onSave={requestSave}
+              />
+            )}
+            {field === 'macros' && (
+              <EditMacros
+                goalToEdit={shownGoal}
+                goalRef={goalRef}
+                onCancel={onClose}
+                onSave={requestSave}
+              />
+            )}
+            {field === 'distribution' && (
+              <MacrosDistributionEdit
+                goalToEdit={shownGoal}
+                goalRef={goalRef}
+                onCancel={onClose}
+                onSave={requestSave}
+              />
+            )}
+          </div>
+        </CustomTabPanel>
       )}
       {open && loading && (
         <CircularProgress size={50} className={`loader ${favoriteColor}`} />

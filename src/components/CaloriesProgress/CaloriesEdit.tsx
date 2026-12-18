@@ -8,7 +8,7 @@ import {
 } from '../../services/macros/macros.service'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { Box, Typography } from '@mui/material'
 import { Goal } from '../../types/goal/Goal'
 import { ClockPicker } from '../Pickers/ClockPicker'
@@ -19,7 +19,7 @@ interface CaloriesEditProps {
   goalToEdit?: Goal | Partial<Goal>
   goalRef?: React.RefObject<Goal | Partial<Goal>>
   onCancel?: () => void
-  onSave?: () => void
+  onSave?: () => void | false
 }
 
 const MIN = 1200
@@ -99,9 +99,27 @@ export function CaloriesEdit({
     setUserToEdit(userToUpdate)
   }
 
+  const keepOpen = useRef(false)
+
   function handleSave(values: ClockPickerValues) {
     applyCalories(values.calories)
-    onSave?.()
+    keepOpen.current = onSave?.() === false
+  }
+
+  function onPickerClose() {
+    if (keepOpen.current) {
+      keepOpen.current = false
+      return
+    }
+    onCancel?.()
+  }
+
+  const committedCalories = useRef(initialCalories)
+
+  function onCaloriesChange(values: ClockPickerValues) {
+    if (values.calories === committedCalories.current) return
+    committedCalories.current = values.calories
+    applyCalories(values.calories)
   }
 
   return (
@@ -128,7 +146,8 @@ export function CaloriesEdit({
           buttonsValues={[]}
           height={150}
           onSaveValues={handleSave}
-          onClose={onCancel}
+          onValuesChange={onCaloriesChange}
+          onClose={onPickerClose}
         />
       </Box>
     </Box>

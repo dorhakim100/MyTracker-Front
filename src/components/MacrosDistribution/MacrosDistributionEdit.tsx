@@ -14,13 +14,16 @@ import {
   calculateFatFromCalories,
 } from '../../services/macros/macros.service'
 
-import { proteinColor, carbsColor, fatsColor } from './MacrosDistribution'
 import { Box, Typography } from '@mui/material'
 
 import { roundToNearest50 } from '../../services/macros/macros.service'
 import { Goal } from '../../types/goal/Goal'
 import { SaveCancel } from '../SaveCancel/SaveCancel'
 import { RollingNumber } from '../RollingNumber/RollingNumber'
+
+const proteinColor = 'var(--macro-protein)'
+const carbsColor = 'var(--macro-carbs)'
+const fatsColor = 'var(--macro-fats)'
 
 interface MacrosDistributionEditProps {
   goalToEdit?: Goal | Partial<Goal>
