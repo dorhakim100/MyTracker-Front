@@ -15,7 +15,6 @@ import {
   getMostPopularExercises,
   filterExercises,
 } from '../../../services/exersice-search/exersice-search'
-import { setIsLoading } from '../../../store/actions/system.actions'
 import {
   loadWorkouts,
   saveWorkout,
@@ -80,7 +79,10 @@ export function EditWorkout({
   const [exerciseFilter, setExerciseFilter] = useState<ExerciseFilter>(
     workoutService.getEmptyExerciseFilter()
   )
-  const [exerciseResults, setExerciseResults] = useState<Exercise[]>([])
+  const [exerciseResults, setExerciseResults] = useState<Exercise[]>(() =>
+    getMostPopularExercises()
+  )
+  const skipInitialSearch = useRef(true)
 
   const filteredExerciseResults = useMemo(() => {
     return filterExercises(exerciseFilter, exerciseResults)
@@ -97,14 +99,11 @@ export function EditWorkout({
         setExerciseResults(res)
         return
       }
-      setIsLoading(true)
       const results = await exerciseSearch(exerciseFilter)
       setExerciseResults(results)
     } catch {
       showErrorMsg(t('messages.error.search'))
       setExerciseResults([])
-    } finally {
-      setIsLoading(false)
     }
   }, [
     exerciseFilter.searchValue,
@@ -125,35 +124,44 @@ export function EditWorkout({
     try {
       if (!workout._id || (!user?._id && !traineeUser?._id)) return
 
-      setIsLoading(true)
       const requestedWeek = instructionsFilter.weekNumber
       if (!didResolveWeek.current || instructions.weekNumber !== requestedWeek) {
         setLoading(true)
       }
-      const loadedInstructions =
-        await instructionsService.getByWorkoutId(instructionsFilter)
 
-      const statuses = await instructionsService.getWeekNumberDone(workout._id)
-
-      setWeeksStatus(statuses)
-      setInstructions(loadedInstructions)
-
-      const latestWeekNumber = statuses[statuses.length - 1]?.weekNumber || 1
-      const waitingForWeek =
-        !didResolveWeek.current &&
-        statuses.length > 0 &&
-        requestedWeek !== latestWeekNumber
-
-      if (!waitingForWeek) {
-        didResolveWeek.current = true
-        setLoading(false)
+      let weekToLoad = requestedWeek
+      if (!didResolveWeek.current) {
+        const statuses = await instructionsService.getWeekNumberDone(workout._id)
+        setWeeksStatus(statuses)
+        weekToLoad = statuses[statuses.length - 1]?.weekNumber || 1
+        if (weekToLoad !== requestedWeek) {
+          didResolveWeek.current = true
+          setInstructionsFilter((prev) =>
+            prev.weekNumber === weekToLoad
+              ? prev
+              : { ...prev, weekNumber: weekToLoad }
+          )
+          return
+        }
       }
+
+      const loadedInstructions = await instructionsService.getByWorkoutId({
+        ...instructionsFilter,
+        weekNumber: weekToLoad,
+      })
+
+      if (didResolveWeek.current) {
+        const statuses = await instructionsService.getWeekNumberDone(workout._id)
+        setWeeksStatus(statuses)
+      }
+
+      setInstructions(loadedInstructions)
+      didResolveWeek.current = true
+      setLoading(false)
     } catch {
       showErrorMsg(t('messages.error.getWorkoutInstructions'))
       didResolveWeek.current = true
       setLoading(false)
-    } finally {
-      setIsLoading(false)
     }
   }, [workout._id, instructionsFilter, user?._id, traineeUser?._id])
 
@@ -166,10 +174,9 @@ export function EditWorkout({
     if (weeksStatus[latestWeekNumber - 1]?.isDone)
       // weekToSet = latestWeekNumber + 1
       weekToSet = latestWeekNumber
-    setInstructionsFilter((prev) => ({
-      ...prev,
-      weekNumber: weekToSet,
-    }))
+    setInstructionsFilter((prev) =>
+      prev.weekNumber === weekToSet ? prev : { ...prev, weekNumber: weekToSet }
+    )
   }, [weeksStatus.length])
 
   useEffect(() => {
@@ -177,6 +184,10 @@ export function EditWorkout({
   }, [handleSearch])
 
   useEffect(() => {
+    if (skipInitialSearch.current) {
+      skipInitialSearch.current = false
+      return
+    }
     debouncedRunSearch()
   }, [
     exerciseFilter.searchValue,
@@ -411,7 +422,7 @@ export function EditWorkout({
     const instructionsToSave = modifyInstructionsForSave(instructions)
 
     try {
-      setIsLoading(true)
+      setLoading(true)
       const savedWorkout = await saveWorkout(
         workoutToSave,
         instructionsToSave.timesPerWeek
@@ -434,7 +445,7 @@ export function EditWorkout({
     } catch {
       showErrorMsg(t('messages.error.saveWorkout'))
     } finally {
-      setIsLoading(false)
+      setLoading(false)
       if (isClose) {
         closeDialog()
       }

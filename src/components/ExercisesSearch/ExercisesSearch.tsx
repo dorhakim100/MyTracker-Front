@@ -94,6 +94,7 @@ export function ExercisesSearch({
           />
         ) : (
           <CustomList
+            virtualized
             items={results}
             renderPrimaryText={(exercise) =>
               capitalizeFirstLetter(exercise.name)

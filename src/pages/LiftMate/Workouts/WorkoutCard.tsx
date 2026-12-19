@@ -130,6 +130,15 @@ export function WorkoutCard({
     setSlideOptions({ open: true, type: 'edit' })
   }, [])
 
+  const onCloseSlide = useCallback(() => {
+    setSlideOptions({ open: false, type: null })
+  }, [])
+
+  const onCloseEdit = useCallback(() => {
+    onCloseSlide()
+    onChanged?.()
+  }, [onCloseSlide, onChanged])
+
   const onDelete = useCallback(async () => {
     try {
       if (!workout._id) return showErrorMsg(t('messages.error.deleteWorkout'))
@@ -247,10 +256,7 @@ export function WorkoutCard({
           selectedWorkout={workout}
           forUserId={forUserId || workout.forUserId}
           skipStoreReload={skipStoreReload}
-          closeDialog={() => {
-            setSlideOptions({ open: false, type: null })
-            onChanged?.()
-          }}
+          closeDialog={onCloseEdit}
         />
       )
     }
@@ -481,7 +487,7 @@ export function WorkoutCard({
       </CustomAlertDialog>
       <SlideDialog
         open={slideOptions.open}
-        onClose={() => setSlideOptions({ open: false, type: null })}
+        onClose={onCloseSlide}
         title={getSlideTitle() || ''}
         component={getSlideComponent() || <></>}
         type='full'

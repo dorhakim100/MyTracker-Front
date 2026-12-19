@@ -103,6 +103,8 @@ interface ExerciseCardProps {
   ) => Promise<void> | void
   isLoading?: boolean
   forUserId?: string
+  previousInstructions?: Instructions | null
+  isPreviousInstructionsLoading?: boolean
 }
 
 export function ExerciseCard({
@@ -127,6 +129,8 @@ export function ExerciseCard({
   onChangeExercise,
   isLoading = false,
   forUserId,
+  previousInstructions: previousInstructionsProp,
+  isPreviousInstructionsLoading,
 }: ExerciseCardProps) {
   const { t } = useTranslation()
   const { t: tChat } = useTranslation(exerciseChatNs)
@@ -151,9 +155,17 @@ export function ExerciseCard({
 
   const { width: windowWidth } = useWindowDimentions()
 
-  const [previousInstructions, setPreviousInstructions] =
+  const [localPreviousInstructions, setLocalPreviousInstructions] =
     useState<Instructions | null>(null)
-  const [isInstructionsLoading, setIsInstructionsLoading] = useState(false)
+  const [localInstructionsLoading, setLocalInstructionsLoading] =
+    useState(false)
+  const previousInstructions =
+    previousInstructionsProp !== undefined
+      ? previousInstructionsProp
+      : localPreviousInstructions
+  const isInstructionsLoading =
+    isPreviousInstructionsLoading ?? localInstructionsLoading
+  const previousOwnerId = forUserId || traineeUser?._id || user?._id || ''
   const updateExerciseInInstructions = (exercise: ExerciseInstructions) => {
     if (!setInstructions) return
     setInstructions({
@@ -352,10 +364,17 @@ export function ExerciseCard({
   }
 
   useEffect(() => {
-    if (!isExpected) return
-    setIsInstructionsLoading(true)
+    if (!isExpected || previousInstructionsProp !== undefined) return
+    setLocalInstructionsLoading(true)
     getPreviousInstructions()
-  }, [instructions, isExpected])
+  }, [
+    isExpected,
+    previousInstructionsProp,
+    instructions._id,
+    instructions.weekNumber,
+    instructions.workoutId,
+    previousOwnerId,
+  ])
 
   function openDetailsDialog() {
     setSlideDialogOptions({
@@ -367,23 +386,23 @@ export function ExerciseCard({
 
   async function getPreviousInstructions() {
     if (!instructions || !instructions._id || instructions.weekNumber === 1) {
-      setPreviousInstructions(null)
-      setIsInstructionsLoading(false)
+      setLocalPreviousInstructions(null)
+      setLocalInstructionsLoading(false)
       return null
     }
 
     try {
       const previousInstructions = await instructionsService.getByWorkoutId({
         workoutId: instructions.workoutId,
-        forUserId: traineeUser?._id || user?._id || '',
+        forUserId: previousOwnerId,
         weekNumber: instructions.weekNumber - 1,
       })
 
-      setPreviousInstructions(previousInstructions)
+      setLocalPreviousInstructions(previousInstructions)
     } catch (err) {
       console.error(err)
     } finally {
-      setIsInstructionsLoading(false)
+      setLocalInstructionsLoading(false)
     }
   }
 
@@ -477,7 +496,7 @@ export function ExerciseCard({
       case 'resting-timer':
         return 'half'
       case 'reorder-sets':
-        return 'half'
+        return 'full'
       default:
         return 'full'
     }

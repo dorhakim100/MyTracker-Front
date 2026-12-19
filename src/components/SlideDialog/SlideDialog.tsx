@@ -616,7 +616,24 @@ function getSheetLiftAmount(keyboardHeight: number) {
   return overlap > 0 ? overlap : 0
 }
 
-export function SlideDialog({
+export function SlideDialog(props: SlideDialogProps) {
+  const [isMounted, setIsMounted] = React.useState(props.open)
+
+  if (props.open && !isMounted) {
+    setIsMounted(true)
+  }
+
+  if (!props.open && !isMounted) return null
+
+  return (
+    <SlideDialogContent
+      {...props}
+      onUnmounted={() => setIsMounted(false)}
+    />
+  )
+}
+
+function SlideDialogContent({
   open,
   onClose,
   component,
@@ -627,7 +644,8 @@ export function SlideDialog({
   isFromAlertDialog = false,
   headerAction,
   tabs,
-}: SlideDialogProps) {
+  onUnmounted,
+}: SlideDialogProps & { onUnmounted: () => void }) {
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
@@ -645,7 +663,6 @@ export function SlideDialog({
     isFromAlertDialog,
     onClose
   )
-  const [isMounted, setIsMounted] = React.useState(open)
   const [hasOpened, setHasOpened] = React.useState(false)
   const [contentTitle, setContentTitle] = React.useState<string | null>(null)
   const [contentAction, setContentAction] =
@@ -702,10 +719,6 @@ export function SlideDialog({
   const keyboardHeight = useKeyboardHeight()
   const sheetLift = getSheetLiftAmount(keyboardHeight)
 
-  if (open && !isMounted) {
-    setIsMounted(true)
-  }
-
   const handleSave = React.useCallback(async () => {
     try {
       await onSave?.()
@@ -720,8 +733,6 @@ export function SlideDialog({
       void handleSave()
     })
   }, [handleSave, setHandleSave])
-
-  if (!open && !isMounted) return null
 
   const sheetLiftStyle =
     sheetLift > 0
@@ -747,7 +758,7 @@ export function SlideDialog({
             onClose={onClose}
             onExited={() => {
               setHasOpened(false)
-              setIsMounted(false)
+              onUnmounted()
             }}
             component={shownComponent}
             title={capitalizeFirstLetter(contentTitle ?? title ?? '')}
@@ -776,7 +787,7 @@ export function SlideDialog({
       onOpenEnd={() => setHasOpened(true)}
       onCloseEnd={() => {
         setHasOpened(false)
-        if (!open) setIsMounted(false)
+        if (!open) onUnmounted()
       }}
       disableDrag={!enableSwipeToClose}
       disableDismiss={!enableSwipeToClose}

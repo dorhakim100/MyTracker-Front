@@ -19,6 +19,7 @@ import {
 import { ExerciseCard } from '../../../components/ExerciseCard/ExerciseCard'
 
 import { Instructions } from '../../../types/instructions/Instructions'
+import { instructionsService } from '../../../services/instructions/instructions.service'
 import { CustomSelect } from '../../../CustomMui/CustomSelect/CustomSelect'
 import { CustomTabs } from '../../../CustomMui/CustomTabs/CustomTabs'
 import CloseIcon from '@mui/icons-material/Close'
@@ -115,6 +116,10 @@ export function NameExercises({
   const [desiredWeekNumber, setDesiredWeekNumber] = useState<number>(
     instructionsFilter.weekNumber
   )
+  const [previousInstructions, setPreviousInstructions] =
+    useState<Instructions | null>(null)
+  const [isPreviousInstructionsLoading, setIsPreviousInstructionsLoading] =
+    useState(false)
 
   const editWorkoutRef = useRef<HTMLDivElement>(null)
 
@@ -132,6 +137,48 @@ export function NameExercises({
         JSON.stringify(originalInstructions.current)
     )
   }, [instructions._id])
+
+  useEffect(() => {
+    const ownerId = instructionsFilter.forUserId || workout.forUserId || ''
+    if (
+      !instructions._id ||
+      !instructions.workoutId ||
+      instructions.weekNumber === 1 ||
+      !ownerId
+    ) {
+      setPreviousInstructions(null)
+      setIsPreviousInstructionsLoading(false)
+      return
+    }
+
+    let cancelled = false
+    setIsPreviousInstructionsLoading(true)
+    instructionsService
+      .getByWorkoutId({
+        workoutId: instructions.workoutId,
+        forUserId: ownerId,
+        weekNumber: instructions.weekNumber - 1,
+      })
+      .then((loaded) => {
+        if (!cancelled) setPreviousInstructions(loaded)
+      })
+      .catch(() => {
+        if (!cancelled) setPreviousInstructions(null)
+      })
+      .finally(() => {
+        if (!cancelled) setIsPreviousInstructionsLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [
+    instructions._id,
+    instructions.weekNumber,
+    instructions.workoutId,
+    instructionsFilter.forUserId,
+    workout.forUserId,
+  ])
 
   useEffect(() => {
     if (!dialogState.open && editWorkoutRef.current) {
@@ -245,6 +292,8 @@ export function NameExercises({
           onChangeExercise={onChangeExercise}
           isLoading={isLoading}
           forUserId={instructionsFilter.forUserId || workout.forUserId}
+          previousInstructions={previousInstructions}
+          isPreviousInstructionsLoading={isPreviousInstructionsLoading}
         />
       )
     })
@@ -436,7 +485,7 @@ export function NameExercises({
       <SlideDialog
         open={dialogState.open && dialogState.type !== 'alert'}
         onClose={closeDialog}
-        component={getDialogComponent()}
+        component={dialogState.open ? getDialogComponent() : <></>}
         title={getDialogTitle()}
         type='full'
       />
