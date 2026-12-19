@@ -103,9 +103,6 @@ export function WorkoutCard({
     (stateSelector: RootState) => stateSelector.systemModule.isDashboard
   )
   const [isDeleteOpen, setIsDeleteOpen] = useState<boolean>(false)
-  const user = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule.user
-  )
   const chatRole = useChatRole(false, forUserId || workout.forUserId)
   const { getWorkoutCount } = useUnreadSummary(chatRole)
 

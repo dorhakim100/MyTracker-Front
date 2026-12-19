@@ -206,9 +206,17 @@ export const getMostPopularExercises = (): Exercise[] => {
   })
 }
 
+type CachedExercise = Exercise & {
+  _id?: string
+  instructions?: string[]
+}
+
 export const getExerciseById = async (exerciseId: string) => {
   try {
-    const exercise = await indexedDbService.get('exercises', exerciseId)
+    const exercise = await indexedDbService.get<CachedExercise | undefined>(
+      'exercises',
+      exerciseId
+    )
     if (exercise?.instructions?.length) {
       return exercise
     }
@@ -235,7 +243,7 @@ export const getExerciseById = async (exerciseId: string) => {
 export const getExerciseSummary = async (exerciseId: string) => {
   try {
     const exercise = await getExerciseById(exerciseId)
-    return exercise.instructions
+    return exercise?.instructions
   } catch (err) {
     throw err
   }
