@@ -25,6 +25,7 @@ export interface TrainerRequestCardProps {
   onReject?: (request: TrainerRequest) => void
   onRemove?: (request: TrainerRequest) => void
   onOpenTrainees?: () => void
+  onOpenTrainer?: (request: TrainerRequest) => void
 }
 
 export function TrainerRequestCard({
@@ -35,6 +36,7 @@ export function TrainerRequestCard({
   onReject,
   onRemove,
   onOpenTrainees,
+  onOpenTrainer,
 }: TrainerRequestCardProps) {
   const { t } = useTranslation(trainerRequestCardNs)
   const user = useSelector((state: RootState) => state.userModule.user)
@@ -88,16 +90,36 @@ export function TrainerRequestCard({
           prefs.isDarkMode ? "dark-mode" : ""
         }`}
         elevation={0}
+        onClick={() => {
+          if (!isTrainerCard && request && onOpenTrainer) {
+            onOpenTrainer(request)
+          }
+        }}
       >
         <div className="trainer-request-card-content">
           <div className="trainer-request-card-header">
-            <Avatar
-              src={displayImage}
-              alt={displayName}
-              className="trainer-request-avatar"
-            >
-              {displayName}
-            </Avatar>
+            {isTrainerCard ? (
+              <Avatar
+                src={displayImage}
+                alt={displayName}
+                className="trainer-request-avatar"
+              >
+                {displayName}
+              </Avatar>
+            ) : (
+              <ChatUnreadBadge
+                count={unreadCount}
+                className={prefs.favoriteColor}
+              >
+                <Avatar
+                  src={displayImage}
+                  alt={displayName}
+                  className="trainer-request-avatar"
+                >
+                  {displayName}
+                </Avatar>
+              </ChatUnreadBadge>
+            )}
             <div className="trainer-request-info">
               <Typography variant="subtitle1" className="trainer-request-name">
                 {displayName}
@@ -107,14 +129,20 @@ export function TrainerRequestCard({
                   <CustomButton
                     text={t('reject')}
                     icon={<CloseIcon />}
-                    onClick={handleReject}
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      handleReject()
+                    }}
                     className="reject-button red"
                     size="small"
                   />
                   <CustomButton
                     text={t('accept')}
                     icon={<CheckIcon />}
-                    onClick={handleAccept}
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      handleAccept()
+                    }}
                     className="accept-button primary"
                     size="small"
                   />
@@ -132,7 +160,10 @@ export function TrainerRequestCard({
                 size="small"
                 onClick={onOpenTrainees}
               />
-              <ChatUnreadBadge count={unreadCount} variant="inline" />
+              <ChatUnreadBadge
+                count={unreadCount}
+                variant="inline"
+              />
             </div>
           ) : isPendingTrainee ? (
             <div className="trainer-request-status">{roleChip}</div>
@@ -143,7 +174,10 @@ export function TrainerRequestCard({
                 color="success"
                 size="small"
                 className="accepted-chip"
-                onClick={() => setIsRemoveOpen(true)}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  setIsRemoveOpen(true)
+                }}
               />
             </div>
           ) : null}

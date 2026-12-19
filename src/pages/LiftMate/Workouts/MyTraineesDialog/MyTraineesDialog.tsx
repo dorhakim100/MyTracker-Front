@@ -14,12 +14,14 @@ import { SaveCancel } from '../../../../components/SaveCancel/SaveCancel'
 import { userService } from '../../../../services/user/user.service'
 import { showErrorMsg } from '../../../../services/event-bus.service'
 import { useUnreadSummary } from '../../../../hooks/useUnreadSummary'
+import { useDirectUnread } from '../../../../hooks/useDirectUnread'
 import {
   APPROVED_STATUS,
   PENDING_STATUS,
   STORED_REJECTED_STATUS,
 } from '../../../../assets/config/request-statuses'
 import { TrainerPerson } from '../../../../types/trainerRequest/TrainerRequest'
+import { TraineeSheet } from './TraineeSheet/TraineeSheet'
 import { myTraineesDialogNs } from './locals'
 import './locals'
 
@@ -36,6 +38,7 @@ export function MyTraineesDialog({ open, onClose }: MyTraineesDialogProps) {
   const user = useSelector((state: RootState) => state.userModule.user)
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
   const { getTraineeCount } = useUnreadSummary('trainer')
+  const { getUserCount, hasUserMessages } = useDirectUnread()
 
   const [draft, setDraft] = useState('')
   const [query, setQuery] = useState('')
@@ -169,18 +172,20 @@ export function MyTraineesDialog({ open, onClose }: MyTraineesDialogProps) {
   async function onConfirm() {
     if (!confirm?.person.requestId) return
     const person = confirm.person
+    const requestId = confirm.person.requestId
     const action = confirm.kind === 'end' ? 'end' : 'rerequest'
     setConfirm(null)
     if (action === 'end') {
       updateRow(person._id, { requestId: undefined, status: undefined })
+      setSelected(null)
     } else {
       updateRow(person._id, { status: PENDING_STATUS })
     }
     try {
-      await userService.updateTrainerRequest(person.requestId, action)
+      await userService.updateTrainerRequest(requestId, action)
     } catch {
       updateRow(person._id, {
-        requestId: person.requestId,
+        requestId,
         status: person.status,
       })
       showErrorMsg(tApp('messages.error.updateRequest'))
@@ -227,6 +232,9 @@ export function MyTraineesDialog({ open, onClose }: MyTraineesDialogProps) {
   }
 
   const emptyText = query ? t('noResults') : t('noTrainees')
+  const selectedPerson = selected
+    ? rows.find((row) => row._id === selected._id) || selected
+    : null
 
   return (
     <>
@@ -262,7 +270,8 @@ export function MyTraineesDialog({ open, onClose }: MyTraineesDialogProps) {
                 renderSecondaryText={(person) => person.email}
                 renderLeft={(person) => (
                   <ChatUnreadBadge
-                    count={getTraineeCount(person._id)}
+                    count={getTraineeCount(person._id) + getUserCount(person._id)}
+                    hasMessages={hasUserMessages(person._id)}
                     className={prefs.favoriteColor}
                   >
                     <img
@@ -295,11 +304,20 @@ export function MyTraineesDialog({ open, onClose }: MyTraineesDialogProps) {
       />
 
       <SlideDialog
-        open={Boolean(selected)}
+        open={Boolean(selectedPerson)}
         onClose={() => setSelected(null)}
         type="full"
-        title={selected?.details.fullname || ''}
-        component={<div className="trainee-sheet" />}
+        title={selectedPerson?.details.fullname || ''}
+        component={
+          selectedPerson ? (
+            <TraineeSheet
+              person={selectedPerson}
+              onAction={onBadge}
+            />
+          ) : (
+            <div className="trainee-sheet" />
+          )
+        }
       />
 
       <CustomAlertDialog

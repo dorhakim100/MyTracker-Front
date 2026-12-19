@@ -35,6 +35,7 @@ interface RoutineExerciseCardProps {
   hasMessages?: boolean
   onOpenChat?: () => void
   displayUser: User | null
+  ownerUserId?: string
 }
 
 function formatNumber(value: number | undefined, suffix?: string) {
@@ -65,6 +66,7 @@ export function RoutineExerciseCard({
   hasMessages = false,
   onOpenChat,
   displayUser,
+  ownerUserId,
 }: RoutineExerciseCardProps) {
   // const prefs = useSelector((state: RootState) => state.systemModule.prefs)
   const showRpe = useShowRpe()
@@ -124,7 +126,12 @@ export function RoutineExerciseCard({
             >
               <CustomButton
                 isIcon={true}
-                icon={<ChatBubbleOutlineIcon user={displayUser} />}
+                icon={
+                  <ChatBubbleOutlineIcon
+                    user={displayUser}
+                    ownerUserId={ownerUserId}
+                  />
+                }
                 tooltipTitle={tChat('openChat')}
                 variant='flat'
                 onClick={(event) => {

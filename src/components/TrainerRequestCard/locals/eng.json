@@ -9,5 +9,6 @@
   "removeTrainerTitle": "Remove trainer",
   "removeTrainerBody": "Are you sure you want to remove {{name}} as your trainer? This will prevent {{name}} from planning your workouts",
   "remove": "Remove",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "chat": "Chat"
 }

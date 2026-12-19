@@ -36,12 +36,14 @@ import { DEFAULT_RESTING_TIME } from '../../../assets/config/times'
 interface EditWorkoutProps {
   selectedWorkout?: Workout | null
   forUserId?: string
+  skipStoreReload?: boolean
   closeDialog: () => void
 }
 
 export function EditWorkout({
   selectedWorkout,
   forUserId,
+  skipStoreReload = false,
   closeDialog,
 }: EditWorkoutProps) {
   const { t } = useTranslation()
@@ -70,7 +72,7 @@ export function EditWorkout({
   const didResolveWeek = useRef(!selectedWorkout?._id)
   const [instructionsFilter, setInstructionsFilter] = useState({
     weekNumber: 1,
-    forUserId: traineeUser?._id || user?._id || '',
+    forUserId: forUserId || traineeUser?._id || user?._id || '',
     workoutId: workout._id || '',
   })
 
@@ -419,7 +421,11 @@ export function EditWorkout({
       const statuses = await instructionsService.getWeekNumberDone(
         savedWorkout._id
       )
-      await loadWorkouts({ forUserId: traineeUser?._id || user?._id || '' })
+      if (!skipStoreReload) {
+        await loadWorkouts({
+          forUserId: forUserId || traineeUser?._id || user?._id || '',
+        })
+      }
 
       setWeeksStatus(statuses)
       showSuccessMsg(t('messages.success.saveWorkout'))

@@ -27,6 +27,7 @@ interface CustomAnimatedTextProps {
   className?: string
   typeSpeed?: number
   disableAnimation?: boolean
+  startOnMount?: boolean
 }
 
 function TypedText({
@@ -57,16 +58,21 @@ export function CustomAnimatedText({
   className = '',
   typeSpeed = 35,
   disableAnimation = true,
+  startOnMount = false,
 }: CustomAnimatedTextProps) {
   const text = getChildText(children)
   const containerRef = useRef<HTMLSpanElement>(null)
-  const [isVisible, setIsVisible] = useState(false)
+  const [isVisible, setIsVisible] = useState(startOnMount)
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   useEffect(() => {
     if (prefersReducedMotion || disableAnimation) return
+    if (startOnMount) {
+      setIsVisible(true)
+      return
+    }
 
     const el = containerRef.current
     if (!el) return
@@ -79,7 +85,7 @@ export function CustomAnimatedText({
 
     observer.observe(el)
     return () => observer.disconnect()
-  }, [prefersReducedMotion, disableAnimation])
+  }, [prefersReducedMotion, disableAnimation, startOnMount])
 
   const showFullText = prefersReducedMotion || disableAnimation || !text
 

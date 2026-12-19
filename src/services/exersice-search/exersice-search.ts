@@ -209,33 +209,21 @@ export const getMostPopularExercises = (): Exercise[] => {
 export const getExerciseById = async (exerciseId: string) => {
   try {
     const exercise = await indexedDbService.get('exercises', exerciseId)
-    if (exercise) {
+    if (exercise?.instructions?.length) {
       return exercise
     }
 
-    const url = `https://www.exercisedb.dev/api/v1/exercises/${exerciseId}`
-    const { data: exerciseData } = await axios.get(url)
-    const { data } = exerciseData
-    const {
-      instructions,
-      name,
-      gifUrl: image,
-      bodyParts: muscleGroups,
-      equipments,
-      targetMuscles,
-      secondaryMuscles,
-    } = data
-
+    const stored = await httpService.get('exercise/exercise-id', { exerciseId })
     const exerciseToSend = {
       _id: exerciseId,
-      name,
-      image,
-      muscleGroups,
-      equipments,
-      instructions,
-      exerciseId,
-      mainMuscles: targetMuscles,
-      secondaryMuscles,
+      name: stored.name,
+      image: stored.gifUrl || stored.image,
+      muscleGroups: stored.muscleGroups,
+      equipments: stored.equipments || stored.equipment,
+      instructions: stored.instructions,
+      exerciseId: stored.exerciseId || exerciseId,
+      mainMuscles: stored.mainMuscles,
+      secondaryMuscles: stored.secondaryMuscles,
     }
 
     await indexedDbService.post('exercises', exerciseToSend)
@@ -246,11 +234,8 @@ export const getExerciseById = async (exerciseId: string) => {
 }
 export const getExerciseSummary = async (exerciseId: string) => {
   try {
-    const url = `https://www.exercisedb.dev/api/v1/exercises/${exerciseId}`
-    const { data: exerciseData } = await axios.get(url)
-    const { data } = exerciseData
-    const { instructions } = data
-    return instructions
+    const exercise = await getExerciseById(exerciseId)
+    return exercise.instructions
   } catch (err) {
     throw err
   }

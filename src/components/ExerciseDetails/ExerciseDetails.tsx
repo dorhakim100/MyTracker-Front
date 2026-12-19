@@ -65,6 +65,7 @@ interface ExerciseDetailsProps {
   workoutName?: string
   chatRole?: MessageRole
   disableAnimation?: boolean
+  forUserId?: string
 }
 
 export function ExerciseDetails({
@@ -73,6 +74,7 @@ export function ExerciseDetails({
   workoutName = '',
   chatRole,
   disableAnimation = false,
+  forUserId,
 }: ExerciseDetailsProps) {
   const { t } = useTranslation()
   const { t: tDetails } = useTranslation(exerciseDetailsNs)
@@ -313,6 +315,7 @@ export function ExerciseDetails({
           exerciseName={exercise?.name || ''}
           chatRole={role}
           displayUser={displayUser}
+          ownerUserId={forUserId || traineeUser?._id || user?._id}
           hasMore={Boolean(setsQuery.hasNextPage)}
           isLoadingMore={setsQuery.isFetchingNextPage}
           onReachBottom={() => {

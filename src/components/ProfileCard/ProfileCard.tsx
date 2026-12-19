@@ -20,7 +20,10 @@ import { CustomButton } from '../../CustomMui/CustomButton/CustomButton'
 import { useLocation, useNavigate } from 'react-router'
 import SettingsIcon from '@mui/icons-material/Settings'
 import EditIcon from '@mui/icons-material/Edit'
+import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline'
 import { Settings } from '../Settings/Settings'
+import { ChatInboxDialog } from '../ChatInboxDialog/ChatInboxDialog'
+import { ChatUnreadBadge } from '../../CustomMui/ChatUnreadBadge/ChatUnreadBadge'
 import { settingsNs } from '../Settings/locals'
 import '../Settings/locals'
 
@@ -61,6 +64,11 @@ export function ProfileCard({ userToDisplay }: ProfileCardProps) {
 
   const [isEditUserOpen, setIsEditUserOpen] = useState<boolean>(false)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [isInboxOpen, setIsInboxOpen] = useState(false)
+  const userUnreadCount = useSelector(
+    (storeState: RootState) => storeState.systemModule.userUnreadCount
+  )
+  const showInbox = !isDashboard && userToEdit?._id === user?._id
 
   const [openAlertDialog, setOpenAlertDialog] = useState<boolean>(false)
 
@@ -123,6 +131,19 @@ export function ProfileCard({ userToDisplay }: ProfileCardProps) {
             variant='flat'
             ariaLabel={tSettings('title')}
           />
+          {showInbox && (
+            <ChatUnreadBadge
+              count={userUnreadCount}
+              className={prefs.favoriteColor}
+            >
+              <CustomButton
+                icon={<ChatBubbleOutlineIcon />}
+                isIcon={true}
+                onClick={() => setIsInboxOpen(true)}
+                variant='flat'
+              />
+            </ChatUnreadBadge>
+          )}
           <CustomButton
             icon={<EditIcon />}
             isIcon={true}
@@ -189,6 +210,12 @@ export function ProfileCard({ userToDisplay }: ProfileCardProps) {
         // onSave={() => onSaveEditUser(user as User)}
         type='full'
       />
+      {showInbox && (
+        <ChatInboxDialog
+          open={isInboxOpen}
+          onClose={() => setIsInboxOpen(false)}
+        />
+      )}
       <CustomAlertDialog
         open={openAlertDialog}
         onClose={onCloseAlertDialog}

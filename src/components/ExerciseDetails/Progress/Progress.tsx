@@ -36,6 +36,7 @@ interface ProgressProps {
   exerciseName: string
   chatRole: MessageRole
   displayUser: User | null
+  ownerUserId?: string
   hasMore: boolean
   isLoadingMore: boolean
   onReachBottom: () => void
@@ -73,6 +74,7 @@ export function Progress({
   exerciseName,
   chatRole,
   displayUser,
+  ownerUserId,
   hasMore,
   isLoadingMore,
   onReachBottom,
@@ -204,6 +206,7 @@ export function Progress({
             exerciseName={exerciseName}
             chatRole={chatRole}
             displayUser={displayUser}
+            ownerUserId={ownerUserId}
           />
           <BottomReachIndicator
             hasMore={hasMore}

@@ -104,7 +104,7 @@
 }
 
 .MuiChatMessage-roleUser .MuiChatMessage-bubble {
-  background-color: $primary-color;
+  background-color: var(--exercise-chat-accent);
   color: $white;
 }
 
@@ -154,6 +154,10 @@
     &:disabled {
       color: $dark-gray !important;
     }
+  }
+
+  .MuiChatMessage-roleUser .MuiChatMessage-bubble {
+    color: $dark-gray;
   }
 }
 

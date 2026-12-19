@@ -41,6 +41,7 @@ function Row(props: {
   canOpenChat: boolean
   divider?: boolean
   displayUser: User | null
+  ownerUserId?: string
 }) {
   const {
     sets,
@@ -49,6 +50,7 @@ function Row(props: {
     canOpenChat,
     divider = true,
     displayUser,
+    ownerUserId,
   } = props
   const { t } = useTranslation()
   const [open, setOpen] = React.useState(false)
@@ -119,7 +121,12 @@ function Row(props: {
         >
           <div className='session-row-actions'>
             <CustomButton
-              icon={<ChatBubbleOutlineIcon user={displayUser} />}
+              icon={
+                <ChatBubbleOutlineIcon
+                  user={displayUser}
+                  ownerUserId={ownerUserId}
+                />
+              }
               onClick={(ev) => {
                 ev.stopPropagation()
                 if (!canOpenChat) {
@@ -256,6 +263,7 @@ export default function SetsTable({
   exerciseName = '',
   chatRole,
   displayUser,
+  ownerUserId,
 }: {
   groupedSets: Record<string, (Set & { exerciseId: string })[]>
   mainValue?: ExerciseViewBy
@@ -264,6 +272,7 @@ export default function SetsTable({
   exerciseName?: string
   chatRole?: MessageRole
   displayUser: User | null
+  ownerUserId?: string
 }) {
   const { t } = useTranslation()
   const fallbackRole = useChatRole()
@@ -310,6 +319,7 @@ export default function SetsTable({
                       canOpenChat={Boolean(workoutId)}
                       divider={index !== entries.length - 1}
                       displayUser={displayUser}
+                      ownerUserId={ownerUserId}
                     />
                   </React.Fragment>
                 ))

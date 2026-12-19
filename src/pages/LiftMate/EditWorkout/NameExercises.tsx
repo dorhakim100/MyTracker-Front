@@ -383,6 +383,7 @@ export function NameExercises({
               workoutId={workout._id}
               workoutName={workout.name}
               role={sessionChatRole}
+              ownerUserId={instructionsFilter.forUserId || workout.forUserId}
             />
           </div>
 

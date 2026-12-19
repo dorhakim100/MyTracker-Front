@@ -46,7 +46,7 @@ export function WorkoutDetails({ workout }: WorkoutDetailsProps) {
     (stateSelector: RootState) => stateSelector.userModule
   )
   const displayUser = traineeUser || user
-  const chatRole = useChatRole()
+  const chatRole = useChatRole(false, workout?.forUserId)
   const { getExerciseCount, hasExerciseMessages } = useUnreadSummary(chatRole)
   const traineeName =
     chatRole === 'trainer' && traineeUser && traineeUser._id !== user?._id
@@ -127,7 +127,12 @@ export function WorkoutDetails({ workout }: WorkoutDetailsProps) {
               >
                 <CustomButton
                   isIcon={true}
-                  icon={<ChatBubbleOutlineIcon user={displayUser} />}
+                  icon={
+                    <ChatBubbleOutlineIcon
+                      user={displayUser}
+                      ownerUserId={workout.forUserId}
+                    />
+                  }
                   tooltipTitle={tChat('openChat')}
                   variant='flat'
                 />
@@ -151,6 +156,7 @@ export function WorkoutDetails({ workout }: WorkoutDetailsProps) {
             workoutId={workout._id}
             workoutName={workout.name}
             chatRole={chatRole}
+            forUserId={workout.forUserId}
           />
         }
         title={capitalizeFirstLetter(

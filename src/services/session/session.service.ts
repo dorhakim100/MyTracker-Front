@@ -170,10 +170,11 @@ async function playWorkout(sessionDay: SessionDay, userId: string) {
     throw err
   }
 }
-async function playEmptyWorkout(userId: string) {
+async function playEmptyWorkout(userId: string, date?: string) {
   try {
     const session = await httpService.put(`${KEY}/play/empty`, {
       userId: userId,
+      date,
     })
 
     return session

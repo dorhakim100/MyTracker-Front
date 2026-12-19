@@ -1,0 +1,14 @@
+{
+  "title": "Chat",
+  "empty": "Write a message",
+  "emptyHint": "This chat starts when you send the first message.",
+  "placeholder": "Message",
+  "edit": "Edit",
+  "delete": "Delete",
+  "edited": "Edited",
+  "save": "Save",
+  "cancel": "Cancel",
+  "deleteConfirm": "Delete this message?",
+  "editTitle": "Edit message",
+  "errorRemovingMessage": "Error removing message"
+}

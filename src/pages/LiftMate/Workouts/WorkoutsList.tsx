@@ -12,6 +12,10 @@ interface WorkoutsListProps {
   isRenderStartButtons: boolean
   onReorderWorkouts: (workouts: Workout[]) => void
   onDuplicateWorkout: (workout: Workout) => Promise<void>
+  forUserId?: string
+  skipStoreReload?: boolean
+  onChanged?: () => void
+  isReadOnly?: boolean
 }
 
 export function WorkoutsList({
@@ -22,6 +26,10 @@ export function WorkoutsList({
   isRenderStartButtons = true,
   onReorderWorkouts,
   onDuplicateWorkout,
+  forUserId,
+  skipStoreReload,
+  onChanged,
+  isReadOnly = false,
 }: WorkoutsListProps) {
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
   return (
@@ -37,6 +45,10 @@ export function WorkoutsList({
           onReorderWorkouts={onReorderWorkouts}
           workouts={workouts}
           onDuplicateWorkout={onDuplicateWorkout}
+          forUserId={forUserId}
+          skipStoreReload={skipStoreReload}
+          onChanged={onChanged}
+          isReadOnly={isReadOnly}
         />
       )}
       getKey={(workout, index) => workout._id || `workout-${index}`}

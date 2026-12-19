@@ -1,0 +1,38 @@
+.workout-search-template {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.75rem 1rem 1.5rem;
+}
+
+.workout-search-template-user {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  cursor: pointer;
+}
+
+.workout-search-template-avatar {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.workout-search-template-identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.workout-search-template-name {
+  font-weight: 700;
+}
+
+.workout-search-template-times {
+  font-weight: 600;
+}
+
+.workout-search-template .workout-details-container {
+  padding: 0;
+}

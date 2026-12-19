@@ -12,6 +12,10 @@ import {
   registerPendingRequestSocketHandlers,
   unregisterPendingRequestSocketHandlers,
 } from './pending-request-socket.handler'
+import {
+  registerDirectUnreadSocketHandlers,
+  unregisterDirectUnreadSocketHandlers,
+} from './direct-unread-socket.handler'
 
 let socket: Socket | null = null
 let connectedUserId: string | null = null
@@ -60,6 +64,7 @@ export async function connect(userId: string) {
   registerHealthSocketHandlers(nextSocket)
   registerUnreadSocketHandlers(nextSocket)
   registerPendingRequestSocketHandlers(nextSocket)
+  registerDirectUnreadSocketHandlers(nextSocket)
 
   nextSocket.on('connect_error', (err) => {
     console.error('Socket connection failed:', err.message)
@@ -74,6 +79,7 @@ export function disconnect() {
     unregisterHealthSocketHandlers(socket)
     unregisterUnreadSocketHandlers(socket)
     unregisterPendingRequestSocketHandlers(socket)
+    unregisterDirectUnreadSocketHandlers(socket)
     socket.disconnect()
     socket = null
   }

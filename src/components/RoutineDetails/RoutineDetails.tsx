@@ -49,9 +49,13 @@ import CustomSkeleton from '../../CustomMui/CustomSkeleton/CustomSkeleton'
 
 interface RoutineDetailsProps {
   workout: Workout
+  forUserId?: string
 }
 
-export function RoutineDetails({ workout }: RoutineDetailsProps) {
+export function RoutineDetails({
+  workout,
+  forUserId: ownerUserId,
+}: RoutineDetailsProps) {
   const { t } = useTranslation(routineDetailsNs)
   const { t: tApp } = useTranslation()
   const { t: tStats } = useTranslation(sessionStatsNs)
@@ -64,9 +68,12 @@ export function RoutineDetails({ workout }: RoutineDetailsProps) {
   const traineeUser = useSelector(
     (stateSelector: RootState) => stateSelector.userModule.traineeUser
   )
-  const forUserId = traineeUser?._id || user?._id || ''
+  const forUserId =
+    ownerUserId || workout.forUserId || traineeUser?._id || user?._id || ''
   const displayUser = traineeUser || user
-  const chatRole = useChatRole()
+  const chatRole = useChatRole(false, forUserId)
+  const canEdit =
+    !forUserId || forUserId === user?._id || Boolean(user?.isTrainer)
   const { getExerciseCount, hasExerciseMessages } = useUnreadSummary(chatRole)
   const traineeName =
     chatRole === 'trainer' && traineeUser && traineeUser._id !== user?._id
@@ -231,7 +238,7 @@ export function RoutineDetails({ workout }: RoutineDetailsProps) {
     [openEdit, t]
   )
 
-  useSlideDialogHeaderAction(editAction)
+  useSlideDialogHeaderAction(canEdit ? editAction : null)
 
   const displayWorkout = useMemo(
     () => withInstructionExercises(workout),
@@ -379,6 +386,7 @@ export function RoutineDetails({ workout }: RoutineDetailsProps) {
                 workoutId={workout._id}
                 workoutName={workout.name}
                 role={chatRole}
+                ownerUserId={forUserId}
               />
             </div>
           )}
@@ -407,6 +415,7 @@ export function RoutineDetails({ workout }: RoutineDetailsProps) {
                   workout._id ? () => setChatExercise(exercise) : undefined
                 }
                 displayUser={displayUser}
+                ownerUserId={forUserId}
               />
             )
           })}
@@ -423,6 +432,7 @@ export function RoutineDetails({ workout }: RoutineDetailsProps) {
             workoutId={workout._id}
             workoutName={workout.name}
             chatRole={chatRole}
+            forUserId={forUserId}
           />
         }
       />

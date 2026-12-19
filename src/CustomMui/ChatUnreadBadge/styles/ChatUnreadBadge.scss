@@ -33,36 +33,38 @@
       //   color-mix(in srgb, var(--accent) var(--chrome-ring), transparent);
       border: 2px solid $primary-color;
       opacity: 1;
+    }
 
-      &.blue {
-        border-color: $picker-color-blue;
-      }
+    &.blue .MuiBadge-badge {
+      border-color: $picker-color-blue;
+    }
 
-      &.green {
-        border-color: $picker-color-green;
-      }
+    &.green .MuiBadge-badge {
+      border-color: $picker-color-green;
+    }
 
-      &.yellow {
-        border-color: $picker-color-yellow;
-      }
+    &.yellow .MuiBadge-badge {
+      border-color: $picker-color-yellow;
+    }
 
-      &.orange {
-        border-color: $picker-color-orange;
-      }
+    &.orange .MuiBadge-badge {
+      border-color: $picker-color-orange;
+    }
 
-      &.red {
-        border-color: $picker-color-red;
-      }
-      &.purple {
-        border-color: $picker-color-purple;
-      }
-      &.pink {
-        border-color: $picker-color-pink;
-      }
+    &.red .MuiBadge-badge {
+      border-color: $picker-color-red;
+    }
 
-      &.deepPurple {
-        border-color: $picker-color-deep-purple;
-      }
+    &.purple .MuiBadge-badge {
+      border-color: $picker-color-purple;
+    }
+
+    &.pink .MuiBadge-badge {
+      border-color: $picker-color-pink;
+    }
+
+    &.deepPurple .MuiBadge-badge {
+      border-color: $picker-color-deep-purple;
     }
   }
 

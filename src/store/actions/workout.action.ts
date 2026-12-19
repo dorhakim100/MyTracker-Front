@@ -151,7 +151,7 @@ export async function duplicateWorkout(
       const weekNumberToSet = latestWeekNumberDone || 1
       const instructions = await instructionsService.getByWorkoutId({
         workoutId: workout._id,
-        forUserId,
+        forUserId: workout.forUserId || forUserId,
         weekNumber: weekNumberToSet,
       })
 
@@ -177,12 +177,15 @@ export async function duplicateWorkout(
       weekNumber,
     }
 
-    store.dispatch({
-      type: ADD_WORKOUT,
-      workout: workoutToSet,
-    })
-
-    syncActiveWorkoutsCountFromStore(workoutToSet.forUserId)
+    const { user, traineeUser } = store.getState().userModule
+    const listedUserId = traineeUser?._id || user?._id
+    if (listedUserId && workoutToSet.forUserId === listedUserId) {
+      store.dispatch({
+        type: ADD_WORKOUT,
+        workout: workoutToSet,
+      })
+      syncActiveWorkoutsCountFromStore(workoutToSet.forUserId)
+    }
 
     return workoutToSet
   } catch (err) {
@@ -270,9 +273,9 @@ export async function playWorkout(sessionDay: SessionDay, userId: string) {
   }
 }
 
-export async function playEmptyWorkout(userId: string) {
+export async function playEmptyWorkout(userId: string, date?: string) {
   try {
-    const session = await sessionService.playEmptyWorkout(userId)
+    const session = await sessionService.playEmptyWorkout(userId, date)
     setSelectedSessionDay(session)
     setTodaySessionDay(session)
     return session

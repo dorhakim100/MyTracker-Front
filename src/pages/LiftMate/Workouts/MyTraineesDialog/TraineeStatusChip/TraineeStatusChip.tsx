@@ -5,12 +5,14 @@ interface TraineeStatusChipProps {
   label: string
   color: 'default' | 'success' | 'warning' | 'error'
   className: string
+  onClick?: () => void
 }
 
 export function TraineeStatusChip({
   label,
   color,
   className,
+  onClick,
 }: TraineeStatusChipProps) {
   const chipRef = useRef<HTMLDivElement>(null)
   const prevWidthRef = useRef<number | null>(null)
@@ -33,6 +35,7 @@ export function TraineeStatusChip({
     })
 
     function onEnd() {
+      if (!chip) return
       chip.style.width = ''
       chip.style.transition = ''
       chip.removeEventListener('transitionend', onEnd)
@@ -40,6 +43,7 @@ export function TraineeStatusChip({
 
     chip.addEventListener('transitionend', onEnd)
     return () => {
+      if (!chip) return
       chip.removeEventListener('transitionend', onEnd)
       chip.style.width = ''
       chip.style.transition = ''
@@ -54,6 +58,7 @@ export function TraineeStatusChip({
       color={color}
       variant="outlined"
       clickable={true}
+      onClick={onClick}
       className={`trainee-status-chip ${className}`}
     />
   )

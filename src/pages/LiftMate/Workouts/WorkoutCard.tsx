@@ -2,6 +2,7 @@ import { useMemo, useCallback, useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Card,
+  Chip,
   CircularProgress,
   DialogActions,
   Divider,
@@ -29,6 +30,7 @@ import {
   removeWorkout,
   toggleActivateWorkout,
 } from '../../../store/actions/workout.action'
+import { workoutService } from '../../../services/workout/workout.service'
 import {
   showErrorMsg,
   showSuccessMsg,
@@ -50,6 +52,8 @@ import { ChatUnreadBadge } from '../../../CustomMui/ChatUnreadBadge/ChatUnreadBa
 import { useUnreadSummary } from '../../../hooks/useUnreadSummary'
 import { useChatRole } from '../../../hooks/useChatRole'
 import { FillProgress } from '../../../CustomMui/FillProgress/FillProgress'
+import { workoutSearchNs } from '../../../components/WorkoutSearchDialog/locals'
+import '../../../components/WorkoutSearchDialog/locals'
 interface WorkoutCardProps {
   workout: Workout
   className?: string
@@ -59,6 +63,13 @@ interface WorkoutCardProps {
   onReorderWorkouts: (workouts: Workout[]) => void
   workouts: Workout[]
   onDuplicateWorkout: (workout: Workout) => Promise<void>
+  forUserId?: string
+  skipStoreReload?: boolean
+  onChanged?: () => void
+  isSearchLayout?: boolean
+  isReadOnly?: boolean
+  onCopy?: (workout: Workout) => void
+  onOpen?: (workout: Workout) => void
 }
 
 export function WorkoutCard({
@@ -70,8 +81,16 @@ export function WorkoutCard({
   onReorderWorkouts,
   workouts,
   onDuplicateWorkout,
+  forUserId,
+  skipStoreReload = false,
+  onChanged,
+  isSearchLayout = false,
+  isReadOnly = false,
+  onCopy,
+  onOpen,
 }: WorkoutCardProps) {
   const { t } = useTranslation()
+  const { t: tSearch } = useTranslation(workoutSearchNs)
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
@@ -84,7 +103,10 @@ export function WorkoutCard({
     (stateSelector: RootState) => stateSelector.systemModule.isDashboard
   )
   const [isDeleteOpen, setIsDeleteOpen] = useState<boolean>(false)
-  const chatRole = useChatRole()
+  const user = useSelector(
+    (stateSelector: RootState) => stateSelector.userModule.user
+  )
+  const chatRole = useChatRole(false, forUserId || workout.forUserId)
   const { getWorkoutCount } = useUnreadSummary(chatRole)
 
   const [slideOptions, setSlideOptions] = useState<{
@@ -94,8 +116,12 @@ export function WorkoutCard({
 
   const onOpenRoutine = useCallback(async () => {
     capacitorService.vibrate('Light')
+    if (onOpen) {
+      onOpen(workout)
+      return
+    }
     setSlideOptions({ open: true, type: 'routine' })
-  }, [])
+  }, [onOpen, workout])
 
   const onViewDetails = useCallback(async () => {
     capacitorService.vibrate('Light')
@@ -111,7 +137,12 @@ export function WorkoutCard({
     try {
       if (!workout._id) return showErrorMsg(t('messages.error.deleteWorkout'))
       capacitorService.vibrate('Light')
-      await removeWorkout(workout._id)
+      if (skipStoreReload) {
+        await workoutService.remove(workout._id)
+        onChanged?.()
+      } else {
+        await removeWorkout(workout._id)
+      }
       showSuccessMsg(t('messages.success.deleteWorkout'))
       setIsDeleteOpen(false)
     } catch {
@@ -151,11 +182,18 @@ export function WorkoutCard({
         icon: <IndeterminateCheckBoxIcon />,
         onClick: async () => {
           capacitorService.vibrate('Light')
-          toggleActivateWorkout(workout)
-          const newWorkouts = workouts.filter(
-            (w: Workout) => w._id !== workout._id
-          )
-          onReorderWorkouts(newWorkouts)
+          if (skipStoreReload) {
+            workoutService
+              .save({ ...workout, isActive: !workout.isActive })
+              .then(() => onChanged?.())
+              .catch(() => showErrorMsg(t('messages.error.saveWorkout')))
+          } else {
+            toggleActivateWorkout(workout)
+            const newWorkouts = workouts.filter(
+              (w: Workout) => w._id !== workout._id
+            )
+            onReorderWorkouts(newWorkouts)
+          }
         },
       },
       {
@@ -194,7 +232,12 @@ export function WorkoutCard({
 
   const getSlideComponent = () => {
     if (slideOptions.type === 'routine') {
-      return <RoutineDetails workout={workout} />
+      return (
+        <RoutineDetails
+          workout={workout}
+          forUserId={forUserId || workout.forUserId}
+        />
+      )
     }
     if (slideOptions.type === 'details') {
       return <WorkoutDetails workout={workout} />
@@ -203,7 +246,12 @@ export function WorkoutCard({
       return (
         <EditWorkout
           selectedWorkout={workout}
-          closeDialog={() => setSlideOptions({ open: false, type: null })}
+          forUserId={forUserId}
+          skipStoreReload={skipStoreReload}
+          closeDialog={() => {
+            setSlideOptions({ open: false, type: null })
+            onChanged?.()
+          }}
         />
       )
     }
@@ -285,38 +333,66 @@ export function WorkoutCard({
           }`}
           onClick={onOpenRoutine}
         >
-          <div className='header-container'>
+          <div
+            className={`header-container ${
+              isSearchLayout ? 'search-layout' : ''
+            }`}
+          >
             <div className='workout-title'>
-              <MarqueeText
-                variant='h6'
-                className='workout-name'
-              >
-                {workout.name}
-              </MarqueeText>
-              {workout.weekNumber != null && (
+              {!isSearchLayout && (
+                <MarqueeText
+                  variant='h6'
+                  className='workout-name'
+                >
+                  {workout.name}
+                </MarqueeText>
+              )}
+              {!isSearchLayout && workout.weekNumber != null && (
                 <span className='workout-week'>
                   {t('workout.week')} {workout.weekNumber}
                 </span>
               )}
+              {isSearchLayout && workout.owner?.details.fullname && (
+                <span className='workout-owner'>
+                  {tSearch('user')}: {workout.owner.details.fullname}
+                </span>
+              )}
             </div>
-            <span className='workout-unread'>
-              <ChatUnreadBadge
-                count={getWorkoutCount(workout._id)}
-                variant='inline'
-                className={prefs.favoriteColor}
-              />
-            </span>
-            <span className='workout-times'>{renderTimes()}</span>
-            <CustomOptionsMenu
-              options={options}
-              triggerElement={
-                <CustomButton
-                  isIcon={true}
-                  icon={<MoreHorizIcon />}
-                  variant='flat'
+            {!isSearchLayout && (
+              <span className='workout-unread'>
+                <ChatUnreadBadge
+                  count={getWorkoutCount(workout._id)}
+                  variant='inline'
+                  className={prefs.favoriteColor}
                 />
-              }
-            />
+              </span>
+            )}
+            {!isSearchLayout && (
+              <span className='workout-times'>{renderTimes()}</span>
+            )}
+            {isSearchLayout && onCopy && (
+              <CustomButton
+                isIcon={true}
+                icon={<ContentCopyIcon />}
+                variant='flat'
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onCopy(workout)
+                }}
+              />
+            )}
+            {!isSearchLayout && !isReadOnly && (
+              <CustomOptionsMenu
+                options={options}
+                triggerElement={
+                  <CustomButton
+                    isIcon={true}
+                    icon={<MoreHorizIcon />}
+                    variant='flat'
+                  />
+                }
+              />
+            )}
           </div>
           <BodyPartBadges
             bodyParts={getWorkoutMuscles(workout)}
@@ -334,8 +410,29 @@ export function WorkoutCard({
               .map((exercise) => capitalizeFirstLetter(exercise.name))
               .join(', ')}
           </MarqueeText>
+          {isSearchLayout && (workout.isMine || !workout.isActive) && (
+            <div className='workout-search-badges'>
+              {workout.isMine && (
+                <Chip
+                  size='small'
+                  className={`workout-search-chip ${prefs.favoriteColor}`}
+                  label={tSearch('myWorkout')}
+                />
+              )}
+              {workout.isMine && !workout.isActive && (
+                <Chip
+                  size='small'
+                  className='workout-search-chip inactive'
+                  label={tSearch('inactive')}
+                />
+              )}
+            </div>
+          )}
 
-          {workout.isNewInstructions && isRenderStartButtons && (
+          {workout.isNewInstructions &&
+            isRenderStartButtons &&
+            !isSearchLayout &&
+            !isReadOnly && (
             <>
               <Divider
                 className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`}
@@ -343,7 +440,7 @@ export function WorkoutCard({
               {renderAvailableWorkoutButton()}
             </>
           )}
-          {isDashboard && (
+          {isDashboard && !isSearchLayout && !isReadOnly && (
             <div className='dashboard-actions-container'>
               <CustomButton
                 text={t('workout.editRoutine')}

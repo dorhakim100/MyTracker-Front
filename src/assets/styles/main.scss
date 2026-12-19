@@ -123,6 +123,12 @@
 @import '../../pages/LiftMate/Workouts/MyTraineesDialog/styles/MyTraineesDialog.scss';
 @import '../../pages/LiftMate/Workouts/MyTraineesDialog/MyTraineesFilters/styles/MyTraineesFilters.scss';
 @import '../../pages/LiftMate/Workouts/MyTraineesDialog/TraineeStatusChip/styles/TraineeStatusChip.scss';
+@import '../../pages/LiftMate/Workouts/MyTraineesDialog/TraineeSheet/styles/TraineeSheet.scss';
+@import '../../pages/LiftMate/Workouts/MyTraineesDialog/TraineeSheet/TraineeWorkouts/styles/TraineeWorkouts.scss';
+@import '../../pages/LiftMate/Workouts/MyTraineesDialog/TraineeSheet/TraineeDay/styles/TraineeDay.scss';
+@import '../../components/WorkoutSearchDialog/styles/WorkoutSearchDialog.scss';
+@import '../../components/WorkoutSearchTemplate/styles/WorkoutSearchTemplate.scss';
+@import '../../components/PublicWorkoutProfile/styles/PublicWorkoutProfile.scss';
 @import '../../components/TraineeUserCard/styles/TraineeUserCard.scss';
 @import '../../components/SetsTable/styles/SetsTable.scss';
 @import '../../components/DateRangeController/styles/DateRangeController.scss';
@@ -214,6 +220,9 @@
 @import '../../CustomMui/PlayIcon/styles/PlayIcon.scss';
 @import '../../components/ExerciseChatDialog/styles/ExerciseChatDialog.scss';
 @import '../../components/ExerciseChatDialog/ExerciseChat/styles/ExerciseChat.scss';
+@import '../../components/DirectChatDialog/styles/DirectChatDialog.scss';
+@import '../../components/DirectChatDialog/DirectChat/styles/DirectChat.scss';
+@import '../../components/ChatInboxDialog/styles/ChatInboxDialog.scss';
 @import '../../components/SessionChatButton/styles/SessionChatButton.scss';
 @import '../../CustomMui/CustomDatePicker/styles/CustomDatePicker.scss';
 @import '../../CustomMui/CustomStepper/styles/CustomStepper.scss';

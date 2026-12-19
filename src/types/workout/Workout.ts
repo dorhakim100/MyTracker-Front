@@ -15,4 +15,12 @@ export interface Workout {
   weekNumber?: number | null
   instructionExerciseIds?: string[]
   instructionExercises?: Exercise[]
+  isMine?: boolean
+  owner?: {
+    _id: string
+    details: {
+      fullname: string
+      imgUrl: string
+    }
+  } | null
 }

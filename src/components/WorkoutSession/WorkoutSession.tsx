@@ -78,11 +78,13 @@ import { useChatRole } from '../../hooks/useChatRole'
 interface WorkoutSessionProps {
   sessionDay: SessionDay
   updateSessionDay: () => void
+  hideActions?: boolean
 }
 
 export function WorkoutSession({
   sessionDay,
   updateSessionDay,
+  hideActions = false,
 }: WorkoutSessionProps) {
   // if (!sessionDay.instructions) return null
   const { t } = useTranslation()
@@ -1267,6 +1269,7 @@ export function WorkoutSession({
                 workoutId={sessionDay.workoutId || sessionDay.workout?._id}
                 workoutName={sessionDay.workout?.name || ''}
                 role={sessionChatRole}
+                ownerUserId={sessionDay.workout?.forUserId}
               />
               <CustomButton
                 icon={
@@ -1330,26 +1333,28 @@ export function WorkoutSession({
             )
           })}
         </div>
-        <div className='buttons-container'>
-          <CustomButton
-            text={t('workout.addExercise')}
-            icon={<AddIcon />}
-            fullWidth
-            onClick={openExerciseDialog}
-          />
-          <Divider
-            className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`}
-            orientation='vertical'
-            flexItem={true}
-          />
-          <CustomButton
-            text={t('workout.finishWorkout')}
-            icon={<CheckIcon />}
-            fullWidth
-            disabled={!timer}
-            onClick={onWorkoutDone}
-          />
-        </div>
+        {!hideActions && (
+          <div className='buttons-container'>
+            <CustomButton
+              text={t('workout.addExercise')}
+              icon={<AddIcon />}
+              fullWidth
+              onClick={openExerciseDialog}
+            />
+            <Divider
+              className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`}
+              orientation='vertical'
+              flexItem={true}
+            />
+            <CustomButton
+              text={t('workout.finishWorkout')}
+              icon={<CheckIcon />}
+              fullWidth
+              disabled={!timer}
+              onClick={onWorkoutDone}
+            />
+          </div>
+        )}
       </div>
       <SlideDialog
         open={slideDialogOptions.open}

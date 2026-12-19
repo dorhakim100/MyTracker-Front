@@ -588,7 +588,14 @@ export function ExerciseCard({
                 >
                   <CustomButton
                     isIcon={true}
-                    icon={<ChatBubbleOutlineIcon user={displayUser} />}
+                    icon={
+                      <ChatBubbleOutlineIcon
+                        user={displayUser}
+                        ownerUserId={
+                          sessionDay?.workout?.forUserId || traineeUser?._id
+                        }
+                      />
+                    }
                     onClick={(e) => {
                       e.stopPropagation()
                       setIsChatOpen(true)

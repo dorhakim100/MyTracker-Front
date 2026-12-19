@@ -34,6 +34,7 @@ export const userService = {
   loginWithGoogleNative,
   getUsers,
   getById,
+  getPublicById,
   remove,
   update,
   updateSettings,
@@ -43,6 +44,7 @@ export const userService = {
   updateRequest,
   listTrainerPeople,
   updateTrainerRequest,
+  updateTrainerDisplay,
   getLoggedinUser,
   getDefaultFilter,
   saveLoggedinUser,
@@ -58,6 +60,14 @@ async function getUsers(filter: UserFilter) {
     const users = await httpService.get(`user`, filter)
 
     return users
+  } catch (err) {
+    throw err
+  }
+}
+
+async function getPublicById(userId: string) {
+  try {
+    return await httpService.get(`user/public/${userId}`, null)
   } catch (err) {
     throw err
   }
@@ -221,6 +231,21 @@ async function updateTrainerRequest(
     return await httpService.put(`trainer-request/${requestId}/update`, {
       action,
     })
+  } catch (err) {
+    throw err
+  }
+}
+
+async function updateTrainerDisplay(
+  requestId: string,
+  prefs: {
+    showWorkouts: boolean
+    showDailyMacros: boolean
+    showDiary: boolean
+  }
+) {
+  try {
+    return await httpService.put(`trainer-request/${requestId}/display`, prefs)
   } catch (err) {
     throw err
   }

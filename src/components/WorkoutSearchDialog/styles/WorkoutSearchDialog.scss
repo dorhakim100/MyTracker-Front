@@ -1,0 +1,60 @@
+.workout-search-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 1.5rem;
+}
+
+.workout-search-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+
+  .custom-input,
+  > :first-child {
+    grid-column: 1 / 3;
+  }
+}
+
+.workout-search-past {
+  grid-column: 1 / 2;
+  grid-row: 2 / 3;
+}
+
+.workout-search-range {
+  grid-column: 2 / 3;
+  grid-row: 2 / 3;
+  min-width: 0;
+}
+
+.workout-search-public {
+  grid-column: 1 / 2;
+  grid-row: 3 / 4;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.workout-search-check {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+html.dark-mode .workout-search-dialog,
+body.dark-mode .workout-search-dialog {
+  .MuiCheckbox-root.Mui-disabled {
+    color: color-mix(in srgb, var(--ink-on-canvas) 55%, transparent);
+  }
+
+  .MuiFormControlLabel-root.Mui-disabled .MuiFormControlLabel-label {
+    color: color-mix(in srgb, var(--ink-on-canvas) 55%, transparent);
+  }
+}
+
+.workout-search-list {
+  display: grid;
+  gap: 1rem;
+}

@@ -22,6 +22,7 @@ export const SET_IS_DASHBOARD = 'SET_IS_DASHBOARD'
 export const SET_ACTIVE_ROUTE = 'SET_ACTIVE_ROUTE'
 export const SET_IS_LOCAL_NOTIFICATIONS_PERMITTED = 'SET_IS_LOCAL_NOTIFICATIONS_PERMITTED'
 export const SET_WORKOUTS_UNREAD_COUNT = 'SET_WORKOUTS_UNREAD_COUNT'
+export const SET_USER_UNREAD_COUNT = 'SET_USER_UNREAD_COUNT'
 export interface SystemState {
   isLoading: boolean
   prefs: Prefs
@@ -38,6 +39,7 @@ export interface SystemState {
   activeRoute: string
   isLocalNotificationsPermitted: boolean
   workoutsUnreadCount: number
+  userUnreadCount: number
 }
 
 const initialState: SystemState = {
@@ -56,6 +58,7 @@ const initialState: SystemState = {
   activeRoute: '/',
   isLocalNotificationsPermitted: false,
   workoutsUnreadCount: 0,
+  userUnreadCount: 0,
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -97,6 +100,8 @@ export function systemReducer(state = initialState, action: any = {}) {
       return { ...state, isLocalNotificationsPermitted: action.isLocalNotificationsPermitted }
     case SET_WORKOUTS_UNREAD_COUNT:
       return { ...state, workoutsUnreadCount: action.workoutsUnreadCount }
+    case SET_USER_UNREAD_COUNT:
+      return { ...state, userUnreadCount: action.userUnreadCount }
     default:
       return state
   }

@@ -81,7 +81,7 @@ export function LoggedList({
         editMenu.menuLogs?.filter((log) =>
           _filterLogsByMealPeriod(log, mealPeriod)
         ) || []
-    } else if (logsToShow.length) {
+    } else if (logsToShow.length || (noEdit && logsSource === 'diary')) {
       logsToSet = logsToShow
     } else if (logsSource === 'menu') {
       logsToSet =
@@ -122,6 +122,7 @@ export function LoggedList({
     editMenu?.menuLogs,
     logsSource,
     logsToShow,
+    noEdit,
     cachedItems,
     i18n.language,
     t,

@@ -31,6 +31,9 @@ export interface TrainerPerson {
     | typeof PENDING_STATUS
     | typeof APPROVED_STATUS
     | typeof STORED_REJECTED_STATUS
+  showWorkouts?: boolean
+  showDailyMacros?: boolean
+  showDiary?: boolean
 }
 
 export interface TrainerPeoplePage {

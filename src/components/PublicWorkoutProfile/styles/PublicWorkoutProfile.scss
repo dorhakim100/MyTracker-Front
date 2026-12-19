@@ -1,0 +1,45 @@
+.public-workout-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.75rem 1rem 1.5rem;
+}
+
+.public-workout-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.public-workout-profile-avatar {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.public-workout-profile-identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.public-workout-profile-name {
+  font-weight: 700;
+}
+
+.public-workout-profile-email {
+  opacity: 0.7;
+}
+
+.public-workout-profile-workouts-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  .custom-select {
+    min-width: 0;
+    flex: 1;
+    max-width: 12rem;
+  }
+}

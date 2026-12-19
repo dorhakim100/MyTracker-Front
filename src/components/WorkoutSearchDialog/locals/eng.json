@@ -1,0 +1,15 @@
+{
+  "title": "Search workouts",
+  "search": "Search by muscle or exercise",
+  "pastOnly": "Inactive only",
+  "publicSearch": "Public search",
+  "publicHintTitle": "Public search",
+  "publicHint": "Search workouts other users chose to share and copy to your routines",
+  "noResults": "No workouts found",
+  "myWorkout": "My Workout",
+  "inactive": "Inactive",
+  "user": "User",
+  "copyMine": "Copy to my routines",
+  "copyTrainee": "Copy to trainee",
+  "copied": "Workout copied"
+}

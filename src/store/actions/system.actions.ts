@@ -21,6 +21,7 @@ import {
   SET_ACTIVE_ROUTE,
   SET_IS_LOCAL_NOTIFICATIONS_PERMITTED,
   SET_WORKOUTS_UNREAD_COUNT,
+  SET_USER_UNREAD_COUNT,
 } from '../reducers/system.reducer'
 
 export function setIsLoading(stateToSet: boolean) {
@@ -94,4 +95,11 @@ export function setWorkoutsUnreadCount(workoutsUnreadCount: number) {
     return
   }
   store.dispatch({ type: SET_WORKOUTS_UNREAD_COUNT, workoutsUnreadCount })
+}
+
+export function setUserUnreadCount(userUnreadCount: number) {
+  if (store.getState().systemModule.userUnreadCount === userUnreadCount) {
+    return
+  }
+  store.dispatch({ type: SET_USER_UNREAD_COUNT, userUnreadCount })
 }

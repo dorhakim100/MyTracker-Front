@@ -1,0 +1,43 @@
+.trainee-workouts {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.trainee-workouts-header,
+.trainee-workouts-date-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.trainee-workouts .workouts-list-container {
+  display: grid;
+  gap: 1rem;
+}
+
+.trainee-workouts .no-session-panel {
+  margin-top: 0.5rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem 1rem;
+  border-radius: 16px;
+  text-align: center;
+
+  .bold-header {
+    text-align: center;
+  }
+
+  .no-session-hint {
+    max-width: 22rem;
+    opacity: 0.72;
+  }
+
+  .animation-container {
+    width: 140px;
+    height: 140px;
+    justify-self: center;
+  }
+}

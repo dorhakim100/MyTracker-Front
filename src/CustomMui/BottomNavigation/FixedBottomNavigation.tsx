@@ -76,6 +76,9 @@ export function FixedBottomNavigation(props: {
   const workoutsUnreadCount = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.workoutsUnreadCount
   )
+  const userUnreadCount = useSelector(
+    (stateSelector: RootState) => stateSelector.systemModule.userUnreadCount
+  )
   const aiSuggestion = useSelector(
     (stateSelector: RootState) => stateSelector.itemModule.aiSuggestion
   )
@@ -147,6 +150,16 @@ export function FixedBottomNavigation(props: {
 
   function getNavIcon(route: Route) {
     const Icon = route.icon
+    if (route.path === '/user') {
+      return (
+        <ChatUnreadBadge
+          count={userUnreadCount}
+          className={prefs.favoriteColor}
+        >
+          <Icon />
+        </ChatUnreadBadge>
+      )
+    }
     if (route.path !== '/lift-mate/workouts') {
       return <Icon />
     }

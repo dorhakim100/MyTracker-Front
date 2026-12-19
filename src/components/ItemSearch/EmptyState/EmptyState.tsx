@@ -1,12 +1,18 @@
 import noResultsArt from '../../../assets/empty/no-results.png'
 import noResultsWorkoutArt from '../../../assets/empty/no-results-workout.png'
+import { CustomAnimatedText } from '../../../CustomMui/CustomAnimatedText/CustomAnimatedText'
 
 interface EmptyStateProps {
   text: string
   type?: 'food' | 'workout'
+  animatedText?: boolean
 }
 
-export function EmptyState({ text, type = 'food' }: EmptyStateProps) {
+export function EmptyState({
+  text,
+  type = 'food',
+  animatedText = false,
+}: EmptyStateProps) {
   const art = type === 'workout' ? noResultsWorkoutArt : noResultsArt
 
   return (
@@ -17,7 +23,17 @@ export function EmptyState({ text, type = 'food' }: EmptyStateProps) {
         className='item-search-empty-art'
         draggable={false}
       />
-      <p className='item-search-empty-text'>{text}</p>
+      {animatedText ? (
+        <CustomAnimatedText
+          className='item-search-empty-text'
+          disableAnimation={false}
+          startOnMount={true}
+        >
+          {text}
+        </CustomAnimatedText>
+      ) : (
+        <p className='item-search-empty-text'>{text}</p>
+      )}
     </div>
   )
 }

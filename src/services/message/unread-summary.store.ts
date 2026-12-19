@@ -14,6 +14,10 @@ import {
   getPendingRequestCount,
   subscribePendingRequests,
 } from '../trainerRequest/pending-request.store'
+import {
+  getDirectUnread,
+  subscribeDirectUnread,
+} from '../directChat/direct-unread.store'
 
 export type UnreadSummaries = {
   trainer: UnreadSummary
@@ -340,9 +344,12 @@ export function getWorkoutsTabUnreadCount(
 
 function syncWorkoutsUnreadToSystem() {
   setWorkoutsUnreadCount(
-    getWorkoutsTabUnreadCount() + getPendingRequestCount()
+    getWorkoutsTabUnreadCount() +
+      getPendingRequestCount() +
+      getDirectUnread().related
   )
 }
 
 store.subscribe(syncWorkoutsUnreadToSystem)
 subscribePendingRequests(syncWorkoutsUnreadToSystem)
+subscribeDirectUnread(syncWorkoutsUnreadToSystem)

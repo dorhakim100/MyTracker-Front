@@ -14,12 +14,14 @@ interface SessionChatButtonProps {
   workoutId?: string
   workoutName: string
   role: MessageRole
+  ownerUserId?: string
 }
 
 export function SessionChatButton({
   workoutId,
   workoutName,
   role,
+  ownerUserId,
 }: SessionChatButtonProps) {
   const { t } = useTranslation(exerciseChatNs)
   const prefs = useSelector(
@@ -56,7 +58,12 @@ export function SessionChatButton({
       >
         <CustomButton
           isIcon={true}
-          icon={<ChatBubbleOutlineIcon user={owner} />}
+          icon={
+            <ChatBubbleOutlineIcon
+              user={owner}
+              ownerUserId={ownerUserId}
+            />
+          }
           variant='flat'
           tooltipTitle={t('openChat')}
           onClick={onOpen}

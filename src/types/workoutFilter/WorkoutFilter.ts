@@ -27,4 +27,8 @@ export interface WorkoutFilter {
   isActive?: boolean
   limit?: number
   all?: boolean
+  txt?: string
+  isPastOnly?: boolean
+  isPublic?: boolean
+  trainerId?: string
 }

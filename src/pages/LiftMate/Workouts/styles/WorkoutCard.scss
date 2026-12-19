@@ -7,17 +7,15 @@
   box-shadow: 0 0 0.5rem 0 rgba(0, 0, 0, 0.1);
   border-radius: 0.5rem !important;
 
-  width: calc(100vw - 2rem);
+  width: 100%;
+  max-width: 100%;
   direction: ltr;
 
   @media (min-width: 600px) {
     max-width: 100%;
     height: 100%;
     align-items: start;
-    width: calc(100vw - $left-menu-width - 2rem);
-    .workout-card-container {
-      width: calc(100vw - $left-menu-width - 2rem);
-    }
+    width: 100%;
   }
 
   .header-container {
@@ -39,6 +37,15 @@
 
     .workout-name {
       min-width: 0;
+    }
+
+    &.search-layout {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .workout-owner {
+      font-size: 0.85rem;
+      opacity: 0.75;
     }
 
     .workout-week {
@@ -78,6 +85,10 @@
     gap: 0.5rem !important;
   }
 
+  .divider {
+    margin: 0.5rem 0;
+  }
+
   .new-workout-badge {
     position: relative;
     .MuiBadge-badge {
@@ -90,6 +101,57 @@
 
   .muscle-groups-list {
     margin-bottom: 0.15rem;
+  }
+
+  .workout-search-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+  }
+
+  .workout-search-chip {
+    @include favorite-accent;
+    height: 1.5rem;
+    @include tinted-fill(16%);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+
+    .MuiChip-label {
+      color: var(--accent-ink) !important;
+    }
+
+    &.inactive {
+      border-color: color-mix(in srgb, var(--error-color) 45%, transparent);
+      background-color: color-mix(
+        in srgb,
+        var(--error-color) 16%,
+        transparent
+      );
+      color: var(--error-color);
+
+      .MuiChip-label {
+        color: var(--error-color) !important;
+      }
+
+      html.dark-mode & {
+        border-color: color-mix(
+          in srgb,
+          var(--error-color-dark-mode) 45%,
+          transparent
+        );
+        background-color: color-mix(
+          in srgb,
+          var(--error-color-dark-mode) 18%,
+          transparent
+        );
+        color: var(--error-color-dark-mode);
+
+        .MuiChip-label {
+          color: var(--error-color-dark-mode) !important;
+        }
+      }
+    }
   }
 
   .dashboard-actions-container {

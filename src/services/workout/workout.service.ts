@@ -13,6 +13,8 @@ const KEY = 'workout'
 
 export const workoutService = {
   query,
+  search,
+  getPublicByUser,
   getById,
   save,
   remove,
@@ -20,6 +22,27 @@ export const workoutService = {
   getEmptyExerciseDetail,
   getEmptyExerciseFilter,
   getPastRoutinesFilter,
+}
+
+async function search(filterBy: WorkoutFilter) {
+  try {
+    const workouts = await httpService.get(`${KEY}/search`, filterBy)
+    return Array.isArray(workouts) ? workouts : []
+  } catch (err) {
+    throw err
+  }
+}
+
+async function getPublicByUser(
+  userId: string,
+  filterBy: Omit<WorkoutFilter, 'forUserId'> = {}
+) {
+  try {
+    const workouts = await httpService.get(`${KEY}/public/${userId}`, filterBy)
+    return Array.isArray(workouts) ? workouts : []
+  } catch (err) {
+    throw err
+  }
 }
 
 async function query(filterBy: WorkoutFilter = { forUserId: '' }) {

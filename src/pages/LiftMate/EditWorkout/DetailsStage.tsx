@@ -298,7 +298,14 @@ export function DetailsStage({
                 >
                   <CustomButton
                     isIcon={true}
-                    icon={<ChatBubbleOutlineIcon user={displayUser} />}
+                    icon={
+                      <ChatBubbleOutlineIcon
+                        user={displayUser}
+                        ownerUserId={
+                          instructionsFilter.forUserId || workout.forUserId
+                        }
+                      />
+                    }
                     onClick={() =>
                       setChatExercise({
                         exerciseId: exercise.exerciseId,

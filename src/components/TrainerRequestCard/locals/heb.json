@@ -9,5 +9,6 @@
   "removeTrainerTitle": "הסרת מאמן",
   "removeTrainerBody": "האם להסיר את {{name}} כמאמן שלך? {{name}} לא יוכל יותר לתכנן את האימונים שלך",
   "remove": "הסר",
-  "cancel": "ביטול"
+  "cancel": "ביטול",
+  "chat": "צ׳אט"
 }
