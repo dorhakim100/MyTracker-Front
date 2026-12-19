@@ -1,0 +1,13 @@
+{
+  "myTrainer": "My Trainer",
+  "trainerRequest": "Trainer Request",
+  "trainer": "Trainer",
+  "myTrainees": "My Trainees",
+  "accept": "Accept",
+  "reject": "Reject",
+  "accepted": "Accepted",
+  "removeTrainerTitle": "Remove trainer",
+  "removeTrainerBody": "Are you sure you want to remove {{name}} as your trainer? This will prevent {{name}} from planning your workouts",
+  "remove": "Remove",
+  "cancel": "Cancel"
+}

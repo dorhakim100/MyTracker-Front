@@ -533,27 +533,51 @@ body.dark-mode {
   // MuiBox-root background colors
   &.blue .MuiBox-root {
     background-color: $darker-gray-blue !important;
+    &.results {
+      background-color: transparent !important;
+    }
   }
   &.yellow .MuiBox-root {
     background-color: $darker-gray-yellow !important;
+    &.results {
+      background-color: transparent !important;
+    }
   }
   &.red .MuiBox-root {
     background-color: $darker-gray-red !important;
+    &.results {
+      background-color: transparent !important;
+    }
   }
   &.orange .MuiBox-root {
     background-color: $darker-gray-orange !important;
+    &.results {
+      background-color: transparent !important;
+    }
   }
   &.green .MuiBox-root {
     background-color: $darker-gray-green !important;
+    &.results {
+      background-color: transparent !important;
+    }
   }
   &.deepPurple .MuiBox-root {
     background-color: $darker-gray-deep-purple !important;
+    &.results {
+      background-color: transparent !important;
+    }
   }
   &.purple .MuiBox-root {
     background-color: $darker-gray-purple !important;
+    &.results {
+      background-color: transparent !important;
+    }
   }
   &.pink .MuiBox-root {
     background-color: $darker-gray-pink !important;
+    &.results {
+      background-color: transparent !important;
+    }
   }
 }
 
@@ -882,7 +906,7 @@ select {
     .google-sign-in-button
   ):not(.custom-date-picker-button):not(.custom-button):not(.MuiTab-root):not(
     .MuiTabs-scrollButtons
-  ) {
+  ):not(.request-status-chip):not(.accepted-chip):not(.train-chip) {
   @include favorite-accent;
   color: var(--accent);
   @include tinted-fill(var(--chrome-tint-primary));
@@ -1035,7 +1059,9 @@ select {
 }
 
 .box-shadow {
-  box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
+  box-shadow:
+    rgba(0, 0, 0, 0.16) 0px 3px 6px,
+    rgba(0, 0, 0, 0.23) 0px 3px 6px;
 }
 
 .white-outline {

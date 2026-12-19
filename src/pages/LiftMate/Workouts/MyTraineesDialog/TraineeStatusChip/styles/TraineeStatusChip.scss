@@ -1,0 +1,30 @@
+.trainee-status-chip.MuiButtonBase-root {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.train-chip.MuiButtonBase-root {
+  cursor: pointer;
+  font-weight: 600;
+  background-color: color-mix(in srgb, $black 8%, transparent) !important;
+  color: color-mix(in srgb, $black 72%, transparent) !important;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, $black 28%, transparent) !important;
+
+  .MuiChip-label {
+    color: inherit !important;
+  }
+}
+
+body.dark-mode .train-chip.MuiButtonBase-root,
+html.dark-mode .train-chip.MuiButtonBase-root,
+.dark-mode .train-chip.MuiButtonBase-root {
+  background-color: color-mix(in srgb, $white 12%, transparent) !important;
+  color: $white !important;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, $white 40%, transparent) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trainee-status-chip.MuiButtonBase-root {
+    transition: none !important;
+  }
+}

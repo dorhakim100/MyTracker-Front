@@ -18,6 +18,7 @@ import { capitalizeFirstLetter } from '../../../services/util.service'
 import { SlideDialog } from '../../../components/SlideDialog/SlideDialog'
 import { ExerciseDetails } from '../../../components/ExerciseDetails/ExerciseDetails'
 import { useTranslation } from 'react-i18next'
+import { EmptyState } from '../../../components/ItemSearch/EmptyState/EmptyState'
 
 type slideOptions = {
   open: boolean
@@ -29,6 +30,9 @@ export function Progress() {
   const { t } = useTranslation()
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
+  )
+  const isLoading = useSelector(
+    (stateSelector: RootState) => stateSelector.systemModule.isLoading
   )
   // const [selectedPastDate, setSelectedPastDate] = useState({
   //   from: getDateFromISO(
@@ -111,23 +115,30 @@ export function Progress() {
           /> */}
         </div>
         <Divider className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`} />
-        <CustomList
-          items={exerciseResults}
-          renderPrimaryText={(exercise) => capitalizeFirstLetter(exercise.name)}
-          renderSecondaryText={(exercise) =>
-            capitalizeFirstLetter(exercise.muscleGroups.join(', '))
-          }
-          renderLeft={(exercise) => (
-            <img src={exercise.image} alt={exercise.name} />
-          )}
-          getKey={(exercise) => exercise.exerciseId}
-          className={`search-exercise-list ${
-            prefs.isDarkMode ? 'dark-mode' : ''
-          }`}
-          onItemClick={(exercise) =>
-            setSlideOptions({ open: true, type: 'exercise', exercise })
-          }
-        />
+        {searchValue && !isLoading && exerciseResults.length === 0 ? (
+          <EmptyState
+            type='workout'
+            text={t('exercise.noExercisesFound')}
+          />
+        ) : (
+          <CustomList
+            items={exerciseResults}
+            renderPrimaryText={(exercise) => capitalizeFirstLetter(exercise.name)}
+            renderSecondaryText={(exercise) =>
+              capitalizeFirstLetter(exercise.muscleGroups.join(', '))
+            }
+            renderLeft={(exercise) => (
+              <img src={exercise.image} alt={exercise.name} />
+            )}
+            getKey={(exercise) => exercise.exerciseId}
+            className={`search-exercise-list ${
+              prefs.isDarkMode ? 'dark-mode' : ''
+            }`}
+            onItemClick={(exercise) =>
+              setSlideOptions({ open: true, type: 'exercise', exercise })
+            }
+          />
+        )}
       </div>
       <SlideDialog
         open={slideOptions.open}

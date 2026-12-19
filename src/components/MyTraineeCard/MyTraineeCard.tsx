@@ -40,7 +40,7 @@ export function MyTraineeCard({ displayTrainees = true }: MyTraineeCardProps) {
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
 
   const traineeUser = useSelector(
-    (state: RootState) => state.userModule.traineeUser
+    (state: RootState) => state.userModule.traineeUser,
   )
 
   const [searchedTrainees, setSearchedTrainees] = useState<User[]>([])
@@ -111,7 +111,7 @@ export function MyTraineeCard({ displayTrainees = true }: MyTraineeCardProps) {
       const requests = await userService.getRequests(user._id)
 
       const requestUsers = requests.map(
-        (request: TrainerRequest) => request.trainee
+        (request: TrainerRequest) => request.trainee,
       )
 
       setTrainees(requestUsers)
@@ -126,7 +126,7 @@ export function MyTraineeCard({ displayTrainees = true }: MyTraineeCardProps) {
 
   const renderRequestStatus = (trainee: User) => {
     const request = requests.find(
-      (request) => request.traineeId === trainee._id
+      (request) => request.traineeId === trainee._id,
     )
     if (!request) {
       return (
@@ -142,12 +142,12 @@ export function MyTraineeCard({ displayTrainees = true }: MyTraineeCardProps) {
 
     switch (request.status) {
       case PENDING_STATUS:
-        return <Chip label='Pending' />
+        return <Chip label="Pending" />
       case APPROVED_STATUS:
         if (traineeUser?._id === trainee._id) {
           return (
             <CustomButton
-              className='disable-button'
+              className="disable-button"
               icon={<DisabledVisibleIcon />}
               onClick={() => {
                 removeTraineeUser()
@@ -163,16 +163,16 @@ export function MyTraineeCard({ displayTrainees = true }: MyTraineeCardProps) {
               }}
             />
           )
-        return <Chip label='Accepted' />
+        return <Chip label="Accepted" />
       case REJECTED_STATUS:
-        return <Chip label='Rejected' />
+        return <Chip label="Rejected" />
     }
 
     return null
   }
 
   return (
-    <div className='my-trainees-container'>
+    <div className="my-trainees-container">
       <CustomInput
         value={search}
         onChange={setSearch}
@@ -187,10 +187,7 @@ export function MyTraineeCard({ displayTrainees = true }: MyTraineeCardProps) {
         renderPrimaryText={(trainee) => trainee.details.fullname}
         renderSecondaryText={(trainee) => trainee.email}
         renderLeft={(trainee) => (
-          <img
-            src={trainee.details.imgUrl}
-            alt={trainee.details.fullname}
-          />
+          <img src={trainee.details.imgUrl} alt={trainee.details.fullname} />
         )}
         getKey={(trainee) => `${trainee._id}-searched-trainee-card`}
         noResultsMessage={
@@ -215,6 +212,7 @@ export function MyTraineeCard({ displayTrainees = true }: MyTraineeCardProps) {
               <ChatUnreadBadge
                 count={getTraineeCount(trainee._id)}
                 className={prefs.favoriteColor}
+                withShadow={true}
               >
                 <img
                   src={trainee.details.imgUrl}

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { EmptyState } from '../ItemSearch/EmptyState/EmptyState'
 import { noResultsNs } from './locals'
 import './locals'
 
@@ -10,8 +11,9 @@ export function NoResults({ text }: NoResultsProps) {
   const { t } = useTranslation(noResultsNs)
 
   return (
-    <div className='workout-no-results'>
-      <p className='workout-no-results-text'>{text || t('noExercisesFound')}</p>
-    </div>
+    <EmptyState
+      type='workout'
+      text={text || t('noExercisesFound')}
+    />
   )
 }

@@ -1,141 +1,168 @@
+import { useState } from 'react'
 import { useSelector } from 'react-redux'
-import { Avatar, Card, Typography } from '@mui/material'
+import { useTranslation } from 'react-i18next'
+import { Avatar, Card, Chip, Typography } from '@mui/material'
+import CheckIcon from '@mui/icons-material/Check'
+import CloseIcon from '@mui/icons-material/Close'
 import { RootState } from '../../store/store'
 import { TrainerRequest } from '../../types/trainerRequest/TrainerRequest'
 import { CustomButton } from '../../CustomMui/CustomButton/CustomButton'
-import CheckIcon from '@mui/icons-material/Check'
-import CloseIcon from '@mui/icons-material/Close'
-import { Chip } from '@mui/material'
-
+import { CustomAlertDialog } from '../../CustomMui/CustomAlertDialog/CustomAlertDialog'
+import { ChatUnreadBadge } from '../../CustomMui/ChatUnreadBadge/ChatUnreadBadge'
+import { SaveCancel } from '../SaveCancel/SaveCancel'
 import {
   PENDING_STATUS,
   APPROVED_STATUS,
-  REJECTED_STATUS,
 } from '../../assets/config/request-statuses'
+import { trainerRequestCardNs } from './locals'
+import './locals'
 
 export interface TrainerRequestCardProps {
-  request: TrainerRequest
+  request?: TrainerRequest
+  variant?: 'trainee' | 'trainer'
+  unreadCount?: number
   onAccept?: (request: TrainerRequest) => void
   onReject?: (request: TrainerRequest) => void
+  onRemove?: (request: TrainerRequest) => void
+  onOpenTrainees?: () => void
 }
 
 export function TrainerRequestCard({
   request,
+  variant = 'trainee',
+  unreadCount = 0,
   onAccept,
   onReject,
+  onRemove,
+  onOpenTrainees,
 }: TrainerRequestCardProps) {
+  const { t } = useTranslation(trainerRequestCardNs)
+  const user = useSelector((state: RootState) => state.userModule.user)
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
+  const [isRemoveOpen, setIsRemoveOpen] = useState(false)
 
-  const displayName = request.trainer?.details?.fullname || 'Unknown User'
-  const displayEmail = request.trainer?.email || ''
-  const displayImage = request.trainer?.details?.imgUrl || ''
+  const isTrainerCard = variant === 'trainer'
+  const displayName = isTrainerCard
+    ? user?.details?.fullname || ''
+    : request?.trainer?.details?.fullname || ''
+  const displayImage = isTrainerCard
+    ? user?.details?.imgUrl || ''
+    : request?.trainer?.details?.imgUrl || ''
+
+  if (isTrainerCard && !user) return null
+  if (!isTrainerCard && !request) return null
 
   const handleAccept = () => {
-    if (onAccept) {
-      onAccept(request)
-    }
+    if (request && onAccept) onAccept(request)
   }
 
   const handleReject = () => {
-    if (onReject) {
-      onReject(request)
-    }
+    if (request && onReject) onReject(request)
   }
 
-  const getStatusChip = () => {
-    switch (request.status) {
-      case APPROVED_STATUS:
-        return (
-          <Chip
-            label='Accepted'
-            color='success'
-            size='small'
-          />
-        )
-      case REJECTED_STATUS:
-        return (
-          <Chip
-            label='Rejected'
-            color='error'
-            size='small'
-          />
-        )
-      case PENDING_STATUS:
-        return (
-          <Chip
-            label='Pending'
-            color='warning'
-            size='small'
-          />
-        )
-      default:
-        return null
-    }
+  const handleConfirmRemove = () => {
+    setIsRemoveOpen(false)
+    if (request && onRemove) onRemove(request)
   }
+
+  let roleLabel = t('myTrainer')
+  if (isTrainerCard) roleLabel = t('trainer')
+  else if (request?.status === PENDING_STATUS) roleLabel = t('trainerRequest')
+
+  const isPendingTrainee =
+    !isTrainerCard && request?.status === PENDING_STATUS
+
+  const roleChip = (
+    <Chip
+      label={roleLabel}
+      size="small"
+      variant="outlined"
+      className={`trainer-role-badge ${prefs.favoriteColor || ""}`}
+    />
+  )
 
   return (
     <>
-      <Typography
-        variant='h6'
-        className='bold-header trainer-requests-header'
-      >
-        {`Trainer${request.status === PENDING_STATUS ? ' Request' : ''}`}
-      </Typography>
       <Card
-        className={`trainer-request-card ${
-          prefs.isDarkMode ? 'dark-mode' : ''
+        className={`trainer-request-card ${prefs.favoriteColor || ""} ${
+          prefs.isDarkMode ? "dark-mode" : ""
         }`}
         elevation={0}
       >
-        <div className='trainer-request-card-content'>
-          <div className='trainer-request-card-header'>
+        <div className="trainer-request-card-content">
+          <div className="trainer-request-card-header">
             <Avatar
               src={displayImage}
               alt={displayName}
-              className='trainer-request-avatar'
+              className="trainer-request-avatar"
             >
               {displayName}
             </Avatar>
-            <div className='trainer-request-info'>
-              <Typography
-                variant='subtitle1'
-                className='trainer-request-name'
-              >
+            <div className="trainer-request-info">
+              <Typography variant="subtitle1" className="trainer-request-name">
                 {displayName}
               </Typography>
-              {displayEmail && (
-                <Typography
-                  variant='body2'
-                  className='trainer-request-email'
-                >
-                  {displayEmail}
-                </Typography>
+              {isPendingTrainee ? (
+                <div className="trainer-request-actions">
+                  <CustomButton
+                    text={t('reject')}
+                    icon={<CloseIcon />}
+                    onClick={handleReject}
+                    className="reject-button red"
+                    size="small"
+                  />
+                  <CustomButton
+                    text={t('accept')}
+                    icon={<CheckIcon />}
+                    onClick={handleAccept}
+                    className="accept-button primary"
+                    size="small"
+                  />
+                </div>
+              ) : (
+                roleChip
               )}
             </div>
           </div>
 
-          {request.status === PENDING_STATUS ? (
-            <div className='trainer-request-actions'>
+          {isTrainerCard ? (
+            <div className="trainer-request-status my-trainees-open">
               <CustomButton
-                text='Reject'
-                icon={<CloseIcon />}
-                onClick={handleReject}
-                className='reject-button red'
-                size='small'
+                text={t('myTrainees')}
+                size="small"
+                onClick={onOpenTrainees}
               />
-              <CustomButton
-                text='Accept'
-                icon={<CheckIcon />}
-                onClick={handleAccept}
-                className='accept-button primary'
-                size='small'
+              <ChatUnreadBadge count={unreadCount} variant="inline" />
+            </div>
+          ) : isPendingTrainee ? (
+            <div className="trainer-request-status">{roleChip}</div>
+          ) : request?.status === APPROVED_STATUS ? (
+            <div className="trainer-request-status">
+              <Chip
+                label={t('accepted')}
+                color="success"
+                size="small"
+                className="accepted-chip"
+                onClick={() => setIsRemoveOpen(true)}
               />
             </div>
-          ) : (
-            <div className='trainer-request-status'>{getStatusChip()}</div>
-          )}
+          ) : null}
         </div>
-      </Card>{' '}
+      </Card>
+
+      <CustomAlertDialog
+        open={isRemoveOpen}
+        onClose={() => setIsRemoveOpen(false)}
+        title={t('removeTrainerTitle')}
+      >
+        <span>{t('removeTrainerBody', { name: displayName })}</span>
+        <SaveCancel
+          onCancel={() => setIsRemoveOpen(false)}
+          onSave={handleConfirmRemove}
+          cancelText={t('cancel')}
+          saveText={t('remove')}
+        />
+      </CustomAlertDialog>
     </>
   )
 }

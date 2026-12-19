@@ -10,6 +10,10 @@ import { messageService } from '../message/message.service'
 import { isWatchingTrainee } from './chat-role'
 import { store } from '../../store/store'
 import { setWorkoutsUnreadCount } from '../../store/actions/system.actions'
+import {
+  getPendingRequestCount,
+  subscribePendingRequests,
+} from '../trainerRequest/pending-request.store'
 
 export type UnreadSummaries = {
   trainer: UnreadSummary
@@ -335,7 +339,10 @@ export function getWorkoutsTabUnreadCount(
 }
 
 function syncWorkoutsUnreadToSystem() {
-  setWorkoutsUnreadCount(getWorkoutsTabUnreadCount())
+  setWorkoutsUnreadCount(
+    getWorkoutsTabUnreadCount() + getPendingRequestCount()
+  )
 }
 
 store.subscribe(syncWorkoutsUnreadToSystem)
+subscribePendingRequests(syncWorkoutsUnreadToSystem)

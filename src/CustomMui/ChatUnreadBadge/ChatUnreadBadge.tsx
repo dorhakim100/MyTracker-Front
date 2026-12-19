@@ -10,6 +10,7 @@ interface ChatUnreadBadgeProps {
   children?: ReactNode
   className?: string
   variant?: 'overlay' | 'inline'
+  withShadow?: boolean
 }
 
 export function ChatUnreadBadge({
@@ -18,17 +19,21 @@ export function ChatUnreadBadge({
   children,
   className = '',
   variant = 'overlay',
+  withShadow = false,
 }: ChatUnreadBadgeProps) {
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
   const badgeContent = formatUnreadCount(count)
   const colorClass = prefs.favoriteColor || ''
+  const shadowClass = withShadow ? 'with-shadow' : ''
 
   if (variant === 'inline') {
     if (!badgeContent) return null
     return (
-      <span className={`chat-unread-badge inline ${colorClass} ${className}`}>
+      <span
+        className={`chat-unread-badge inline ${colorClass} ${shadowClass} ${className}`}
+      >
         {badgeContent}
       </span>
     )
@@ -39,7 +44,7 @@ export function ChatUnreadBadge({
       <Badge
         badgeContent={badgeContent}
         overlap='circular'
-        className={`chat-unread-badge ${colorClass} ${className}`}
+        className={`chat-unread-badge ${colorClass} ${shadowClass} ${className}`}
       >
         {children || <span className='chat-unread-badge-anchor' />}
       </Badge>
@@ -51,7 +56,7 @@ export function ChatUnreadBadge({
       <Badge
         variant='dot'
         overlap='circular'
-        className={`chat-unread-badge seen ${colorClass} ${className}`}
+        className={`chat-unread-badge seen ${colorClass} ${shadowClass} ${className}`}
       >
         {children || <span className='chat-unread-badge-anchor' />}
       </Badge>

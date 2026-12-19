@@ -1,0 +1,13 @@
+{
+  "myTrainer": "המאמן שלי",
+  "trainerRequest": "בקשת מאמן",
+  "trainer": "מאמן",
+  "myTrainees": "המתאמנים שלי",
+  "accept": "אשר",
+  "reject": "דחה",
+  "accepted": "אושר",
+  "removeTrainerTitle": "הסרת מאמן",
+  "removeTrainerBody": "האם להסיר את {{name}} כמאמן שלך? {{name}} לא יוכל יותר לתכנן את האימונים שלך",
+  "remove": "הסר",
+  "cancel": "ביטול"
+}

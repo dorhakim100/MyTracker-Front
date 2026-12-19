@@ -1,0 +1,9 @@
+{
+  "search": "Search by name or email",
+  "requests": "Requests",
+  "all": "All",
+  "accepted": "Accepted",
+  "pending": "Pending",
+  "rejected": "Rejected",
+  "clearFilters": "Clear filters"
+}

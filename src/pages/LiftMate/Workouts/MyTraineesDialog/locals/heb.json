@@ -1,0 +1,19 @@
+{
+  "title": "המתאמנים שלי",
+  "search": "חיפוש לפי שם או אימייל",
+  "requests": "בקשות",
+  "all": "הכל",
+  "accepted": "אושר",
+  "pending": "ממתין",
+  "rejected": "נדחה",
+  "train": "אמן",
+  "noTrainees": "אין מתאמנים, חפשו כדי להוסיף מתאמן",
+  "noResults": "אין תוצאות",
+  "removeTraineeTitle": "הסרת מתאמן",
+  "removeTraineeBody": "האם להסיר את {{name}} כמתאמן שלך? לא תוכל יותר לתכנן את האימונים של {{name}}",
+  "rerequestTitle": "שליחת בקשה נוספת",
+  "rerequestBody": "האם לשלוח בקשה נוספת? {{name}} כבר דחה את הבקשה שלך",
+  "remove": "הסר",
+  "send": "שלח",
+  "cancel": "ביטול"
+}

@@ -1,6 +1,9 @@
 .custom-list {
-  &.dark-mode {
+  &.dark-mode,
+  html.dark-mode &,
+  body.dark-mode & {
     .MuiListItemText-secondary,
+    .MuiListItemText-secondary .MuiTypography-root,
     .MuiTypography-body2 {
       // color: $dark-gray;
       opacity: 0.7;

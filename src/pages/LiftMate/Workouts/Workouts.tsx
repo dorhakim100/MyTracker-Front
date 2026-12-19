@@ -55,19 +55,22 @@ import {
 import CustomSkeleton from '../../../CustomMui/CustomSkeleton/CustomSkeleton'
 import { CustomSelect } from '../../../CustomMui/CustomSelect/CustomSelect'
 import { SkeletonList } from '../../../components/SkeletonList/SkeletonList'
-import { MyTraineeCard } from '../../../components/MyTraineeCard/MyTraineeCard'
-import { ChatUnreadBadge } from '../../../CustomMui/ChatUnreadBadge/ChatUnreadBadge'
 import { useUnreadSummary } from '../../../hooks/useUnreadSummary'
-import { CustomAccordion } from '../../../CustomMui/CustomAccordion/CustomAccordion'
 import { CustomIcon } from '../../../CustomMui/CustomIcon/CustomIcon'
+import { MyTraineesDialog } from './MyTraineesDialog/MyTraineesDialog'
 import workoutAnimation from '../../../../public/gain-weight.json'
 import Lottie from 'lottie-react'
 import { TrainerRequest } from '../../../types/trainerRequest/TrainerRequest'
 import { TrainerRequestCard } from '../../../components/TrainerRequestCard/TrainerRequestCard'
 import { userService } from '../../../services/user/user.service'
 import {
+  refetchPendingRequestNotice,
+  subscribePendingRequests,
+} from '../../../services/trainerRequest/pending-request.store'
+import {
   APPROVED_STATUS,
   REJECTED_STATUS,
+  STORED_REJECTED_STATUS,
 } from '../../../assets/config/request-statuses'
 import { indexedDbService } from '../../../services/indexeddb.service'
 import { ACTIVE_WORKOUTS_ORDER_STORE_NAME } from '../../../constants/store.constants'
@@ -171,6 +174,7 @@ export function Workouts() {
   )
 
   const [requests, setRequests] = useState<TrainerRequest[]>([])
+  const [isTraineesOpen, setIsTraineesOpen] = useState(false)
   const { total: traineesUnreadTotal } = useUnreadSummary('trainer')
 
   const [areWorkoutsLoading, setAreWorkoutsLoading] = useState(false)
@@ -292,16 +296,22 @@ export function Workouts() {
     getUsersRequests()
   }, [user])
 
-  async function getUsersRequests() {
+  useEffect(() => {
+    return subscribePendingRequests(() => {
+      getUsersRequests(false)
+    })
+  }, [user])
+
+  async function getUsersRequests(showLoader = true) {
     try {
       if (!user?._id) return
-      setIsLoading(true)
+      if (showLoader) setIsLoading(true)
       const requests = await userService.getRequests(undefined, user._id)
       setRequests(requests)
     } catch (err) {
       console.log(err)
     } finally {
-      setIsLoading(false)
+      if (showLoader) setIsLoading(false)
     }
   }
 
@@ -313,9 +323,36 @@ export function Workouts() {
     try {
       setIsLoading(true)
       await userService.updateRequest(request._id, status)
-      const updatedRequests = requests.filter((r) => r._id !== request._id)
-      setRequests(updatedRequests)
+      if (status === APPROVED_STATUS) {
+        setRequests((current) =>
+          current.map((item) =>
+            item._id === request._id
+              ? { ...item, status: APPROVED_STATUS }
+              : item
+          )
+        )
+      } else {
+        setRequests((current) =>
+          current.filter((item) => item._id !== request._id)
+        )
+      }
       showSuccessMsg(t('messages.success.updateRequest'))
+      await refetchPendingRequestNotice()
+    } catch {
+      showErrorMsg(t('messages.error.updateRequest'))
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  async function onRemoveTrainer(request: TrainerRequest) {
+    if (!request?._id) return
+    try {
+      setIsLoading(true)
+      await userService.updateTrainerRequest(request._id, 'end')
+      setRequests((current) =>
+        current.filter((item) => item._id !== request._id)
+      )
     } catch {
       showErrorMsg(t('messages.error.updateRequest'))
     } finally {
@@ -847,36 +884,33 @@ export function Workouts() {
               className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`}
             />
           </>
-          {requests.length > 0 && (
+          {requests
+            .filter(
+              (request) =>
+                request.status !== STORED_REJECTED_STATUS &&
+                request.status !== REJECTED_STATUS
+            )
+            .slice(0, 1)
+            .map((request) => (
+              <TrainerRequestCard
+                key={request._id}
+                request={request}
+                onAccept={(item) => onUpdateRequest(item, APPROVED_STATUS)}
+                onReject={(item) => onUpdateRequest(item, REJECTED_STATUS)}
+                onRemove={onRemoveTrainer}
+              />
+            ))}
+          {user?.isTrainer && !isDashboard && (
             <TrainerRequestCard
-              request={requests[0]}
-              onAccept={(request) => onUpdateRequest(request, APPROVED_STATUS)}
-              onReject={(request) => onUpdateRequest(request, REJECTED_STATUS)}
+              variant='trainer'
+              unreadCount={traineesUnreadTotal}
+              onOpenTrainees={() => setIsTraineesOpen(true)}
             />
           )}
           {user?.isTrainer && !isDashboard && (
-            <CustomAccordion
-              title={
-                <Typography className='bold-header'>
-                  {t('workout.myTrainees')}
-                </Typography>
-              }
-              badge={
-                <ChatUnreadBadge
-                  count={traineesUnreadTotal}
-                  variant='inline'
-                  className={prefs.favoriteColor}
-                />
-              }
-              cmp={<MyTraineeCard />}
-              icon={
-                <CustomIcon
-                  name='trainees'
-                  size='m'
-                  variant='subtle'
-                />
-              }
-              className={`my-trainees-accordion`}
+            <MyTraineesDialog
+              open={isTraineesOpen}
+              onClose={() => setIsTraineesOpen(false)}
             />
           )}
           {renderWorkoutLists(

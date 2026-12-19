@@ -21,6 +21,7 @@ import {
   REJECTED_STATUS,
 } from '../../assets/config/request-statuses'
 import { AddTraineeForm } from '../../pages/TrainerDashboard/pages/Trainees/Trainees'
+import { TrainerPeoplePage } from '../../types/trainerRequest/TrainerRequest'
 import { completeGoogleAuth } from '../auth/google-auth.service'
 import { healthService } from '../health/health.service'
 // import { getPrefs, setPrefs } from '../system/system.service'
@@ -38,7 +39,10 @@ export const userService = {
   updateSettings,
   requestTrainee,
   getRequests,
+  getPendingTraineeRequests,
   updateRequest,
+  listTrainerPeople,
+  updateTrainerRequest,
   getLoggedinUser,
   getDefaultFilter,
   saveLoggedinUser,
@@ -163,12 +167,60 @@ async function getRequests(trainerId?: string, traineeId?: string) {
   }
 }
 
+async function getPendingTraineeRequests(traineeId: string) {
+  try {
+    return await httpService.get(
+      `trainer-request/trainee/${traineeId}/pending`,
+      null
+    )
+  } catch (err) {
+    throw err
+  }
+}
+
 async function updateRequest(
   requestId: string,
   status: typeof APPROVED_STATUS | typeof REJECTED_STATUS
 ) {
   try {
-    return await httpService.put(`trainer-request/${requestId}/${status}`, null)
+    const path = status === APPROVED_STATUS ? 'approve' : status
+    return await httpService.put(`trainer-request/${requestId}/${path}`, null)
+  } catch (err) {
+    throw err
+  }
+}
+
+const TRAINER_PAGE = 15
+
+async function listTrainerPeople(filter: {
+  trainerId: string
+  txt?: string
+  status?: string
+  skip?: number
+}): Promise<TrainerPeoplePage> {
+  try {
+    return await httpService.get(
+      `trainer-request/trainer/${filter.trainerId}/list`,
+      {
+        txt: filter.txt || '',
+        status: filter.status || 'all',
+        skip: filter.skip || 0,
+        limit: TRAINER_PAGE,
+      }
+    )
+  } catch (err) {
+    throw err
+  }
+}
+
+async function updateTrainerRequest(
+  requestId: string,
+  action: 'cancel' | 'rerequest' | 'end'
+) {
+  try {
+    return await httpService.put(`trainer-request/${requestId}/update`, {
+      action,
+    })
   } catch (err) {
     throw err
   }

@@ -15,6 +15,7 @@ import { ExerciseDetails } from '../ExerciseDetails/ExerciseDetails'
 import { useState } from 'react'
 import { CircularProgress } from '@mui/material'
 import { exerciseImage } from '../../assets/config/exercise-image'
+import { EmptyState } from '../ItemSearch/EmptyState/EmptyState'
 
 interface ExercisesSearchProps {
   workout?: Workout | null
@@ -86,6 +87,11 @@ export function ExercisesSearch({
               size={50}
             />
           </div>
+        ) : results.length === 0 ? (
+          <EmptyState
+            type='workout'
+            text={t('exercise.noExercisesFound')}
+          />
         ) : (
           <CustomList
             items={results}

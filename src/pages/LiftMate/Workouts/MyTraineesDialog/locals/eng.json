@@ -1,0 +1,19 @@
+{
+  "title": "My Trainees",
+  "search": "Search by name or email",
+  "requests": "Requests",
+  "all": "All",
+  "accepted": "Accepted",
+  "pending": "Pending",
+  "rejected": "Rejected",
+  "train": "Train",
+  "noTrainees": "No trainees, search to add trainee",
+  "noResults": "No results",
+  "removeTraineeTitle": "Remove trainee",
+  "removeTraineeBody": "Are you sure you want to remove {{name}} as your trainee? This will prevent you from planning {{name}}'s workouts",
+  "rerequestTitle": "Send another request",
+  "rerequestBody": "Are you sure you want to send another request? {{name}} already rejected your request",
+  "remove": "Remove",
+  "send": "Send",
+  "cancel": "Cancel"
+}

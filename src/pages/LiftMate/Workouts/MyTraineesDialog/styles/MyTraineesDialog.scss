@@ -1,0 +1,104 @@
+.my-trainees-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 1.5rem;
+}
+
+.trainee-sheet {
+  min-height: 8rem;
+}
+
+.my-trainees-person-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.request-status-chip.MuiButtonBase-root {
+  cursor: pointer;
+  font-weight: 600;
+
+  &.MuiChip-colorSuccess {
+    background-color: color-mix(
+      in srgb,
+      $success-color 16%,
+      transparent
+    ) !important;
+    color: $success-color !important;
+    box-shadow: inset 0 0 0 1.5px $success-color !important;
+
+    .MuiChip-label {
+      color: $success-color !important;
+    }
+  }
+
+  &.MuiChip-colorError {
+    background-color: color-mix(
+      in srgb,
+      $error-color 16%,
+      transparent
+    ) !important;
+    color: $error-color !important;
+    box-shadow: inset 0 0 0 1.5px $error-color !important;
+
+    .MuiChip-label {
+      color: $error-color !important;
+    }
+  }
+
+  &.MuiChip-colorWarning {
+    background-color: color-mix(
+      in srgb,
+      var(--set-type-warm-up) 16%,
+      transparent
+    ) !important;
+    color: var(--set-type-warm-up) !important;
+    box-shadow: inset 0 0 0 1.5px var(--set-type-warm-up) !important;
+
+    .MuiChip-label {
+      color: var(--set-type-warm-up) !important;
+    }
+  }
+}
+
+body.dark-mode .request-status-chip.MuiButtonBase-root,
+html.dark-mode .request-status-chip.MuiButtonBase-root,
+.dark-mode .request-status-chip.MuiButtonBase-root {
+  &.MuiChip-colorSuccess {
+    background-color: color-mix(
+      in srgb,
+      $success-color-dark-mode 22%,
+      transparent
+    ) !important;
+    color: $success-color-dark-mode !important;
+    box-shadow: inset 0 0 0 1.5px $success-color-dark-mode !important;
+
+    .MuiChip-label {
+      color: $success-color-dark-mode !important;
+    }
+  }
+
+  &.MuiChip-colorError {
+    background-color: color-mix(
+      in srgb,
+      $error-color-dark-mode 22%,
+      transparent
+    ) !important;
+    color: $error-color-dark-mode !important;
+    box-shadow: inset 0 0 0 1.5px $error-color-dark-mode !important;
+
+    .MuiChip-label {
+      color: $error-color-dark-mode !important;
+    }
+  }
+
+  &.MuiChip-colorWarning {
+    background-color: color-mix(
+      in srgb,
+      var(--set-type-warm-up) 22%,
+      transparent
+    ) !important;
+  }
+}
