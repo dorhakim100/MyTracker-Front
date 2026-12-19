@@ -233,6 +233,8 @@ export function WorkoutCard({
         <RoutineDetails
           workout={workout}
           forUserId={forUserId || workout.forUserId}
+          skipStoreReload={skipStoreReload}
+          onChanged={onChanged}
         />
       )
     }
@@ -243,7 +245,7 @@ export function WorkoutCard({
       return (
         <EditWorkout
           selectedWorkout={workout}
-          forUserId={forUserId}
+          forUserId={forUserId || workout.forUserId}
           skipStoreReload={skipStoreReload}
           closeDialog={() => {
             setSlideOptions({ open: false, type: null })

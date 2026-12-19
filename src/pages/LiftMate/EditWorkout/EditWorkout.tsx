@@ -72,7 +72,8 @@ export function EditWorkout({
   const didResolveWeek = useRef(!selectedWorkout?._id)
   const [instructionsFilter, setInstructionsFilter] = useState({
     weekNumber: 1,
-    forUserId: forUserId || traineeUser?._id || user?._id || '',
+    forUserId:
+      forUserId || workout.forUserId || traineeUser?._id || user?._id || '',
     workoutId: workout._id || '',
   })
 
@@ -396,10 +397,11 @@ export function EditWorkout({
   }
 
   const onFinish = async (isClose: boolean = true) => {
+    const ownerUserId =
+      forUserId || workout.forUserId || traineeUser?._id || user?._id
     const workoutToSave = {
       ...workout,
-      forUserId:
-        forUserId || traineeUser?._id || user?._id || workout.forUserId,
+      forUserId: ownerUserId,
     }
 
     if (!workoutToSave.name) {
@@ -423,7 +425,7 @@ export function EditWorkout({
       )
       if (!skipStoreReload) {
         await loadWorkouts({
-          forUserId: forUserId || traineeUser?._id || user?._id || '',
+          forUserId: ownerUserId || '',
         })
       }
 

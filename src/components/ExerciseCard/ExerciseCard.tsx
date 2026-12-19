@@ -102,6 +102,7 @@ interface ExerciseCardProps {
     newExercise: Exercise,
   ) => Promise<void> | void
   isLoading?: boolean
+  forUserId?: string
 }
 
 export function ExerciseCard({
@@ -125,6 +126,7 @@ export function ExerciseCard({
   onOpenChange,
   onChangeExercise,
   isLoading = false,
+  forUserId,
 }: ExerciseCardProps) {
   const { t } = useTranslation()
   const { t: tChat } = useTranslation(exerciseChatNs)
@@ -409,6 +411,9 @@ export function ExerciseCard({
             workoutId={instructions.workoutId}
             chatRole={chatRole}
             workoutName={resolvedWorkoutName}
+            forUserId={
+              forUserId || sessionDay?.workout?.forUserId || traineeUser?._id
+            }
           />
         )
       case 'resting-timer':

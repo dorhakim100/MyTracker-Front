@@ -50,11 +50,15 @@ import CustomSkeleton from '../../CustomMui/CustomSkeleton/CustomSkeleton'
 interface RoutineDetailsProps {
   workout: Workout
   forUserId?: string
+  skipStoreReload?: boolean
+  onChanged?: () => void
 }
 
 export function RoutineDetails({
   workout,
   forUserId: ownerUserId,
+  skipStoreReload = false,
+  onChanged,
 }: RoutineDetailsProps) {
   const { t } = useTranslation(routineDetailsNs)
   const { t: tApp } = useTranslation()
@@ -259,6 +263,7 @@ export function RoutineDetails({
     editOpenRef.current = false
     setIsEditOpen(false)
     loadWeeks(weekNumberRef.current || undefined)
+    onChanged?.()
   }
 
   const onOpenSession = async (session: SessionDay) => {
@@ -456,6 +461,8 @@ export function RoutineDetails({
         component={
           <EditWorkout
             selectedWorkout={workout}
+            forUserId={forUserId}
+            skipStoreReload={skipStoreReload}
             closeDialog={onCloseEdit}
           />
         }

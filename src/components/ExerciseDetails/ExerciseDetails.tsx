@@ -92,6 +92,7 @@ export function ExerciseDetails({
     (stateSelector: RootState) => stateSelector.userModule.traineeUser
   )
   const displayUser = traineeUser || user
+  const progressUserId = forUserId || traineeUser?._id || user?._id
 
   const isDashboard = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.isDashboard
@@ -135,7 +136,7 @@ export function ExerciseDetails({
 
   const setsQuery = useSets({
     exerciseId: exercise?.exerciseId,
-    userId: traineeUser?._id || user?._id,
+    userId: progressUserId,
     limit: 20,
     enabled: Boolean(exercise?.exerciseId),
   })
@@ -174,11 +175,11 @@ export function ExerciseDetails({
     let cancelled = false
 
     const getExerciseChart = async () => {
-      if (!exercise?.exerciseId || (!traineeUser?._id && !user?._id)) return
+      if (!exercise?.exerciseId || !progressUserId) return
       try {
         const series = await setService.getChart({
           exerciseId: exercise.exerciseId,
-          userId: traineeUser?._id || user?._id,
+          userId: progressUserId,
           range,
           viewBy,
         })
@@ -195,8 +196,7 @@ export function ExerciseDetails({
   }, [
     exercise?.exerciseId,
     exercise?.isNew,
-    traineeUser?._id,
-    user?._id,
+    progressUserId,
     range,
     viewBy,
   ])
@@ -315,7 +315,7 @@ export function ExerciseDetails({
           exerciseName={exercise?.name || ''}
           chatRole={role}
           displayUser={displayUser}
-          ownerUserId={forUserId || traineeUser?._id || user?._id}
+          ownerUserId={progressUserId}
           hasMore={Boolean(setsQuery.hasNextPage)}
           isLoadingMore={setsQuery.isFetchingNextPage}
           onReachBottom={() => {
@@ -374,6 +374,7 @@ export function ExerciseDetails({
             <ExerciseDetails
               exercise={similarExercise}
               disableAnimation={disableAnimation}
+              forUserId={progressUserId}
             />
           ) : (
             <></>

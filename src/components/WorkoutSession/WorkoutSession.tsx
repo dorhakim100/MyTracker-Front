@@ -1329,6 +1329,7 @@ export function WorkoutSession({
                 onOpenChange={() =>
                   handleOpenChange(exercise.exerciseId, !isOpen)
                 }
+                forUserId={sessionDay.workout.forUserId}
               />
             )
           })}

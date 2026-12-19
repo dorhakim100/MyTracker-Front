@@ -244,6 +244,7 @@ export function NameExercises({
           isExpected={true}
           onChangeExercise={onChangeExercise}
           isLoading={isLoading}
+          forUserId={instructionsFilter.forUserId || workout.forUserId}
         />
       )
     })

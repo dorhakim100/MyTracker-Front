@@ -332,6 +332,7 @@ export function DetailsStage({
             workoutId={workout._id}
             workoutName={workout.name}
             chatRole={chatRole}
+            forUserId={instructionsFilter.forUserId || workout.forUserId}
           />
         }
         title={getDialogTitle()}
