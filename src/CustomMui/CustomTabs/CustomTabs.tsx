@@ -27,6 +27,8 @@ import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
 import { capacitorService } from '../../services/capacitor.service'
 import { SlideAnimation } from '../../components/SlideAnimation/SlideAnimation'
+import { BorderBeam } from 'border-beam'
+import { beamDuration } from '../CustomButton/CustomButton'
 
 type TabMarkProps = HTMLAttributes<HTMLSpanElement> & {
   ownerState?: unknown
@@ -92,12 +94,12 @@ const ScrollButton = forwardRef<HTMLButtonElement, TabScrollButtonProps>(
         disabled={isDisabled}
       />
     )
-  }
+  },
 )
 
 const TabMark = forwardRef<HTMLSpanElement, TabMarkProps>(function TabMark(
   { style, className, ownerState: _ownerState, ...rest },
-  ref
+  ref,
 ) {
   const offset = markOffset(style)
   const [ready, setReady] = useState(false)
@@ -127,6 +129,43 @@ const TabMark = forwardRef<HTMLSpanElement, TabMarkProps>(function TabMark(
   )
 })
 
+function TabBeam({
+  playOnce,
+  theme,
+  className,
+}: {
+  playOnce: boolean
+  theme: 'dark' | 'light'
+  className: string
+}) {
+  const duration = playOnce ? beamDuration.fast : beamDuration.medium
+  const [active, setActive] = useState(true)
+
+  useEffect(() => {
+    setActive(true)
+    if (!playOnce) return
+
+    const timer = window.setTimeout(() => {
+      setActive(false)
+    }, duration * 1000)
+
+    return () => window.clearTimeout(timer)
+  }, [playOnce, duration])
+
+  return (
+    <BorderBeam
+      size="line"
+      borderRadius={0}
+      theme={theme}
+      active={active}
+      duration={duration}
+      className={className}
+    >
+      <span className="custom-tab-beam-target" />
+    </BorderBeam>
+  )
+}
+
 export interface CustomTabOption<T extends string = string> {
   value: T
   label: string
@@ -134,6 +173,8 @@ export interface CustomTabOption<T extends string = string> {
   disabled?: boolean
   ariaLabel?: string
   renderTabsIndicator?: ReactElement | null
+  withBeam?: boolean
+  disableOnFocus?: boolean
 }
 
 export interface CustomTabsProps<T extends string = string> {
@@ -164,7 +205,7 @@ export function CustomTabs<T extends string = string>({
   children,
 }: CustomTabsProps<T>) {
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
   const isScrollable = variant === 'scrollable'
   const focusKey = tabFocusKey(options)
@@ -191,7 +232,7 @@ export function CustomTabs<T extends string = string>({
         if (!match) return
         onChangeRef.current(match.value)
       }),
-    [focusKey, options, value]
+    [focusKey, options, value],
   )
 
   useEffect(() => {
@@ -242,47 +283,68 @@ export function CustomTabs<T extends string = string>({
       } ${className || ''}`}
     >
       <ScrollEdgeContext.Provider value={scrollEdge}>
-      <Tabs
-        className='custom-tabs'
-        value={value}
-        onChange={onTabChange}
-        aria-label={ariaLabel}
-        variant={variant}
-        centered={variant === 'standard' && centered}
-        textColor='inherit'
-        scrollButtons={isScrollable ? 'auto' : false}
-        allowScrollButtonsMobile={isScrollable}
-        slots={{ scrollButtons: ScrollButton }}
-        slotProps={{ indicator: { component: TabMark } }}
-        sx={{ '& .MuiTab-root': { textTransform: 'none' } }}
-      >
-        {options.map((option) => (
-          <Tab
-            key={option.value}
-            className='press-ripple bold-header'
-            value={option.value}
-            label={
-              option.renderTabsIndicator ? (
-                <span className='custom-tab-label'>
-                  {option.label}
-                  <span
-                    className='tabs-indicator'
-                    aria-hidden='true'
-                  >
-                    {option.renderTabsIndicator}
-                  </span>
+        <Tabs
+          className="custom-tabs"
+          value={value}
+          onChange={onTabChange}
+          aria-label={ariaLabel}
+          variant={variant}
+          centered={variant === 'standard' && centered}
+          textColor="inherit"
+          scrollButtons={isScrollable ? 'auto' : false}
+          allowScrollButtonsMobile={isScrollable}
+          slots={{ scrollButtons: ScrollButton }}
+          slotProps={{ indicator: { component: TabMark } }}
+          sx={{ '& .MuiTab-root': { textTransform: 'none' } }}
+        >
+          {options.map((option, index) => {
+            const isFocused = option.value === value
+            const isFirst = index === 0
+            const isLast = index === options.length - 1
+            const beamActive = Boolean(option.withBeam) && !option.disabled
+            const playOnce = Boolean(option.disableOnFocus && isFocused)
+            const label = option.renderTabsIndicator ? (
+              <span className="custom-tab-label">
+                {option.label}
+                <span className="tabs-indicator" aria-hidden="true">
+                  {option.renderTabsIndicator}
                 </span>
-              ) : (
-                option.label
-              )
-            }
-            icon={option.icon}
-            iconPosition={option.icon ? 'start' : 'top'}
-            disabled={option.disabled}
-            aria-label={option.ariaLabel || option.label}
-          />
-        ))}
-      </Tabs>
+              </span>
+            ) : (
+              option.label
+            )
+
+            return (
+              <Tab
+                key={option.value}
+                className={`press-ripple bold-header ${
+                  option.withBeam ? 'with-beam' : ''
+                } ${option.withBeam && !isFirst ? 'beam-fade-start' : ''} ${
+                  option.withBeam && !isLast ? 'beam-fade-end' : ''
+                }`}
+                value={option.value}
+                label={
+                  beamActive ? (
+                    <>
+                      <TabBeam
+                        playOnce={playOnce}
+                        theme={prefs.isDarkMode ? 'dark' : 'light'}
+                        className="custom-tab-beam"
+                      />
+                      {label}
+                    </>
+                  ) : (
+                    label
+                  )
+                }
+                icon={option.icon}
+                iconPosition={option.icon ? 'start' : 'top'}
+                disabled={option.disabled}
+                aria-label={option.ariaLabel || option.label}
+              />
+            )
+          })}
+        </Tabs>
       </ScrollEdgeContext.Provider>
     </div>
   )
@@ -309,7 +371,7 @@ function useTabDirection(value: string, options: { value: string }[]) {
 
   if (slide.value !== value) {
     const previousIndex = options.findIndex(
-      (option) => option.value === slide.value
+      (option) => option.value === slide.value,
     )
     const nextIndex = options.findIndex((option) => option.value === value)
     setSlide({

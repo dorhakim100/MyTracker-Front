@@ -79,32 +79,26 @@ export function AiLogCompose({ onEstimated, onOpenSearch }: AiLogComposeProps) {
 
   return (
     <div className={`ai-log-compose ${prefs.favoriteColor}`}>
-      <div className='photo-section'>
-        <div className='image-preview box-shadow white-outline'>
+      <div className="photo-section">
+        <div className="image-preview box-shadow white-outline">
           {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={t('photoAlt')}
-            />
+            <img src={imageUrl} alt={t('photoAlt')} />
           ) : (
-            <div className='placeholder'>{t('noPhoto')}</div>
+            <div className="placeholder">{t('noPhoto')}</div>
           )}
         </div>
         <label className={`upload-button ${isBusy ? 'disabled' : ''}`}>
           <input
-            type='file'
-            accept='image/*'
+            type="file"
+            accept="image/*"
             // capture='environment'
             onChange={onPickPhoto}
             disabled={isBusy}
           />
           {isUploading ? (
-            <span className='uploading-text'>
+            <span className="uploading-text">
               {t('uploading')}
-              <CircularProgress
-                size={16}
-                color='inherit'
-              />
+              <CircularProgress size={16} color="inherit" />
             </span>
           ) : (
             t('uploadPhoto')
@@ -124,21 +118,15 @@ export function AiLogCompose({ onEstimated, onOpenSearch }: AiLogComposeProps) {
         minRows={4}
         className={`${prefs.favoriteColor}`}
       />
-      <CustomAnimatedText className='hint-container'>
-        <Typography
-          variant='body2'
-          className='hint'
-        >
+      <CustomAnimatedText className="hint-container">
+        <Typography variant="body2" className="hint">
           {t('descriptionHint')}
         </Typography>
       </CustomAnimatedText>
 
       {cantFigure && (
         <>
-          <Typography
-            variant='body1'
-            className='cant-figure'
-          >
+          <Typography variant="body1" className="cant-figure">
             {t('cantFigure')}
           </Typography>
           <CustomButton
@@ -150,10 +138,7 @@ export function AiLogCompose({ onEstimated, onOpenSearch }: AiLogComposeProps) {
       )}
 
       {error && (
-        <Typography
-          variant='body2'
-          className='error-text'
-        >
+        <Typography variant="body2" className="error-text">
           {error}
         </Typography>
       )}
@@ -163,14 +148,11 @@ export function AiLogCompose({ onEstimated, onOpenSearch }: AiLogComposeProps) {
         onClick={onSend}
         disabled={!canSend}
         aiButton
-        variant='black'
+        variant="black"
         className={`send-button ${prefs.favoriteColor}`}
         icon={
           isEstimating ? (
-            <CircularProgress
-              size={20}
-              color='inherit'
-            />
+            <CircularProgress size={18} color="inherit" />
           ) : (
             <AutoAwesomeIcon />
           )

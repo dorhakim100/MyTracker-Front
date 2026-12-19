@@ -1,14 +1,11 @@
-import React, { MouseEventHandler, useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Box from '@mui/material/Box'
 import CssBaseline from '@mui/material/CssBaseline'
 import BottomNavigation from '@mui/material/BottomNavigation'
 import BottomNavigationAction from '@mui/material/BottomNavigationAction'
-import { ItemSearch } from '../../components/ItemSearch/ItemSearch'
 import { SlideDialog } from '../../components/SlideDialog/SlideDialog'
 import SpeedDial from '@mui/material/SpeedDial'
-import SearchIcon from '@mui/icons-material/Search'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 
 import Paper from '@mui/material/Paper'
 import AddIcon from '@mui/icons-material/Add'
@@ -16,7 +13,6 @@ import AddIcon from '@mui/icons-material/Add'
 import { mainRoutes, Route } from '../../assets/routes/routes'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
-import SpeedDialAction from '@mui/material/SpeedDialAction'
 import {
   setIsAddModal,
   setSlideDirection,
@@ -27,8 +23,6 @@ import { smoothScroll } from '../../services/util.service'
 import { setActiveRoute } from '../../store/actions/system.actions'
 import { capacitorService } from '../../services/capacitor.service'
 import { ChatUnreadBadge } from '../ChatUnreadBadge/ChatUnreadBadge'
-import { AiLogCompose } from '../../components/AiLogCompose/AiLogCompose'
-import '../../components/AiLogCompose/locals'
 import { ItemDetails } from '../../components/ItemDetails/ItemDetails'
 import {
   setItem,
@@ -38,15 +32,9 @@ import {
 import { estimateToItem } from '../../services/aiLog/aiLog.mapper'
 import type { AiLogEstimate } from '../../types/aiLog/AiLog'
 import { PressRipple } from '../PressRipple/PressRipple'
-import { BorderBeam } from 'border-beam'
-import { beamDuration } from '../CustomButton/CustomButton'
-
-type ModalType = 'search' | 'ai'
-
-const modalTypes = {
-  search: 'search' as ModalType,
-  ai: 'ai' as ModalType,
-}
+import { AddFoodDialog } from './AddFoodDialog/AddFoodDialog'
+import { addFoodDialogNs } from './AddFoodDialog/locals'
+import './AddFoodDialog/locals'
 
 export function FixedBottomNavigation(props: {
   routes: Route[]
@@ -58,6 +46,7 @@ export function FixedBottomNavigation(props: {
   }
 }) {
   const { t } = useTranslation()
+  const { t: tAddFood } = useTranslation(addFoodDialogNs)
   const { activeRoute } = props
   const [value, setValue] = React.useState(0)
   const ref = React.useRef<HTMLDivElement>(null)
@@ -92,7 +81,6 @@ export function FixedBottomNavigation(props: {
   )
 
   const [searchModalOpen, setSearchModalOpen] = useState(false)
-  const [modalType, setModalType] = useState<ModalType>(modalTypes.search)
   const [isAiDetailsOpen, setIsAiDetailsOpen] = useState(false)
 
   const [currIndex, setCurrIndex] = useState(0)
@@ -111,21 +99,6 @@ export function FixedBottomNavigation(props: {
     () => filteredRoutes.slice(midIndex),
     [filteredRoutes, midIndex]
   )
-
-  const speedDialActions = [
-    {
-      icon: <AutoAwesomeIcon />,
-      name: t('nav.aiLog'),
-      onClick: onAiClick,
-      beam: true,
-    },
-    {
-      icon: <SearchIcon />,
-      name: t('nav.search'),
-      onClick: onSearchClick,
-      beam: false,
-    },
-  ]
 
   useEffect(() => {
     const index = filteredRoutes.findIndex(
@@ -146,26 +119,11 @@ export function FixedBottomNavigation(props: {
     }
   }, [activeRoute, filteredRoutes])
 
-  async function onAiClick(ev: React.MouseEvent) {
-    ev.stopPropagation()
-    ev.preventDefault()
-
-    capacitorService.vibrate('Light')
-
-    setModalType(modalTypes.ai)
-    setSearchModalOpen(true)
+  useEffect(() => {
+    if (!isAddModal) return
     setIsAddModal(false)
-  }
-
-  async function onSearchClick(ev: React.MouseEvent) {
-    ev.stopPropagation()
-    ev.preventDefault()
-    capacitorService.vibrate('Light')
-
-    setModalType(modalTypes.search)
     setSearchModalOpen(true)
-    setIsAddModal(false)
-  }
+  }, [isAddModal])
 
   function closeSearchModal() {
     setSearchModalOpen(false)
@@ -178,11 +136,6 @@ export function FixedBottomNavigation(props: {
     setItem(item)
     setIsAiDetailsOpen(true)
     setSearchModalOpen(false)
-  }
-
-  function onOpenSearchFromAi() {
-    setModalType(modalTypes.search)
-    setSearchModalOpen(true)
   }
 
   function closeAiDetails() {
@@ -229,7 +182,7 @@ export function FixedBottomNavigation(props: {
           onClick={(ev) => {
             if (!user) return showErrorMsg(t('messages.error.register'))
             ev.stopPropagation()
-            setIsAddModal(!isAddModal)
+            setSearchModalOpen(true)
 
             setSelectedDiaryDay({
               ...user.loggedToday,
@@ -239,7 +192,7 @@ export function FixedBottomNavigation(props: {
               capacitorService.vibrate('Light')
             }
           }}
-          open={isAddModal}
+          open={false}
           className={`${prefs.isDarkMode ? 'dark-mode' : ''} ${
             prefs.favoriteColor
           }`}
@@ -247,39 +200,7 @@ export function FixedBottomNavigation(props: {
             display: timer ? 'none' : '',
             // position: 'absolute',
           }}
-        >
-          {speedDialActions.map((action) => {
-            return (
-              <SpeedDialAction
-                key={action.name}
-                icon={
-                  action.beam ? (
-                    <BorderBeam
-                      borderRadius={10}
-                      theme='dark'
-                      active={isAddModal}
-                      duration={beamDuration.slow}
-                      className='speed-dial-action-beam'
-                      style={{ position: 'absolute', inset: 0 }}
-                    >
-                      {action.icon}
-                    </BorderBeam>
-                  ) : (
-                    action.icon
-                  )
-                }
-                onClick={
-                  action.onClick as unknown as MouseEventHandler<HTMLDivElement>
-                }
-                className={`custom-button ${
-                  action.beam
-                    ? 'variant-black'
-                    : `variant-strong ${prefs.favoriteColor || ''}`
-                }`}
-              />
-            )
-          })}
-        </SpeedDial>
+        />
       </div>
     )
   }
@@ -384,19 +305,8 @@ export function FixedBottomNavigation(props: {
       <SlideDialog
         open={searchModalOpen}
         onClose={closeSearchModal}
-        component={
-          modalType === modalTypes.search ? (
-            <ItemSearch />
-          ) : (
-            <AiLogCompose
-              onEstimated={onAiEstimated}
-              onOpenSearch={onOpenSearchFromAi}
-            />
-          )
-        }
-        title={
-          modalType === modalTypes.search ? t('nav.searchFood') : t('nav.aiLog')
-        }
+        component={<AddFoodDialog onEstimated={onAiEstimated} />}
+        title={tAddFood('food')}
         type='full'
       />
 
