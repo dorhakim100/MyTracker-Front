@@ -113,9 +113,14 @@ export function SetEdit({
       { value: 'reps', label: t('exercise.reps') },
       { value: 'weight', label: t('exercise.weight') },
     ]
-    if (showEffort) options.push({ value: 'effort', label: tEdit('effort') })
+    if (showEffort) {
+      options.push({
+        value: 'effort',
+        label: set.rpe ? t('exercise.rpe') : t('exercise.rir'),
+      })
+    }
     return options
-  }, [showEffort, t, tEdit])
+  }, [set.rpe, showEffort, t, tEdit])
 
   const dialogTabs = useMemo(
     () => ({
