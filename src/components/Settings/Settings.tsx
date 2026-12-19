@@ -53,11 +53,14 @@ export type SettingsDraft = {
 
 type SettingsFlag = keyof SettingsDraft
 
+export type SettingsSection = 'all' | 'system' | 'preferences'
+
 interface SettingsProps {
   person?: User
   draft?: SettingsDraft
   onDraftChange?: (next: SettingsDraft) => void
   dense?: boolean
+  section?: SettingsSection
 }
 
 export function Settings({
@@ -65,6 +68,7 @@ export function Settings({
   draft,
   onDraftChange,
   dense,
+  section = 'all',
 }: SettingsProps) {
   const { t, i18n } = useTranslation(settingsNs)
   const { t: tCommon } = useTranslation()
@@ -128,138 +132,140 @@ export function Settings({
     : person?.isWorkoutsPublic !== false
 
   const mode = prefs.colorMode || (prefs.isDarkMode ? 'dark' : 'light')
+  const showSystem = section === 'all' || section === 'system'
+  const showPreferences = section === 'all' || section === 'preferences'
+  const dividerClass = `divider ${prefs.isDarkMode ? 'dark-mode' : 'light-mode'}`
 
   return (
     <div className={`settings-container ${dense ? 'dense' : ''}`}>
-      <div className='health-settings-container'>
-        <MonitorHeartIcon className='settings-row-icon' />
-        <HealthSetting />
-      </div>
-      <Divider
-        className={`divider ${prefs.isDarkMode ? 'dark-mode' : 'light-mode'}`}
-      />
-      <div className='settings-row settings-row-stack'>
-        <div className='title-container'>
-          <Brightness4Icon className='settings-row-icon' />
-          <span className='settings-row-label'>{t('mode')}</span>
-        </div>
-        <CustomToggle
-          value={mode}
-          variant='segment'
-          ariaLabel={t('mode')}
-          className='settings-mode-toggle'
-          onChange={onChangeMode}
-          options={MODE_OPTIONS}
-        />
-      </div>
-      <Divider
-        className={`divider ${prefs.isDarkMode ? 'dark-mode' : 'light-mode'}`}
-      />{' '}
-      <div className='settings-row'>
-        <div className='title-container'>
-          <LanguageIcon className='settings-row-icon' />
-          <span className='settings-row-label'>{t('language')}</span>
-        </div>
-        <CustomSelect
-          label={t('language')}
-          values={['en', 'he']}
-          className={prefs.favoriteColor}
-          value={prefs.lang}
-          valueLabels={{ en: t('english'), he: t('hebrew') }}
-          onChange={onChangeLanguage}
-        />
-      </div>
-      <Divider
-        className={`divider ${prefs.isDarkMode ? 'dark-mode' : 'light-mode'}`}
-      />{' '}
-      <div className='settings-row'>
-        <div className='title-container'>
-          <FontDownloadIcon className='settings-row-icon' />
-          <span className='settings-row-label'>{t('font')}</span>
-        </div>
-        <CustomSelect
-          label={t('font')}
-          values={[...APP_FONTS]}
-          className={prefs.favoriteColor}
-          value={prefs.font || 'font-rubik'}
-          valueLabels={FONT_LABELS}
-          onChange={onChangeFont}
-        />
-      </div>
-      <Divider
-        className={`divider ${prefs.isDarkMode ? 'dark-mode' : 'light-mode'}`}
-      />{' '}
-      <div className='settings-row'>
-        <div className='title-container'>
-          <FormatColorFillIcon className='settings-row-icon' />
-          <span className='settings-row-label'>{t('favoriteColor')}</span>
-        </div>
-        <CustomSelect
-          label={t('favoriteColor')}
-          className={prefs.favoriteColor}
-          values={[...COLOR_KEYS]}
-          value={prefs.favoriteColor || 'primary'}
-          onChange={onChangeColor}
-          renderOption={(color) => <ColorOption color={color} />}
-        />
-      </div>
-      <Divider
-        className={`divider ${prefs.isDarkMode ? 'dark-mode' : 'light-mode'}`}
-      />
-      <div className='settings-row'>
-        <span className='settings-row-label'>
-          <InfoHint
-            title={t('fixedMenuInfoTitle')}
-            description={t('fixedMenuInfo')}
-            className={prefs.favoriteColor}
-          />
-          {t('fixedMenu')}
-        </span>
-        <CustomIOSSwitch
-          color={prefs.favoriteColor}
-          checked={fixedMenuOn}
-          isLoading={loadingFlag === 'isFixedMenu'}
-          onClick={() => onToggleFlag('isFixedMenu', fixedMenuOn)}
-        />
-      </div>
-      <Divider
-        className={`divider ${prefs.isDarkMode ? 'dark-mode' : 'light-mode'}`}
-      />
-      <div className='settings-row'>
-        <span className='settings-row-label'>
-          <InfoHint
-            title={t('rpeInfoTitle')}
-            description={t('rpeInfo')}
-            className={prefs.favoriteColor}
-          />
-          {t('rpe')}
-        </span>
-        <CustomIOSSwitch
-          color={prefs.favoriteColor}
-          checked={rpeOn}
-          isLoading={loadingFlag === 'isRpeRir'}
-          onClick={() => onToggleFlag('isRpeRir', rpeOn)}
-        />
-      </div>
-      <Divider
-        className={`divider ${prefs.isDarkMode ? 'dark-mode' : 'light-mode'}`}
-      />
-      <div className='settings-row'>
-        <span className='settings-row-label'>
-          <InfoHint
-            title={t('publicWorkoutsInfoTitle')}
-            description={t('publicWorkoutsInfo')}
-            className={prefs.favoriteColor}
-          />
-          {t('publicWorkouts')}
-        </span>
-        <CustomIOSSwitch
-          color={prefs.favoriteColor}
-          checked={publicOn}
-          isLoading={loadingFlag === 'isWorkoutsPublic'}
-          onClick={() => onToggleFlag('isWorkoutsPublic', publicOn)}
-        />
-      </div>
+      {showPreferences && (
+        <>
+          <div className='health-settings-container'>
+            <MonitorHeartIcon className='settings-row-icon' />
+            <HealthSetting />
+          </div>
+          {showSystem && <Divider className={dividerClass} />}
+        </>
+      )}
+      {showSystem && (
+        <>
+          <div className='settings-row settings-row-stack'>
+            <div className='title-container'>
+              <Brightness4Icon className='settings-row-icon' />
+              <span className='settings-row-label'>{t('mode')}</span>
+            </div>
+            <CustomToggle
+              value={mode}
+              variant='segment'
+              ariaLabel={t('mode')}
+              className='settings-mode-toggle'
+              onChange={onChangeMode}
+              options={MODE_OPTIONS}
+            />
+          </div>
+          <Divider className={dividerClass} />
+          <div className='settings-row'>
+            <div className='title-container'>
+              <LanguageIcon className='settings-row-icon' />
+              <span className='settings-row-label'>{t('language')}</span>
+            </div>
+            <CustomSelect
+              label={t('language')}
+              values={['en', 'he']}
+              className={prefs.favoriteColor}
+              value={prefs.lang}
+              valueLabels={{ en: t('english'), he: t('hebrew') }}
+              onChange={onChangeLanguage}
+            />
+          </div>
+          <Divider className={dividerClass} />
+          <div className='settings-row'>
+            <div className='title-container'>
+              <FontDownloadIcon className='settings-row-icon' />
+              <span className='settings-row-label'>{t('font')}</span>
+            </div>
+            <CustomSelect
+              label={t('font')}
+              values={[...APP_FONTS]}
+              className={prefs.favoriteColor}
+              value={prefs.font || 'font-rubik'}
+              valueLabels={FONT_LABELS}
+              onChange={onChangeFont}
+            />
+          </div>
+          <Divider className={dividerClass} />
+          <div className='settings-row'>
+            <div className='title-container'>
+              <FormatColorFillIcon className='settings-row-icon' />
+              <span className='settings-row-label'>{t('favoriteColor')}</span>
+            </div>
+            <CustomSelect
+              label={t('favoriteColor')}
+              className={prefs.favoriteColor}
+              values={[...COLOR_KEYS]}
+              value={prefs.favoriteColor || 'primary'}
+              onChange={onChangeColor}
+              renderOption={(color) => <ColorOption color={color} />}
+            />
+          </div>
+          {showPreferences && <Divider className={dividerClass} />}
+        </>
+      )}
+      {showPreferences && (
+        <>
+          {!showSystem && <Divider className={dividerClass} />}
+          <div className='settings-row'>
+            <span className='settings-row-label'>
+              <InfoHint
+                title={t('fixedMenuInfoTitle')}
+                description={t('fixedMenuInfo')}
+                className={prefs.favoriteColor}
+              />
+              {t('fixedMenu')}
+            </span>
+            <CustomIOSSwitch
+              color={prefs.favoriteColor}
+              checked={fixedMenuOn}
+              isLoading={loadingFlag === 'isFixedMenu'}
+              onClick={() => onToggleFlag('isFixedMenu', fixedMenuOn)}
+            />
+          </div>
+          <Divider className={dividerClass} />
+          <div className='settings-row'>
+            <span className='settings-row-label'>
+              <InfoHint
+                title={t('rpeInfoTitle')}
+                description={t('rpeInfo')}
+                className={prefs.favoriteColor}
+              />
+              {t('rpe')}
+            </span>
+            <CustomIOSSwitch
+              color={prefs.favoriteColor}
+              checked={rpeOn}
+              isLoading={loadingFlag === 'isRpeRir'}
+              onClick={() => onToggleFlag('isRpeRir', rpeOn)}
+            />
+          </div>
+          <Divider className={dividerClass} />
+          <div className='settings-row'>
+            <span className='settings-row-label'>
+              <InfoHint
+                title={t('publicWorkoutsInfoTitle')}
+                description={t('publicWorkoutsInfo')}
+                className={prefs.favoriteColor}
+              />
+              {t('publicWorkouts')}
+            </span>
+            <CustomIOSSwitch
+              color={prefs.favoriteColor}
+              checked={publicOn}
+              isLoading={loadingFlag === 'isWorkoutsPublic'}
+              onClick={() => onToggleFlag('isWorkoutsPublic', publicOn)}
+            />
+          </div>
+        </>
+      )}
     </div>
   )
 }

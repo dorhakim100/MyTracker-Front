@@ -1,9 +1,5 @@
-
-
 .user-page {
-  
   &.dashboard {
-
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-rows: auto 1fr;
@@ -11,7 +7,7 @@
     gap: 1rem;
     // margin-bottom: 1rem;
 
-    .user-details{
+    .user-details {
       margin: 0;
     }
 
@@ -23,7 +19,6 @@
     .bmr-card {
       grid-column: 1/2;
       grid-row: 2/3;
-
     }
   }
 
@@ -44,7 +39,7 @@
 .content-container {
   display: grid;
   gap: 1rem;
-  margin-bottom: 1rem;
+  margin-block: 1rem;
 }
 .card.user-details {
   height: fit-content;
@@ -133,4 +128,3 @@
     background-color: $picker-color-deep-purple;
   }
 }
-

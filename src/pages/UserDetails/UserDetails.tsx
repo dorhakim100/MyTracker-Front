@@ -7,7 +7,7 @@ import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
 import { logout } from '../../store/actions/user.actions'
 import { CustomAccordion } from '../../CustomMui/CustomAccordion/CustomAccordion'
-import { ProfileCard } from '../../components/ProfileCard/ProfileCard'
+import { UserPageBar } from './UserPageBar/UserPageBar'
 import { WeightCard } from '../../components/WeightCard/WeightCard'
 // import { BodyFatCard } from '../../components/BodyFatCard/BodyFatCard'
 import { GoalsCard } from '../../components/GoalsCard/GoalsCard'
@@ -128,7 +128,7 @@ export function UserDetails() {
         prefs.isDarkMode ? 'dark-mode' : ''
       } ${timer ? 'has-timer' : ''} ${isDashboard ? 'dashboard' : ''}`}
     >
-      <ProfileCard userToDisplay={traineeUser || user || undefined} />
+      <UserPageBar userToDisplay={traineeUser || user || undefined} />
 
       {isDashboard && (
         <div className='weight-chart-container'>
