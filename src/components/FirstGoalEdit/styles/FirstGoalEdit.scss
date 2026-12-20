@@ -42,4 +42,8 @@ body.native .main.onboarding {
     margin-top: 0;
     height: 100%;
   }
+
+  .custom-stepper.fill > .custom-stepper-stage {
+    overflow: auto;
+  }
 }

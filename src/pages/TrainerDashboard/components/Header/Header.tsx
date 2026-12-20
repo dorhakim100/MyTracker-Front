@@ -18,6 +18,7 @@ import { userService } from '../../../../services/user/user.service'
 import { messages } from '../../../../assets/config/messages'
 import { showErrorMsg } from '../../../../services/event-bus.service'
 import { User } from '../../../../types/user/User'
+import { avatarSrc } from '../../../../services/user/avatar.service'
 import { TraineesTabs } from './TraineesTabs'
 import { TRAINEE_ORDER_STORE_NAME } from '../../../../constants/store.constants'
 import { CustomOptionsMenu } from '../../../../CustomMui/CustomOptionsMenu/CustomOptionsMenu'
@@ -148,7 +149,7 @@ export default function Header(props: HeaderProps) {
                     sx={{ p: 0.5 }}
                   >
                     <Avatar
-                      src={user?.details?.imgUrl || '/logo-square.png'}
+                      src={avatarSrc(user?.details)}
                       alt={user?.details?.fullname || 'Trainer Profile'}
                     />
                   </IconButton>

@@ -1,0 +1,15 @@
+{
+  "activity": "Activity",
+  "activityInfoTitle": "Activity",
+  "activityInfo": "Activity helps the app calculate a more accurate calorie goal.",
+  "sedentary": "Sedentary",
+  "sedentaryHint": "Little or no exercise",
+  "light": "Light",
+  "lightHint": "1–3 times a week",
+  "moderate": "Moderate",
+  "moderateHint": "4–5 times a week",
+  "daily": "Daily",
+  "dailyHint": "Every day",
+  "veryIntense": "Very intense",
+  "veryIntenseHint": "Hard training or a physical job"
+}

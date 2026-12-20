@@ -1,5 +1,6 @@
 import type { ChatMessage, ChatUser } from '@mui/x-chat-headless'
 import { DirectChatMessage } from '../../types/directChat/DirectChat'
+import { avatarSrc } from '../user/avatar.service'
 
 export function getDirectConversationId(otherUserId: string) {
   return `draft:${otherUserId}`
@@ -45,7 +46,7 @@ export function toDirectChatMessage(
       message.senderId,
       currentUserId,
       message.sender?.details?.fullname,
-      message.sender?.details?.imgUrl
+      avatarSrc(message.sender?.details)
     ),
   }
 }

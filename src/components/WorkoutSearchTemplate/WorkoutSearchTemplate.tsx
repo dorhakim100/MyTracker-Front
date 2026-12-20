@@ -11,6 +11,7 @@ import { PublicWorkoutProfile } from '../PublicWorkoutProfile/PublicWorkoutProfi
 import { WorkoutDetails } from '../WorkoutDetails/WorkoutDetails'
 import { Workout } from '../../types/workout/Workout'
 import { DirectChatPerson } from '../../types/directChat/DirectChat'
+import { avatarSrc } from '../../services/user/avatar.service'
 import { workoutSearchTemplateNs } from './locals'
 import './locals'
 
@@ -62,7 +63,7 @@ export function WorkoutSearchTemplate({
                 onClick={() => setIsProfileOpen(true)}
               >
                 <img
-                  src={owner.details.imgUrl}
+                  src={avatarSrc(owner.details)}
                   alt={owner.details.fullname}
                   className='workout-search-template-avatar'
                 />

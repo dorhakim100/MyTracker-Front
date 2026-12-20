@@ -12,6 +12,7 @@ import { EmptyState } from '../../../../components/ItemSearch/EmptyState/EmptySt
 import { BottomReachIndicator } from '../../../../components/BottomReachIndicator/BottomReachIndicator'
 import { SaveCancel } from '../../../../components/SaveCancel/SaveCancel'
 import { userService } from '../../../../services/user/user.service'
+import { avatarSrc } from '../../../../services/user/avatar.service'
 import { showErrorMsg } from '../../../../services/event-bus.service'
 import { useUnreadSummary } from '../../../../hooks/useUnreadSummary'
 import { useDirectUnread } from '../../../../hooks/useDirectUnread'
@@ -275,7 +276,7 @@ export function MyTraineesDialog({ open, onClose }: MyTraineesDialogProps) {
                     className={prefs.favoriteColor}
                   >
                     <img
-                      src={person.details.imgUrl}
+                      src={avatarSrc(person.details)}
                       alt={person.details.fullname}
                       className="my-trainees-person-avatar"
                     />

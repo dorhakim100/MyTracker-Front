@@ -13,6 +13,7 @@ import { SlideDialog } from '../../../components/SlideDialog/SlideDialog'
 import { UserSettings } from '../../UserSettings/UserSettings'
 import { userSettingsNs } from '../../UserSettings/locals'
 import '../../UserSettings/locals'
+import { avatarSrc } from '../../../services/user/avatar.service'
 import { userPageBarNs } from './locals'
 import './locals'
 
@@ -55,7 +56,7 @@ export function UserPageBar({ userToDisplay }: UserPageBarProps) {
           onClick={() => setIsPictureOpen(true)}
           aria-label={t('profilePicture')}
         >
-          <img src={viewedUser?.details?.imgUrl || '/logo-square.png'} alt="" />
+          <img src={avatarSrc(viewedUser?.details)} alt="" />
         </button>
         <div className="user-page-bar-actions">
           <CustomButton
@@ -101,7 +102,7 @@ export function UserPageBar({ userToDisplay }: UserPageBarProps) {
       >
         <div className="user-page-bar-picture-container">
           <img
-            src={viewedUser?.details?.imgUrl || '/logo-square.png'}
+            src={avatarSrc(viewedUser?.details)}
             alt=""
             className="profile-picture box-shadow white-outline"
           />

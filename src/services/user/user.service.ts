@@ -335,8 +335,6 @@ async function persistLoginSession(
 
 async function signup(userCred: UserCred) {
   try {
-    const DEFAULT_IMG_URL =
-      'https://cdn.pixabay.com/photo/2020/07/01/12/58/icon-5359553_1280.png'
     const DEFAULT_BIRTHDATE = 946684800000
     const DEFAULT_HEIGHT = 170
 
@@ -345,7 +343,7 @@ async function signup(userCred: UserCred) {
       birthdate: DEFAULT_BIRTHDATE,
       height: DEFAULT_HEIGHT,
       gender: userCred?.details?.gender || ('male' as Gender),
-      imgUrl: userCred.imgUrl || DEFAULT_IMG_URL,
+      imgUrl: userCred.imgUrl || '',
       activity: 'sedentary',
     }
 

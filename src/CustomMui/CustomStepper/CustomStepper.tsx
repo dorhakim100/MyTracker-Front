@@ -32,6 +32,7 @@ interface CustomStepperProps<TStage extends string = string> {
   stagesTitles?: string[]
   layout?: 'default' | 'fill'
   progress?: 'steps' | 'compact'
+  titleEnd?: ReactNode
 }
 
 export function CustomStepper<TStage extends string = string>({
@@ -52,6 +53,7 @@ export function CustomStepper<TStage extends string = string>({
   stagesTitles,
   layout = 'default',
   progress = 'steps',
+  titleEnd,
 }: CustomStepperProps<TStage>) {
   const { t } = useTranslation()
   finishText = t('common.save')
@@ -103,6 +105,7 @@ export function CustomStepper<TStage extends string = string>({
         <>
           <div className='custom-stepper-title'>
             <MarqueeText variant='h5'>{resolvedTitle}</MarqueeText>
+            {titleEnd}
           </div>
 
           <Divider

@@ -1,0 +1,26 @@
+.user-avatar-field-container {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  // width: 100%;
+  width: fit-content;
+  position: relative;
+  margin-bottom: 1rem;
+
+  button {
+    position: absolute;
+    top: -10px;
+    inset-inline-end: -25px;
+  }
+}
+
+.user-avatar-field-preview {
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+}

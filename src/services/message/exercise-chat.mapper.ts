@@ -1,5 +1,6 @@
 import type { ChatMessage, ChatUser } from '@mui/x-chat-headless'
 import { Message, MessageRole } from '../../types/message/Message'
+import { avatarSrc } from '../user/avatar.service'
 
 const SESSION_PREFIX = 'session:'
 
@@ -67,7 +68,7 @@ export function toChatMessage(
       message.role,
       screenRole,
       message.sender?.details?.fullname,
-      message.sender?.details?.imgUrl
+      avatarSrc(message.sender?.details)
     ),
   }
 }

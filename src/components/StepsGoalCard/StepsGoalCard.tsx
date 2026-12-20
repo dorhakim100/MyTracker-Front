@@ -51,10 +51,6 @@ export function StepsGoalCard({ value, onChange }: StepsGoalCardProps = {}) {
   const user = useSelector(
     (storeState: RootState) => storeState.userModule.user
   )
-  const isNative = useSelector(
-    (storeState: RootState) => storeState.systemModule.isNative
-  )
-
   const savedGoal =
     value ?? user?.details?.dailyStepsGoal ?? DEFAULT_DAILY_STEPS_GOAL
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -132,9 +128,7 @@ export function StepsGoalCard({ value, onChange }: StepsGoalCardProps = {}) {
         variant='caption'
         className='steps-goal-caption'
       >
-        {isNative
-          ? t('health.stepsGoalCaptionNative')
-          : t('health.stepsGoalCaption')}
+        {t('health.stepsGoalCaption')}
       </Typography>
       <PickerSelect
         className={`${prefs.favoriteColor} picker-select ${

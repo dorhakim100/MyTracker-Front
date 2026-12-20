@@ -4,7 +4,6 @@ import { useSelector } from 'react-redux'
 
 import { RootState } from '../../store/store'
 import { User } from '../../types/user/User'
-import { uploadService } from '../../services/upload.service'
 
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
@@ -13,13 +12,21 @@ import { CustomInput } from '../../CustomMui/CustomInput/CustomInput'
 import { CustomButton } from '../../CustomMui/CustomButton/CustomButton'
 import { showErrorMsg, showSuccessMsg } from '../../services/event-bus.service'
 import { CustomDatePicker } from '../../CustomMui/CustomDatePicker/CustomDatePicker'
-import { CustomSelect } from '../../CustomMui/CustomSelect/CustomSelect'
 import { getArrayOfNumbers } from '../../services/util.service'
 import { CustomToggle } from '../../CustomMui/CustomToggle/CustomToggle'
+import { PickerSelect } from '../Pickers/PickerSelect'
+import { ClockPicker } from '../Pickers/ClockPicker'
+import { SlideDialog } from '../SlideDialog/SlideDialog'
 import { genderOptions } from '../helpers/GenderOptions'
 import { ActivityLevel, Gender } from '../../services/bmr/bmr.service'
+import { UserAvatarField } from './UserAvatarField/UserAvatarField'
+import { ActivityPicker } from '../ActivityPicker/ActivityPicker'
+import {
+  isAvatarIcon,
+  isCustomImgUrl,
+  type AvatarIcon,
+} from '../../services/user/avatar.service'
 import { setIsLoading } from '../../store/actions/system.actions'
-import { getActivityOptions } from '../BmrCard/BmrCard'
 import { CustomAlertDialog } from '../../CustomMui/CustomAlertDialog/CustomAlertDialog'
 import { deleteAccount } from '../../store/actions/user.actions'
 import { logout } from '../../store/actions/user.actions'
@@ -32,8 +39,8 @@ interface EditUserProps {
 
 const DEFAULT_BIRTHDATE = 946684800000
 const DEFAULT_HEIGHT = 170
-const DEFAULT_IMG_URL =
-  'https://cdn.pixabay.com/photo/2020/07/01/12/58/icon-5359553_1280.png'
+const HEIGHT_MIN = 100
+const HEIGHT_MAX = 250
 const DEFAULT_GENDER = 'male'
 const DEFAULT_ACTIVITY_LEVEL = 'sedentary'
 
@@ -45,10 +52,6 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
   const user = useSelector(
     (stateSelector: RootState) => stateSelector.userModule.user
   )
-  const isLoading = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.isLoading
-  )
-
   const isDashboard = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.isDashboard
   )
@@ -69,15 +72,27 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
   const [gender, setGender] = useState<string>(
     selectedUser?.details?.gender || user?.details?.gender || DEFAULT_GENDER
   )
-  const [imgUrl, setImgUrl] = useState<string>(
-    selectedUser?.details?.imgUrl || user?.details?.imgUrl || DEFAULT_IMG_URL
-  )
+  const [imgUrl, setImgUrl] = useState<string>(() => {
+    const current =
+      selectedUser?.details?.imgUrl || user?.details?.imgUrl || ''
+    return isCustomImgUrl(current) ? current : ''
+  })
+  const [avatarIcon, setAvatarIcon] = useState<AvatarIcon | undefined>(() => {
+    const current =
+      selectedUser?.details?.avatarIcon || user?.details?.avatarIcon
+    return isAvatarIcon(current) ? current : undefined
+  })
   const [activity, setActivity] = useState(
     selectedUser?.details?.activity ||
       user?.details?.activity ||
       DEFAULT_ACTIVITY_LEVEL
   )
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false)
+  const [heightPickerOpen, setHeightPickerOpen] = useState(false)
+  const heights = useMemo(
+    () => getArrayOfNumbers(HEIGHT_MIN, HEIGHT_MAX) as number[],
+    []
+  )
 
   const inputs = [
     {
@@ -109,7 +124,7 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
       label: t('user.height'),
       type: 'select',
       key: 'height',
-      className: 'field',
+      className: 'field height-field',
       value: height,
       onChange: (value: string) => setHeight(+value),
     },
@@ -118,40 +133,23 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
       type: 'toggle',
       key: 'gender',
       options: genderOptions,
-      className: 'field',
+      className: 'gender-field',
       value: gender,
       onChange: (value: string) => setGender(value),
     },
     {
       label: t('user.activity'),
-      options: getActivityOptions(t),
-      onChange: (val: string) => setActivity(val as ActivityLevel),
-      type: 'toggle',
+      type: 'activity',
       key: 'activity',
       className: 'full-width',
       value: activity,
-      extraLabel: t('user.activityLevel'),
+      onChange: (val: string) => setActivity(val as ActivityLevel),
     },
   ]
 
   const isoDate = useMemo(() => {
     return new Date(birthdate).toLocaleDateString('he')
   }, [birthdate])
-
-  async function onPickImg(ev: React.ChangeEvent<HTMLInputElement>) {
-    try {
-      if (!ev.target.files || !ev.target.files.length) return
-
-      setIsLoading(true)
-      const res = await uploadService.uploadImg(ev)
-
-      if (res && res.secure_url) setImgUrl(res.secure_url)
-    } catch {
-      showErrorMsg(t('messages.error.uploadImg'))
-    } finally {
-      setIsLoading(false)
-    }
-  }
 
   async function handleSave() {
     if (!selectedUser && !user)
@@ -168,6 +166,7 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
         height,
         gender: gender as Gender,
         imgUrl,
+        avatarIcon: avatarIcon || '',
         activity,
       },
     }
@@ -218,30 +217,15 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
                   key={`${input.key}-edit-user`}
                   className='avatar-field-container'
                 >
-                  <div className='avatar-field'>
-                    <div className='image-preview box-shadow white-outline'>
-                      {input.value ? (
-                        <img
-                          src={input.value as string}
-                          alt='avatar'
-                        />
-                      ) : (
-                        <div className='placeholder'>{t('user.noImage')}</div>
-                      )}
-                    </div>
-                    <label
-                      className={`upload-button ${
-                        prefs.isDarkMode ? 'dark-mode' : ''
-                      }`}
-                    >
-                      <input
-                        type='file'
-                        accept='image/*'
-                        onChange={onPickImg}
-                      />
-                      {isLoading ? t('user.uploading') : t('user.uploadImage')}
-                    </label>
-                  </div>
+                  <UserAvatarField
+                    imgUrl={imgUrl}
+                    avatarIcon={avatarIcon}
+                    gender={gender as Gender}
+                    onChange={(next) => {
+                      setImgUrl(next.imgUrl)
+                      setAvatarIcon(next.avatarIcon)
+                    }}
+                  />
                   <Divider
                     className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`}
                   />
@@ -259,15 +243,14 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
               )
             if (input.type === 'select')
               return (
-                <CustomSelect
-                  tooltipTitle={t('common.editOption', { option: input.label })}
+                <PickerSelect
                   key={`${input.key}-edit-user`}
-                  label={input.label}
-                  values={getArrayOfNumbers(100, 250, true) as string[]}
-                  value={input.value + ''}
-                  onChange={input.onChange}
-                  extra={t('user.cm')}
                   className={`${input.className} ${prefs.favoriteColor}`}
+                  openClock={() => setHeightPickerOpen(true)}
+                  option={{ label: input.label, key: 'height' }}
+                  value={height}
+                  afterString={t('user.cm')}
+                  minWidth={140}
                 />
               )
             if (input.type === 'date')
@@ -287,15 +270,20 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
                   />
                 </div>
               )
+            if (input.type === 'activity')
+              return (
+                <ActivityPicker
+                  key={`${input.key}-edit-user`}
+                  value={activity as ActivityLevel}
+                  onChange={setActivity}
+                />
+              )
             if (input.type === 'toggle' && input.options)
               return (
                 <div
                   key={`${input.key}-edit-user`}
                   className={`${input.className}-container`}
                 >
-                  {input.extraLabel && (
-                    <Typography variant='h6'>{input.extraLabel}</Typography>
-                  )}
                   <CustomToggle
                     options={input.options}
                     value={input.value as string}
@@ -326,6 +314,23 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
           />
         </div>
       </div>
+      <SlideDialog
+        open={heightPickerOpen}
+        onClose={() => setHeightPickerOpen(false)}
+        title={t('user.height')}
+        component={
+          <ClockPicker
+            value={height}
+            onChange={(_, next) => setHeight(Math.round(next))}
+            onClose={() => setHeightPickerOpen(false)}
+            isAfterValue={false}
+            isButtonsVisible={false}
+            valuesToDisplay={heights}
+            minValue={HEIGHT_MIN}
+            maxValue={HEIGHT_MAX}
+          />
+        }
+      />
       <CustomAlertDialog
         open={isDeleteModalOpen}
         onClose={setDeleteModalClose}

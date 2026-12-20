@@ -919,6 +919,8 @@ export function Workouts() {
                     details: {
                       fullname: item.trainer?.details?.fullname || '',
                       imgUrl: item.trainer?.details?.imgUrl || '',
+                      avatarIcon: item.trainer?.details?.avatarIcon,
+                      gender: item.trainer?.details?.gender,
                     },
                     status: item.status === 'reject' ? undefined : item.status,
                   })

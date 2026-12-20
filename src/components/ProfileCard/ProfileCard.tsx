@@ -24,6 +24,7 @@ import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline'
 import { Settings } from '../Settings/Settings'
 import { ChatInboxDialog } from '../ChatInboxDialog/ChatInboxDialog'
 import { ChatUnreadBadge } from '../../CustomMui/ChatUnreadBadge/ChatUnreadBadge'
+import { avatarSrc } from '../../services/user/avatar.service'
 import { settingsNs } from '../Settings/locals'
 import '../Settings/locals'
 
@@ -157,7 +158,7 @@ export function ProfileCard({ userToDisplay }: ProfileCardProps) {
         >
           <img
             className='profile-avatar  box-shadow white-outline'
-            src={userToEdit?.details?.imgUrl || '/logo-square.png'}
+            src={avatarSrc(userToEdit?.details)}
             alt='Profile'
           />
           <div className='profile-info'>
@@ -223,7 +224,7 @@ export function ProfileCard({ userToDisplay }: ProfileCardProps) {
       >
         <div className='modal-profile-picture-container'>
           <img
-            src={userToEdit?.details?.imgUrl || '/logo-square.png'}
+            src={avatarSrc(userToEdit?.details)}
             alt='Profile'
             className={`profile-picture box-shadow white-outline`}
           />

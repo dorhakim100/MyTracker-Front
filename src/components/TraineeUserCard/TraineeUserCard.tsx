@@ -6,6 +6,7 @@ import { RootState } from '../../store/store'
 import { removeTraineeUser } from '../../store/actions/user.actions'
 import { CustomButton } from '../../CustomMui/CustomButton/CustomButton'
 import { usePwaDetect } from '../../hooks/usePwaDetect'
+import { avatarSrc } from '../../services/user/avatar.service'
 import { traineeUserCardNs } from './locals'
 import './locals'
 
@@ -18,7 +19,7 @@ export function TraineeUserCard() {
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
   const isRtl = prefs.lang === 'he'
   const displayName = traineeUser?.details.fullname
-  const displayImage = traineeUser?.details.imgUrl
+  const displayImage = avatarSrc(traineeUser?.details)
   const [isHidden, setIsHidden] = useState(true)
 
   const getMode = () => {

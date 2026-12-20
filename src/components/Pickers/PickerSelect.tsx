@@ -16,7 +16,7 @@ interface PickerSelectProps {
     type?: string
     extra?: string
   }
-  value?: number
+  value?: string | number
   placeholder?: string
   minWidth?: number
   isAutoWidth?: boolean

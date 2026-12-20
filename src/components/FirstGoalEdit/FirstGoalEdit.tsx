@@ -16,13 +16,36 @@ import { weightService } from '../../services/weight/weight.service.ts'
 import { goalService } from '../../services/goal/goal.service.ts'
 import { showErrorMsg } from '../../services/event-bus.service.ts'
 import { DEFAULT_DAILY_STEPS_GOAL } from '../../constants/steps-goal.constants.ts'
+import { isCustomImgUrl } from '../../services/user/avatar.service.ts'
 import type { Goal } from '../../types/goal/Goal.ts'
+import type { ProfileDraft } from '../EditGoal/ProfileYou/ProfileYou.tsx'
 import './styles/FirstGoalEdit.scss'
 
 const emptyPrefs = {
   isFixedMenu: false,
   isRpeRir: false,
   isWorkoutsPublic: true,
+}
+
+function emptyDraft(userId: string, profile: ProfileDraft): OnboardingDraft {
+  return {
+    _id: userId,
+    stage: 'profile',
+    prefs: emptyPrefs,
+    profile,
+    body: {},
+    dailyStepsGoal: DEFAULT_DAILY_STEPS_GOAL,
+  }
+}
+
+function profileFromUser(user: {
+  details: { fullname?: string; imgUrl?: string; avatarIcon?: string }
+}): ProfileDraft {
+  return {
+    fullname: user.details.fullname || '',
+    imgUrl: isCustomImgUrl(user.details.imgUrl) ? user.details.imgUrl : '',
+    avatarIcon: user.details.avatarIcon as ProfileDraft['avatarIcon'],
+  }
 }
 
 export function FirstGoalEdit() {
@@ -41,30 +64,31 @@ export function FirstGoalEdit() {
   const healthPermitted = useSelector(
     (stateSelector: RootState) => stateSelector.healthModule.permitted
   )
+  const isNative = useSelector(
+    (stateSelector: RootState) => stateSelector.systemModule.isNative
+  )
+  const showSteps = healthPermitted && (isNative || googleHealthConnected)
   const [draft, setDraft] = useState<OnboardingDraft | null>(null)
 
   useEffect(() => {
     if (!user?._id) return
+    const profile = profileFromUser(user)
     const load = async () => {
       const saved = await onboardingDraftService.get(user._id)
       setDraft(
-        saved || {
-          _id: user._id,
-          stage: 'preferences',
-          prefs: emptyPrefs,
-          body: {},
-          dailyStepsGoal: DEFAULT_DAILY_STEPS_GOAL,
-        }
+        saved
+          ? {
+              ...saved,
+              profile: saved.profile || profile,
+              stage: saved.stage === 'preferences' && !saved.profile
+                ? 'profile'
+                : saved.stage,
+            }
+          : emptyDraft(user._id, profile)
       )
     }
     load().catch(() => {
-      setDraft({
-        _id: user._id,
-        stage: 'preferences',
-        prefs: emptyPrefs,
-        body: {},
-        dailyStepsGoal: DEFAULT_DAILY_STEPS_GOAL,
-      })
+      setDraft(emptyDraft(user._id, profile))
     })
   }, [user?._id])
 
@@ -89,12 +113,14 @@ export function FirstGoalEdit() {
 
   async function onFinish(goal: Goal) {
     if (!user || !draft?.body.gender) return
-    const showSteps = googleHealthConnected || healthPermitted
     try {
       await updateUser({
         ...user,
         details: {
           ...user.details,
+          fullname: draft.profile.fullname || user.details.fullname,
+          imgUrl: draft.profile.imgUrl || '',
+          avatarIcon: draft.profile.avatarIcon || '',
           birthdate: draft.body.birthdate || user.details.birthdate,
           height: draft.body.height || user.details.height,
           gender: draft.body.gender,
@@ -145,7 +171,7 @@ export function FirstGoalEdit() {
       <div className='first-time-edit-goal-container'>
         <EditGoal
           firstTime
-          showSteps={googleHealthConnected || healthPermitted}
+          showSteps={showSteps}
           saveGoal={onFinish}
           selectedGoal={draft.goal as Goal}
           initialStage={draft.stage}
@@ -153,6 +179,14 @@ export function FirstGoalEdit() {
           onBodyChange={(patch) =>
             setDraft((prev) =>
               prev ? { ...prev, body: { ...prev.body, ...patch } } : prev
+            )
+          }
+          profile={draft.profile}
+          onProfileChange={(patch) =>
+            setDraft((prev) =>
+              prev
+                ? { ...prev, profile: { ...prev.profile, ...patch } }
+                : prev
             )
           }
           draftPrefs={draft.prefs}

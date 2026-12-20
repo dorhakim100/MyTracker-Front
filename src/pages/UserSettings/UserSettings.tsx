@@ -7,6 +7,7 @@ import { Settings } from '../../components/Settings/Settings'
 import { EditUser } from '../../components/EditUser/EditUser'
 import { useSlideDialogTabs } from '../../components/SlideDialog/slide-dialog-tabs'
 import { CustomTabPanel } from '../../CustomMui/CustomTabs/CustomTabs'
+import { tabToOpen } from '../../CustomMui/CustomTabs/tab-focus'
 import {
   optimisticUpdateUser,
   setTrainees,
@@ -17,6 +18,20 @@ import { userSettingsNs } from './locals'
 import './locals'
 
 type SettingsTab = 'system' | 'user' | 'preferences'
+
+const settingsTabs: { value: SettingsTab }[] = [
+  { value: 'preferences' },
+  { value: 'system' },
+  { value: 'user' },
+]
+
+function initialSettingsTab(): SettingsTab {
+  const saved = tabToOpen(settingsTabs)
+  if (saved === 'system' || saved === 'user' || saved === 'preferences') {
+    return saved
+  }
+  return 'preferences'
+}
 
 interface UserSettingsProps {
   person?: User
@@ -31,7 +46,7 @@ export function UserSettings({ person }: UserSettingsProps) {
   const trainees = useSelector(
     (storeState: RootState) => storeState.userModule.trainees,
   )
-  const [tab, setTab] = useState<SettingsTab>('system')
+  const [tab, setTab] = useState<SettingsTab>(initialSettingsTab)
 
   const tabOptions = useMemo(
     () => [

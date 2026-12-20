@@ -1,0 +1,12 @@
+.activity-picker-container {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: start;
+}
+
+.activity-picker-header {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}

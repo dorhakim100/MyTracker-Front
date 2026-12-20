@@ -16,6 +16,7 @@ import {
 import { messageService } from '../../../services/message/message.service'
 import { CustomAlertDialog } from '../../../CustomMui/CustomAlertDialog/CustomAlertDialog'
 import { CustomButton } from '../../../CustomMui/CustomButton/CustomButton'
+import { avatarSrc } from '../../../services/user/avatar.service'
 import { exerciseChatNs } from '../locals'
 import type { ChatMessage } from '@mui/x-chat-headless'
 import { setIsLoading } from '../../../store/actions/system.actions'
@@ -146,7 +147,7 @@ export function ExerciseChat({
           id: role,
           role: 'user',
           displayName: user?.details.fullname,
-          avatarUrl: user?.details.imgUrl,
+          avatarUrl: avatarSrc(user?.details),
         }}
         members={[
           {

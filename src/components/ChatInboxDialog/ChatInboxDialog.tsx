@@ -18,6 +18,7 @@ import {
 } from '../../services/directChat/direct-inbox.store'
 import { useDirectInbox } from '../../hooks/useDirectInbox'
 import { DirectChatPerson } from '../../types/directChat/DirectChat'
+import { avatarSrc } from '../../services/user/avatar.service'
 import { showErrorMsg } from '../../services/event-bus.service'
 import { chatInboxNs } from './locals'
 import './locals'
@@ -132,7 +133,7 @@ function ChatInboxContent({
               className={prefs.favoriteColor}
             >
               <img
-                src={row.otherUser.details.imgUrl}
+                src={avatarSrc(row.otherUser.details)}
                 alt={row.otherUser.details.fullname}
                 className='chat-inbox-avatar'
               />
@@ -211,7 +212,7 @@ function ChatPeopleSearch({
           renderSecondaryText={(person) => person.email}
           renderLeft={(person) => (
             <img
-              src={person.details.imgUrl}
+              src={avatarSrc(person.details)}
               alt={person.details.fullname}
               className='chat-inbox-avatar'
             />

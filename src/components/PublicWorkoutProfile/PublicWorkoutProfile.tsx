@@ -12,6 +12,7 @@ import { DirectChatDialog } from '../DirectChatDialog/DirectChatDialog'
 import { WorkoutSearchTemplate } from '../WorkoutSearchTemplate/WorkoutSearchTemplate'
 import { WorkoutCard } from '../../pages/LiftMate/Workouts/WorkoutCard'
 import { userService } from '../../services/user/user.service'
+import { avatarSrc } from '../../services/user/avatar.service'
 import { workoutService } from '../../services/workout/workout.service'
 import { duplicateWorkout } from '../../store/actions/workout.action'
 import { showErrorMsg, showSuccessMsg } from '../../services/event-bus.service'
@@ -108,7 +109,7 @@ export function PublicWorkoutProfile({
             {person && (
               <div className='public-workout-profile-header'>
                 <img
-                  src={person.details.imgUrl}
+                  src={avatarSrc(person.details)}
                   alt={person.details.fullname}
                   className='public-workout-profile-avatar'
                 />

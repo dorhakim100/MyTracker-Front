@@ -21,6 +21,8 @@ export interface Workout {
     details: {
       fullname: string
       imgUrl: string
+      avatarIcon?: string
+      gender?: 'male' | 'female'
     }
   } | null
 }

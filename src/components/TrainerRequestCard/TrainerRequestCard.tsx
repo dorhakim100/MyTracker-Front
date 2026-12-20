@@ -14,6 +14,7 @@ import {
   PENDING_STATUS,
   APPROVED_STATUS,
 } from '../../assets/config/request-statuses'
+import { avatarSrc } from '../../services/user/avatar.service'
 import { trainerRequestCardNs } from './locals'
 import './locals'
 
@@ -48,8 +49,8 @@ export function TrainerRequestCard({
     ? user?.details?.fullname || ''
     : request?.trainer?.details?.fullname || ''
   const displayImage = isTrainerCard
-    ? user?.details?.imgUrl || ''
-    : request?.trainer?.details?.imgUrl || ''
+    ? avatarSrc(user?.details)
+    : avatarSrc(request?.trainer?.details)
 
   if (isTrainerCard && !user) return null
   if (!isTrainerCard && !request) return null

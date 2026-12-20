@@ -8,6 +8,7 @@ import { User } from '../../types/user/User'
 import { Chip, Divider } from '@mui/material'
 import { CustomList } from '../../CustomMui/CustomList/CustomList'
 import { userService } from '../../services/user/user.service'
+import { avatarSrc } from '../../services/user/avatar.service'
 import { setIsLoading } from '../../store/actions/system.actions'
 import { showErrorMsg } from '../../services/event-bus.service'
 import AddIcon from '@mui/icons-material/Add'
@@ -187,7 +188,7 @@ export function MyTraineeCard({ displayTrainees = true }: MyTraineeCardProps) {
         renderPrimaryText={(trainee) => trainee.details.fullname}
         renderSecondaryText={(trainee) => trainee.email}
         renderLeft={(trainee) => (
-          <img src={trainee.details.imgUrl} alt={trainee.details.fullname} />
+          <img src={avatarSrc(trainee.details)} alt={trainee.details.fullname} />
         )}
         getKey={(trainee) => `${trainee._id}-searched-trainee-card`}
         noResultsMessage={
@@ -215,7 +216,7 @@ export function MyTraineeCard({ displayTrainees = true }: MyTraineeCardProps) {
                 withShadow={true}
               >
                 <img
-                  src={trainee.details.imgUrl}
+                  src={avatarSrc(trainee.details)}
                   alt={trainee.details.fullname}
                 />
               </ChatUnreadBadge>

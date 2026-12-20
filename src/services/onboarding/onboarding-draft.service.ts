@@ -3,6 +3,7 @@ import { indexedDbService } from '../indexeddb.service'
 import type { Goal } from '../../types/goal/Goal'
 import type { ActivityLevel, Gender } from '../bmr/bmr.service'
 import type { SettingsDraft } from '../../components/Settings/Settings'
+import type { ProfileDraft } from '../../components/EditGoal/ProfileYou/ProfileYou'
 
 export type OnboardingBody = {
   gender?: Gender
@@ -16,6 +17,7 @@ export type OnboardingDraft = {
   _id: string
   stage: string
   prefs: SettingsDraft
+  profile: ProfileDraft
   body: OnboardingBody
   goal?: Partial<Goal>
   macrosTouched?: boolean

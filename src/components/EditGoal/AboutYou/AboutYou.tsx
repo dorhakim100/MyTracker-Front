@@ -1,13 +1,12 @@
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-import { Typography } from '@mui/material'
 import { CustomToggle } from '../../../CustomMui/CustomToggle/CustomToggle'
 import { CustomDatePicker } from '../../../CustomMui/CustomDatePicker/CustomDatePicker'
 import { ClockPicker } from '../../Pickers/ClockPicker'
 import { PickerSelect } from '../../Pickers/PickerSelect'
 import { SlideDialog } from '../../SlideDialog/SlideDialog'
-import { RadioPicker } from '../../RadioPicker/RadioPicker'
+import { ActivityPicker, isActivityLevel } from '../../ActivityPicker/ActivityPicker'
 import { getArrayOfNumbers } from '../../../services/util.service'
 import type { ActivityLevel, Gender } from '../../../services/bmr/bmr.service'
 import type { OnboardingBody } from '../../../services/onboarding/onboarding-draft.service'
@@ -21,14 +20,6 @@ const WEIGHT_MIN = 30
 const WEIGHT_MAX = 250
 const HEIGHT_START = 170
 const WEIGHT_START = 70
-
-const ACTIVITIES: { value: ActivityLevel; label: string; hint: string }[] = [
-  { value: 'sedentary', label: 'sedentary', hint: 'sedentaryHint' },
-  { value: 'light', label: 'light', hint: 'lightHint' },
-  { value: 'moderate', label: 'moderate', hint: 'moderateHint' },
-  { value: 'daily', label: 'daily', hint: 'dailyHint' },
-  { value: 'very_intense', label: 'veryIntense', hint: 'veryIntenseHint' },
-]
 
 function readNumber(value: unknown) {
   const number = typeof value === 'number' ? value : Number(value)
@@ -56,8 +47,7 @@ export function isAboutYouValid(body: OnboardingBody) {
   const weight = readNumber(body.weightKg)
   if (birthdate === undefined || height === undefined || weight === undefined)
     return false
-  if (!ACTIVITIES.some((activity) => activity.value === body.activity))
-    return false
+  if (!isActivityLevel(body.activity)) return false
   if (height < HEIGHT_MIN || height > HEIGHT_MAX) return false
   if (weight < WEIGHT_MIN || weight > WEIGHT_MAX) return false
   return true
@@ -72,6 +62,7 @@ export function AboutYou({ body, onChange }: AboutYouProps) {
   const { t } = useTranslation(aboutYouNs)
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
   const [picker, setPicker] = useState<'height' | 'weight' | null>(null)
+  const [dateOpen, setDateOpen] = useState(false)
   const lastPicker = useRef<'height' | 'weight'>('height')
   if (picker) lastPicker.current = picker
   const measure = picker ?? lastPicker.current
@@ -90,7 +81,7 @@ export function AboutYou({ body, onChange }: AboutYouProps) {
         prefs.lang === 'he' ? 'he-IL' : 'en-US',
         { day: 'numeric', month: 'short', year: 'numeric' }
       )
-    : ''
+    : undefined
 
   return (
     <div className='about-you-container'>
@@ -104,18 +95,27 @@ export function AboutYou({ body, onChange }: AboutYouProps) {
         ]}
         onChange={(value) => onChange({ gender: value as Gender })}
       />
-      <div className='about-you-date'>
-        <span className='about-you-date-label'>{t('birthdate')}</span>
-        <span className='about-you-date-value'>{birthLabel || '\u00a0'}</span>
-        <CustomDatePicker
-          value={body.birthdate ? toLocalIso(body.birthdate) : ''}
-          ariaLabel={t('birthdate')}
-          onChange={(date) => {
-            const birthdate = fromIso(date)
-            if (birthdate) onChange({ birthdate })
-          }}
-        />
-      </div>
+      <PickerSelect
+        className={`${prefs.favoriteColor} ${
+          prefs.isDarkMode ? 'dark-mode' : ''
+        }`}
+        openClock={() => setDateOpen(true)}
+        option={{ label: t('birthdate'), key: 'birthdate' }}
+        value={birthLabel}
+        placeholder={'\u00a0'}
+        minWidth={140}
+      />
+      <CustomDatePicker
+        hideButton
+        open={dateOpen}
+        onClose={() => setDateOpen(false)}
+        value={body.birthdate ? toLocalIso(body.birthdate) : ''}
+        ariaLabel={t('birthdate')}
+        onChange={(date) => {
+          const birthdate = fromIso(date)
+          if (birthdate) onChange({ birthdate })
+        }}
+      />
       <div className='about-you-measures'>
         <PickerSelect
           className={`${prefs.favoriteColor} ${
@@ -140,19 +140,10 @@ export function AboutYou({ body, onChange }: AboutYouProps) {
           minWidth={140}
         />
       </div>
-      <div className='about-you-activity'>
-        <Typography variant='body2'>{t('activity')}</Typography>
-        <RadioPicker
-          ariaLabel={t('activity')}
-          value={body.activity}
-          options={ACTIVITIES.map((activity) => ({
-            value: activity.value,
-            label: t(activity.label),
-            hint: t(activity.hint),
-          }))}
-          onChange={(value) => onChange({ activity: value as ActivityLevel })}
-        />
-      </div>
+      <ActivityPicker
+        value={body.activity}
+        onChange={(activity: ActivityLevel) => onChange({ activity })}
+      />
       <SlideDialog
         open={picker !== null}
         onClose={() => setPicker(null)}

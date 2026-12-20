@@ -24,9 +24,6 @@ import maintainAnimation from '../../../public/maintain-weight.json'
 import gainAnimation from '../../../public/gain-weight.json'
 import { SlideAnimation } from '../SlideAnimation/SlideAnimation'
 
-import { CaloriesEdit } from '../CaloriesProgress/CaloriesEdit'
-import { EditMacros } from '../MacrosProgress/EditMacros'
-import { MacrosDistributionEdit } from '../MacrosDistribution/MacrosDistributionEdit'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
 
 import { MacrosDonut } from '../MacrosDonut/MacrosDonut'
@@ -41,6 +38,7 @@ import {
 import { Checkbox, Typography } from '@mui/material'
 
 import dateAnimation from '../../../public/date-animation.json'
+import stepsAnimation from '../../../public/steps-walk.json'
 import { CustomDatePicker } from '../../CustomMui/CustomDatePicker/CustomDatePicker'
 import { getDateFromISO } from '../../services/util.service'
 import { israelLocaleStringObject } from '../../assets/config/times'
@@ -52,6 +50,11 @@ import { CustomToggle } from '../../CustomMui/CustomToggle/CustomToggle'
 import { Macros as MacrosType } from '../../types/macros/Macros'
 import { Settings, type SettingsDraft } from '../Settings/Settings'
 import { AboutYou, isAboutYouValid } from './AboutYou/AboutYou'
+import { ProfileYou, type ProfileDraft } from './ProfileYou/ProfileYou'
+import {
+  GoalMacrosEdit,
+  type GoalMacrosField,
+} from './GoalMacrosEdit/GoalMacrosEdit'
 import { StepsGoalCard } from '../StepsGoalCard/StepsGoalCard'
 import type { OnboardingBody } from '../../services/onboarding/onboarding-draft.service'
 import { editGoalNs } from './locals'
@@ -64,6 +67,8 @@ interface EditGoalProps {
   showSteps?: boolean
   body?: OnboardingBody
   onBodyChange?: (body: Partial<OnboardingBody>) => void
+  profile?: ProfileDraft
+  onProfileChange?: (profile: Partial<ProfileDraft>) => void
   draftPrefs?: SettingsDraft
   onDraftPrefsChange?: (prefs: SettingsDraft) => void
   stepsGoal?: number
@@ -95,6 +100,8 @@ export function EditGoal({
   showSteps = false,
   body,
   onBodyChange,
+  profile,
+  onProfileChange,
   draftPrefs,
   onDraftPrefsChange,
   stepsGoal,
@@ -107,6 +114,7 @@ export function EditGoal({
 
   const stages = firstTime
     ? [
+        'profile',
         'preferences',
         'body',
         'target',
@@ -117,6 +125,7 @@ export function EditGoal({
 
   const stagesTitles = firstTime
     ? [
+        tGoal('profile'),
         tGoal('preferences'),
         tGoal('aboutYou'),
         tGoal('weightGoal'),
@@ -156,9 +165,7 @@ export function EditGoal({
   >(editGoal.target || 'maintain')
 
   const [editGoalOpen, setEditGoalOpen] = useState(false)
-  const [editModalType, setEditModalType] = useState<
-    'calories' | 'macros' | 'distribution'
-  >('calories')
+  const [editModalType, setEditModalType] = useState<GoalMacrosField>('calories')
 
   const prevTarget = useRef<string>(selectedTarget)
 
@@ -328,6 +335,8 @@ export function EditGoal({
     switch (activeStage) {
       case 'title':
         return _renderTitleStage()
+      case 'profile':
+        return _renderProfileStage()
       case 'preferences':
         return _renderPreferencesStage()
       case 'body':
@@ -341,6 +350,16 @@ export function EditGoal({
       case 'dates':
         return _renderDatesStage()
     }
+  }
+
+  function _renderProfileStage() {
+    return (
+      <ProfileYou
+        profile={profile || {}}
+        gender={body?.gender || user?.details?.gender}
+        onChange={(next) => onProfileChange?.(next)}
+      />
+    )
   }
 
   function _renderPreferencesStage() {
@@ -371,16 +390,29 @@ export function EditGoal({
 
   function _renderStepsStage() {
     return (
-      <StepsGoalCard
-        value={stepsGoal}
-        onChange={(value) => onStepsGoalChange?.(value)}
-      />
+      <div className='stage-container steps-stage'>
+        <StepsGoalCard
+          value={stepsGoal}
+          onChange={(value) => onStepsGoalChange?.(value)}
+        />
+        <div className='animation-container'>
+          <Lottie
+            animationData={stepsAnimation}
+            loop={true}
+          />
+        </div>
+      </div>
     )
   }
 
-  function onCaloriesOpenClick() {
+  function openMacrosEdit(field: GoalMacrosField) {
+    goalRef.current = editGoal
+    setEditModalType(field)
     setEditGoalOpen(true)
-    setEditModalType('calories')
+  }
+
+  function onCaloriesOpenClick() {
+    openMacrosEdit('calories')
   }
 
   function closePickerModal() {
@@ -393,89 +425,22 @@ export function EditGoal({
     closePickerModal()
   }
 
-  function getModalTypeComponent() {
-    switch (editModalType) {
-      case 'calories':
-        return (
-          <CaloriesEdit
-            goalToEdit={editGoal}
-            goalRef={goalRef}
-            onCancel={closePickerModal}
-            onSave={savePickerModal}
-          />
-        )
-      case 'macros':
-        return (
-          <EditMacros
-            goalToEdit={editGoal}
-            goalRef={goalRef}
-            onCancel={closePickerModal}
-            onSave={savePickerModal}
-          />
-        )
-      case 'distribution':
-        return (
-          <MacrosDistributionEdit
-            goalToEdit={editGoal}
-            goalRef={goalRef}
-            onCancel={closePickerModal}
-            onSave={savePickerModal}
-          />
-        )
-      default:
-        return (
-          <CaloriesEdit
-            goalToEdit={editGoal}
-            goalRef={goalRef}
-            onCancel={closePickerModal}
-            onSave={savePickerModal}
-          />
-        )
-    }
-  }
-
-  function getModalOnSave() {
-    switch (editModalType) {
-      case 'calories':
-        return () => {
-          setEditGoal({ ...goalRef.current })
-        }
-      case 'macros':
-        return () => {
-          setEditGoal({ ...goalRef.current })
-        }
-      case 'distribution':
-        return () => {
-          setEditGoal({ ...goalRef.current })
-        }
-
-      default:
-        return () => {}
-    }
-  }
-
   const onCloseEditGoal = () => {
     setEditGoalOpen(false)
   }
 
-  function onMacrosOpenClick(ev: React.MouseEvent<HTMLDivElement>) {
-    ev.preventDefault()
-    ev.stopPropagation()
-    setEditGoalOpen(true)
-    setEditModalType('macros')
-  }
-
-  function onDistributionOpenClick(ev: React.MouseEvent<HTMLDivElement>) {
-    ev.preventDefault()
-    ev.stopPropagation()
-    setEditGoalOpen(true)
-    setEditModalType('distribution')
+  function onMacrosOpenClick(ev?: React.MouseEvent<HTMLDivElement>) {
+    ev?.preventDefault()
+    ev?.stopPropagation()
+    openMacrosEdit(macroUnit === 'percent' ? 'distribution' : 'macros')
   }
 
   const getStageTitle = (stage: string) => {
     switch (stage) {
       case 'title':
         return t('goal.goalTitle')
+      case 'profile':
+        return tGoal('profile')
       case 'preferences':
         return tGoal('preferences')
       case 'body':
@@ -495,7 +460,12 @@ export function EditGoal({
 
   const getIsNextDisabled = (stage: string) => {
     // if (stage === 'title') return !editGoal.title
-    if (stage === 'title' || stage === 'preferences' || stage === 'steps')
+    if (
+      stage === 'title' ||
+      stage === 'profile' ||
+      stage === 'preferences' ||
+      stage === 'steps'
+    )
       return false
     if (stage === 'body') return !body || !isAboutYouValid(body)
     if (stage === 'macros') return !editGoal.macros
@@ -622,20 +592,12 @@ export function EditGoal({
                 carbs={editGoal.macros?.carbs || 0}
                 fats={editGoal.macros?.fat || 0}
               />
-              <EditIcon onClick={() => onCaloriesOpenClick()} />
             </div>
             <Macros
               protein={editGoal.macros?.protein || 0}
               carbs={editGoal.macros?.carbs || 0}
               fats={editGoal.macros?.fat || 0}
-              onRowClick={(ev?: React.MouseEvent<HTMLDivElement>) =>
-                macroUnit === 'percent'
-                  ? onDistributionOpenClick(
-                      ev as React.MouseEvent<HTMLDivElement>
-                    )
-                  : onMacrosOpenClick(ev as React.MouseEvent<HTMLDivElement>)
-              }
-              displayEditButton={true}
+              onRowClick={onMacrosOpenClick}
             />
           </div>
 
@@ -680,9 +642,18 @@ export function EditGoal({
         <SlideDialog
           open={editGoalOpen}
           onClose={onCloseEditGoal}
-          component={getModalTypeComponent()}
-          title={t('macros.editCalories')}
-          onSave={getModalOnSave()}
+          component={
+            <GoalMacrosEdit
+              key={editGoalOpen ? 'open' : 'closed'}
+              goal={editGoal}
+              goalRef={goalRef}
+              field={editModalType}
+              onFieldChange={setEditModalType}
+              onCancel={closePickerModal}
+              onSave={savePickerModal}
+            />
+          }
+          title={t('goal.editGoal')}
         />
       </>
     )
@@ -799,6 +770,11 @@ export function EditGoal({
         stagesTitles={stagesTitles}
         layout='fill'
         progress={firstTime ? 'compact' : 'steps'}
+        titleEnd={
+          activeStage === 'macros' ? (
+            <EditIcon onClick={() => openMacrosEdit(editModalType)} />
+          ) : undefined
+        }
       />
     </div>
   )

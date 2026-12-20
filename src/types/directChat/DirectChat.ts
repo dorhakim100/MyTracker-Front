@@ -4,6 +4,8 @@ export interface DirectChatPerson {
   details: {
     fullname: string
     imgUrl: string
+    avatarIcon?: string
+    gender?: 'male' | 'female'
   }
 }
 
@@ -20,6 +22,8 @@ export interface DirectChatMessage {
     details?: {
       fullname?: string
       imgUrl?: string
+      avatarIcon?: string
+      gender?: 'male' | 'female'
     }
   }
 }

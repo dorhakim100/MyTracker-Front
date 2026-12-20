@@ -16,6 +16,7 @@ import { TraineeStatusChip } from '../TraineeStatusChip/TraineeStatusChip'
 import { TraineeWorkouts } from './TraineeWorkouts/TraineeWorkouts'
 import { TraineeDay } from './TraineeDay/TraineeDay'
 import { userService } from '../../../../../services/user/user.service'
+import { avatarSrc } from '../../../../../services/user/avatar.service'
 import { showErrorMsg } from '../../../../../services/event-bus.service'
 import { useDirectUnread } from '../../../../../hooks/useDirectUnread'
 import {
@@ -108,7 +109,7 @@ export function TraineeSheet({
     <div className='trainee-sheet-container'>
       <div className='trainee-sheet-profile'>
         <img
-          src={person.details.imgUrl}
+          src={avatarSrc(person.details)}
           alt={person.details.fullname}
           className='trainee-sheet-avatar'
         />

@@ -6,6 +6,8 @@ export interface MessageSender {
   details?: {
     fullname?: string
     imgUrl?: string
+    avatarIcon?: string
+    gender?: 'male' | 'female'
   }
 }
 

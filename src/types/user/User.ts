@@ -64,6 +64,7 @@ export interface UserDetails {
   height: number
   gender: Gender
   imgUrl: string
+  avatarIcon?: string
   activity: ActivityLevel
   dailyStepsGoal?: number
 }

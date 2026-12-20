@@ -25,6 +25,8 @@ export interface TrainerPerson {
   details: {
     fullname: string
     imgUrl: string
+    avatarIcon?: string
+    gender?: 'male' | 'female'
   }
   requestId?: string
   status?:

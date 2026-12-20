@@ -16,6 +16,7 @@ import { directChatService } from '../../../services/directChat/direct-chat.serv
 import { CustomAlertDialog } from '../../../CustomMui/CustomAlertDialog/CustomAlertDialog'
 import { CustomButton } from '../../../CustomMui/CustomButton/CustomButton'
 import { DirectChatPerson } from '../../../types/directChat/DirectChat'
+import { avatarSrc } from '../../../services/user/avatar.service'
 import { directChatNs } from '../locals'
 import type { ChatMessage } from '@mui/x-chat-headless'
 import { setIsLoading } from '../../../store/actions/system.actions'
@@ -55,14 +56,14 @@ export function DirectChat({ otherUser }: DirectChatProps) {
           id: user?._id || '',
           role: 'user',
           displayName: user?.details.fullname,
-          avatarUrl: user?.details.imgUrl,
+          avatarUrl: avatarSrc(user?.details),
         }}
         members={[
           {
             id: otherUser._id,
             role: 'assistant',
             displayName: otherUser.details.fullname,
-            avatarUrl: otherUser.details.imgUrl,
+            avatarUrl: avatarSrc(otherUser.details),
           },
         ]}
         initialConversations={[

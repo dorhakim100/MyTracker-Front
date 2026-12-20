@@ -1,0 +1,15 @@
+{
+  "activity": "פעילות",
+  "activityInfoTitle": "פעילות",
+  "activityInfo": "רמת הפעילות עוזרת לאפליקציה לחשב יעד קלוריות מדויק יותר.",
+  "sedentary": "יושבני",
+  "sedentaryHint": "מעט או בלי אימון",
+  "light": "קלה",
+  "lightHint": "1–3 פעמים בשבוע",
+  "moderate": "בינונית",
+  "moderateHint": "4–5 פעמים בשבוע",
+  "daily": "יומיומית",
+  "dailyHint": "כל יום",
+  "veryIntense": "אינטנסיבית מאוד",
+  "veryIntenseHint": "אימון קשה או עבודה פיזית"
+}

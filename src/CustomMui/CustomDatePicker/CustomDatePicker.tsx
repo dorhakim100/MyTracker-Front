@@ -21,6 +21,9 @@ interface CustomDatePickerProps {
   /** Blocks every day before today. Today stays selectable. */
   disablePast?: boolean
   size?: 'small' | 'medium'
+  open?: boolean
+  onClose?: () => void
+  hideButton?: boolean
 }
 
 export function CustomDatePicker({
@@ -31,10 +34,14 @@ export function CustomDatePicker({
   variant = 'medium',
   disablePast = false,
   size = 'medium',
+  open: openProp,
+  onClose,
+  hideButton = false,
 }: CustomDatePickerProps) {
   const { t } = useTranslation()
   const lang = useSelector((state: RootState) => state.systemModule.prefs.lang)
-  const [open, setOpen] = useState(false)
+  const [openState, setOpenState] = useState(false)
+  const open = openProp ?? openState
   const localIso = useMemo(
     () => value || new Date().toISOString().split('T')[0],
     [value],
@@ -50,11 +57,12 @@ export function CustomDatePicker({
   }
 
   function onOpen() {
-    setOpen(true)
+    setOpenState(true)
   }
 
-  function onClose() {
-    setOpen(false)
+  function closePicker() {
+    setOpenState(false)
+    onClose?.()
   }
 
   return (
@@ -62,18 +70,20 @@ export function CustomDatePicker({
       dateAdapter={AdapterDateFns}
       adapterLocale={lang === 'he' ? he : undefined}
     >
-      <CustomButton
-        isIcon
-        icon={<CalendarMonthIcon />}
-        ariaLabel={ariaLabel || 'open date picker'}
-        onClick={onOpen}
-        variant={variant}
-        size={size}
-        className={`custom-date-picker-button${
-          variant === 'flat' ? '' : className ? ` ${className}` : ''
-        }`}
-        tooltipTitle={t('common.selectDate')}
-      />
+      {!hideButton && (
+        <CustomButton
+          isIcon
+          icon={<CalendarMonthIcon />}
+          ariaLabel={ariaLabel || 'open date picker'}
+          onClick={onOpen}
+          variant={variant}
+          size={size}
+          className={`custom-date-picker-button${
+            variant === 'flat' ? '' : className ? ` ${className}` : ''
+          }`}
+          tooltipTitle={t('common.selectDate')}
+        />
+      )}
 
       <MobileDatePicker
         value={dateValue}
@@ -83,10 +93,10 @@ export function CustomDatePicker({
           const iso = toIsoDateOnly(newDate)
 
           onChange(iso)
-          onClose()
+          closePicker()
         }}
         open={open}
-        onClose={onClose}
+        onClose={closePicker}
         slotProps={{ textField: { style: { display: 'none' } } }}
         localeText={{
           cancelButtonLabel: t('common.cancel'),

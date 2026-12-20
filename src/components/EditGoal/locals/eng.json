@@ -1,6 +1,6 @@
 {
-  "weightGoal": "Weight",
-  "caloriesGoal": "Macros",
+  "weightGoal": "Your weight goal",
+  "caloriesGoal": "Goal Macros",
   "loseInfoTitle": "Lose weight",
   "loseInfo": "A steady calorie deficit, so weight comes down without a crash. About 400 calories below what you burn in a day, including your activity.",
   "maintainInfoTitle": "Maintain weight",
@@ -13,6 +13,7 @@
   "suggestedBasis": "Suggested calories and macros are based on your goal and body.",
   "reset": "Reset to suggested",
   "targetWeight": "Target weight (kg)",
+  "profile": "You",
   "preferences": "Preferences",
   "aboutYou": "About you",
   "stepsGoal": "Daily steps",
