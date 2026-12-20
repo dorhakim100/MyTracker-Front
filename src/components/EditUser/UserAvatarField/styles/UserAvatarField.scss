@@ -1,13 +1,14 @@
 .user-avatar-field-container {
-  justify-self: center;
+  justify-self: center !important;
+  margin: 0 auto !important;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: center !important;
   gap: 0.35rem;
   // width: 100%;
-  width: fit-content;
+  width: fit-content !important;
   position: relative;
-  margin-bottom: 1rem;
+  margin-bottom: 1rem !important;
 
   button {
     position: absolute;
