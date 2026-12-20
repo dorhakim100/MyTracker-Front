@@ -39,7 +39,11 @@ export function ClockPickerColumn({
   const ignoreScrollRef = useRef(false)
   const lastEmittedRef = useRef(value)
   const slideNonceRef = useRef(slideNonce)
+  const valueRef = useRef(value)
+  const positionedRef = useRef(false)
   const pad = (height - itemHeight) / 2
+
+  valueRef.current = value
 
   function getIndex(next: number) {
     const index = values.indexOf(next)
@@ -73,6 +77,22 @@ export function ClockPickerColumn({
 
   function isFlicking() {
     return isDraggingRef.current || coastFrameRef.current != null
+  }
+
+  function isBusy() {
+    return (
+      isDraggingRef.current ||
+      coastFrameRef.current != null ||
+      slideFrameRef.current != null
+    )
+  }
+
+  function positionWheel() {
+    const scroller = scrollerRef.current
+    if (!scroller || scroller.clientHeight < 1) return
+    if (isBusy()) return
+    scroller.scrollTop = getIndex(valueRef.current) * itemHeight
+    positionedRef.current = true
   }
 
   function slideToValue(next: number) {
@@ -127,9 +147,18 @@ export function ClockPickerColumn({
   }
 
   useLayoutEffect(() => {
+    positionWheel()
+  }, [])
+
+  useEffect(() => {
     const scroller = scrollerRef.current
     if (!scroller) return
-    scroller.scrollTop = getIndex(value) * itemHeight
+
+    const observer = new ResizeObserver(() => {
+      positionWheel()
+    })
+    observer.observe(scroller)
+    return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
@@ -156,7 +185,7 @@ export function ClockPickerColumn({
   }, [])
 
   function onScroll() {
-    if (ignoreScrollRef.current) return
+    if (ignoreScrollRef.current || !positionedRef.current) return
     const scroller = scrollerRef.current
     if (!scroller) return
     const index = Math.round(scroller.scrollTop / itemHeight)
@@ -204,13 +233,24 @@ export function ClockPickerColumn({
     return (last.y - first.y) / dt
   }
 
-  function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
-    if (!isDraggingRef.current) return
+  function releasePointer(e: React.PointerEvent<HTMLDivElement>) {
     isDraggingRef.current = false
     lastYRef.current = null
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId)
     }
+  }
+
+  function onPointerCancel(e: React.PointerEvent<HTMLDivElement>) {
+    if (!isDraggingRef.current) return
+    releasePointer(e)
+    samplesRef.current = []
+    snapToNearest()
+  }
+
+  function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    if (!isDraggingRef.current) return
+    releasePointer(e)
 
     let velocity = -getReleaseVelocity()
     samplesRef.current = []
@@ -261,15 +301,15 @@ export function ClockPickerColumn({
       className='clock-picker-column'
       data-column={name}
       style={{ height }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
     >
       <div
         ref={scrollerRef}
         className='clock-picker-wheel'
         onScroll={onScroll}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
       >
         <div
           className='clock-picker-pad'

@@ -339,8 +339,9 @@ body.native .react-modal-sheet-root.full-dialog {
 
   .clock-picker,
   .weight-picker,
-  .clock-picker-column {
-    touch-action: none;
+  .clock-picker-column,
+  .clock-picker-wheel {
+    touch-action: none !important;
   }
 }
 
