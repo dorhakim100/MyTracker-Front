@@ -19,6 +19,11 @@ import { userService } from '../../../../../services/user/user.service'
 import { avatarSrc } from '../../../../../services/user/avatar.service'
 import { showErrorMsg } from '../../../../../services/event-bus.service'
 import { useDirectUnread } from '../../../../../hooks/useDirectUnread'
+import { useUnitPrefs } from '../../../../../hooks/useUnitPrefs'
+import {
+  displayWeight,
+  formatHeight,
+} from '../../../../../services/units/units.service'
 import {
   APPROVED_STATUS,
   PENDING_STATUS,
@@ -42,6 +47,7 @@ export function TraineeSheet({
   isViewOnly = false,
 }: TraineeSheetProps) {
   const { t } = useTranslation(traineeSheetNs)
+  const { weightUnit, heightUnit } = useUnitPrefs()
   const { t: tList } = useTranslation('MyTraineesDialog')
   const { getUserCount, hasUserMessages } = useDirectUnread()
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
@@ -202,7 +208,9 @@ export function TraineeSheet({
             label={t('height')}
             value={
               trainee.details?.height
-                ? `${trainee.details.height} ${t('cm')}`
+                ? `${formatHeight(trainee.details.height, heightUnit)}${
+                    heightUnit === 'ft' ? '' : ` ${t('cm')}`
+                  }`
                 : t('dash')
             }
           />
@@ -210,7 +218,9 @@ export function TraineeSheet({
             label={t('weight')}
             value={
               trainee.lastWeight?.kg != null
-                ? `${trainee.lastWeight.kg} ${t('kg')}`
+                ? `${displayWeight(trainee.lastWeight.kg, weightUnit)} ${t(
+                    weightUnit === 'lbs' ? 'lbs' : 'kg'
+                  )}`
                 : t('dash')
             }
             caption={weightCaption(trainee.lastWeight?.createdAt)}

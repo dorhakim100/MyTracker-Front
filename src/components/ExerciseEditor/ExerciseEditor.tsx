@@ -16,6 +16,8 @@ import AddIcon from '@mui/icons-material/Add'
 
 import { RootState } from '../../store/store'
 import { useShowRpe } from '../../hooks/useShowRpe'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayWeight } from '../../services/units/units.service'
 import { Set } from '../../types/exercise/Exercise'
 import { ExerciseInstructions } from '../../types/exercise/ExerciseInstructions'
 import { instructionsService } from '../../services/instructions/instructions.service'
@@ -172,6 +174,7 @@ export function ExerciseEditor({
   const { t } = useTranslation()
   const { t: tEditor } = useTranslation(exerciseEditorNs)
   const { t: tSetEdit } = useTranslation(setEditNs)
+  const { weightUnit } = useUnitPrefs()
   const showRpe = useShowRpe()
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs,
@@ -517,7 +520,7 @@ export function ExerciseEditor({
     }))
     const effortLabel =
       previousExercise?.sets[0]?.rpe || exercise.sets[0]?.rpe ? 'RPE' : 'RIR'
-    const kg = t('weight.kg')
+    const kg = t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg')
     const pickerWidth =
       windowWidth > 1050 ? Math.min(Math.round(windowWidth / 14), 120) : 64
 
@@ -573,7 +576,12 @@ export function ExerciseEditor({
                     {displayMetric(previousSet?.reps?.expected)}
                   </TableCell>
                   <TableCell align="center">
-                    {displayMetric(previousSet?.weight?.expected, kg)}
+                    {displayMetric(
+                      previousSet?.weight?.expected == null
+                        ? undefined
+                        : displayWeight(previousSet.weight.expected, weightUnit),
+                      kg
+                    )}
                   </TableCell>
                   <TableCell align="center">
                     {displayEffort(previousSet, 'expected')}
@@ -597,7 +605,12 @@ export function ExerciseEditor({
                     {displayMetric(previousSet?.reps?.actual)}
                   </TableCell>
                   <TableCell align="center">
-                    {displayMetric(previousSet?.weight?.actual, kg)}
+                    {displayMetric(
+                      previousSet?.weight?.actual == null
+                        ? undefined
+                        : displayWeight(previousSet.weight.actual, weightUnit),
+                      kg
+                    )}
                   </TableCell>
                   <TableCell align="center">
                     {displayEffort(previousSet, 'actual')}
@@ -654,7 +667,7 @@ export function ExerciseEditor({
                           key: 'weight',
                           type: 'number',
                         }}
-                        value={set.weight.actual}
+                        value={displayWeight(set.weight.actual, weightUnit)}
                         minWidth={pickerWidth + 12}
                         afterString={kg}
                       />
@@ -833,11 +846,13 @@ export function ExerciseEditor({
                                 key: 'weight',
                                 type: 'number',
                               }}
-                              value={set.weight.actual}
+                              value={displayWeight(set.weight.actual, weightUnit)}
                               minWidth={
                                 windowWidth > 1050 ? windowWidth / 10 : 90
                               }
-                              afterString={t('weight.kg')}
+                              afterString={t(
+                                weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg'
+                              )}
                             />
                           </div>
                           {showRpe && (

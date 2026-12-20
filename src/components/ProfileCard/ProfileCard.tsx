@@ -22,6 +22,8 @@ import SettingsIcon from '@mui/icons-material/Settings'
 import EditIcon from '@mui/icons-material/Edit'
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline'
 import { Settings } from '../Settings/Settings'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { formatHeight } from '../../services/units/units.service'
 import { ChatInboxDialog } from '../ChatInboxDialog/ChatInboxDialog'
 import { ChatUnreadBadge } from '../../CustomMui/ChatUnreadBadge/ChatUnreadBadge'
 import { avatarSrc } from '../../services/user/avatar.service'
@@ -35,6 +37,7 @@ interface ProfileCardProps {
 export function ProfileCard({ userToDisplay }: ProfileCardProps) {
   const { t } = useTranslation()
   const { t: tSettings } = useTranslation(settingsNs)
+  const { heightUnit } = useUnitPrefs()
   const prefs = useSelector(
     (storeState: RootState) => storeState.systemModule.prefs
   )
@@ -170,7 +173,8 @@ export function ProfileCard({ userToDisplay }: ProfileCardProps) {
             </Typography>
 
             <Typography variant='body1'>
-              {userToEdit?.details?.height || 0} {t('user.cm')}
+              {formatHeight(userToEdit?.details?.height || 0, heightUnit)}{' '}
+              {heightUnit === 'ft' ? '' : t('user.cm')}
             </Typography>
             <Typography variant='body1'>
               {new Date(userToEdit?.details?.birthdate || 0).toLocaleDateString(

@@ -41,6 +41,15 @@ import { useWeightDays, weightDaysQueryKey } from '../../../hooks/useWeightDays'
 import { weightDetailsNs } from './locals'
 import './locals'
 import { PressRipple } from '../../../CustomMui/PressRipple/PressRipple'
+import { useUnitPrefs } from '../../../hooks/useUnitPrefs'
+import {
+  displayLength,
+  displayWeight,
+  lengthPickerRange,
+  storeLength,
+  storeWeight,
+  weightPickerRange,
+} from '../../../services/units/units.service'
 
 const DASH = '-'
 
@@ -173,6 +182,7 @@ export function WeightDetails({
 }) {
   const { t } = useTranslation()
   const { t: tDetails } = useTranslation(weightDetailsNs)
+  const { weightUnit, heightUnit } = useUnitPrefs()
   const queryClient = useQueryClient()
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
@@ -206,9 +216,31 @@ export function WeightDetails({
   const [estimate, setEstimate] = useState<BodyFatResult | null>(null)
 
   const unitLabel = (unit: 'kg' | 'cm' | 'percent') => {
-    if (unit === 'kg') return t('weight.kg')
-    if (unit === 'cm') return tDetails('cm')
+    if (unit === 'kg')
+      return t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg')
+    if (unit === 'cm')
+      return heightUnit === 'ft' ? tDetails('in') : tDetails('cm')
     return '%'
+  }
+
+  const shownFieldValue = (field: (typeof FIELDS)[number], value: number) => {
+    if (field.unit === 'kg') return displayWeight(value, weightUnit)
+    if (field.unit === 'cm') return displayLength(value, heightUnit)
+    return value
+  }
+
+  const storedFieldValue = (field: (typeof FIELDS)[number], value: number) => {
+    if (field.unit === 'kg') return storeWeight(value, weightUnit)
+    if (field.unit === 'cm') return storeLength(value, heightUnit)
+    return value
+  }
+
+  const fieldRange = (field: (typeof FIELDS)[number]) => {
+    if (field.unit === 'kg')
+      return weightPickerRange(field.min, field.max, weightUnit)
+    if (field.unit === 'cm')
+      return lengthPickerRange(field.min, field.max, heightUnit)
+    return { min: field.min, max: field.max }
   }
 
   const fieldTitle = (field: (typeof FIELDS)[number]) =>
@@ -551,7 +583,7 @@ export function WeightDetails({
               >
                 {hasValue ? (
                   <>
-                    {value}
+                    {shownFieldValue(field, value)}
                     <span className='field-unit'>{unitLabel(field.unit)}</span>
                   </>
                 ) : (
@@ -587,17 +619,20 @@ export function WeightDetails({
         component={
           editingField ? (
             <ClockPicker
-              value={startValue(editingField)}
+              value={shownFieldValue(editingField, startValue(editingField))}
               onChange={(_, next) => {
-                void saveField(editingField.key, next)
+                saveField(
+                  editingField.key,
+                  storedFieldValue(editingField, next)
+                ).catch(() => undefined)
               }}
               onClose={() => setEditing(null)}
-              minValue={editingField.min}
-              maxValue={editingField.max}
+              minValue={fieldRange(editingField).min}
+              maxValue={fieldRange(editingField).max}
               valuesToDisplay={
                 getArrayOfNumbers(
-                  editingField.min,
-                  editingField.max
+                  fieldRange(editingField).min,
+                  fieldRange(editingField).max
                 ) as number[]
               }
               isButtonsVisible={false}

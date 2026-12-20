@@ -15,6 +15,8 @@ import { searchService } from '../../services/search/search-service'
 import Typography from '@mui/material/Typography'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
 import { useSlideDialogHeaderAction } from '../SlideDialog/slide-dialog-header-action'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayFood } from '../../services/units/units.service'
 import { ItemSearch } from '../ItemSearch/ItemSearch'
 import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
@@ -277,6 +279,7 @@ export function ItemDetails({
 }: ItemDetailsProps) {
   const { t, i18n } = useTranslation()
   const { t: tDetails } = useTranslation(itemDetailsNs)
+  const { foodUnit } = useUnitPrefs()
   const searchedItem: Item = useSelector(
     (stateSelector: RootState) => stateSelector.itemModule.item
   )
@@ -286,8 +289,8 @@ export function ItemDetails({
   const aiSuggestion = onAddToMealClick
     ? null
     : aiSuggestionProp !== undefined
-    ? aiSuggestionProp
-    : storedAiSuggestion
+      ? aiSuggestionProp
+      : storedAiSuggestion
 
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
@@ -322,7 +325,12 @@ export function ItemDetails({
   const displayUnit = isMeal
     ? getMealUnit((item as Item).items)
     : getItemUnit(item)
-  const unitExtra = displayUnit === 'ml' ? t('macros.ml') : t('macros.gram')
+  const unitExtra =
+    displayUnit === 'ml'
+      ? t('macros.ml')
+      : foodUnit === 'oz'
+        ? t('macros.oz')
+        : t('macros.gram')
 
   const isCustom =
     isCustomLog ||
@@ -522,7 +530,9 @@ export function ItemDetails({
             extra:
               (isCustom ? customUnit : displayUnit) === 'ml'
                 ? t('macros.ml')
-                : t('macros.gram'),
+                : foodUnit === 'oz'
+                  ? t('macros.oz')
+                  : t('macros.gram'),
             type: 'select',
             values: [
               ...new Set(
@@ -706,8 +716,8 @@ export function ItemDetails({
                 isCustomLog || item.source === searchTypes.custom
                   ? searchTypes.custom
                   : isBarcodeSearchId(item.searchId)
-                  ? searchTypes.openFoodFacts
-                  : searchTypes.usda
+                    ? searchTypes.openFoodFacts
+                    : searchTypes.usda
             }
 
             return {
@@ -800,8 +810,8 @@ export function ItemDetails({
           isCustomLog || aiSuggestion
             ? editItem.name
             : item.createdBy
-            ? (item?.name as LocalizedName)?.default
-            : '',
+              ? (item?.name as LocalizedName)?.default
+              : '',
         image: isCustom ? customImage : undefined,
         categories: isCustom ? customCategories : undefined,
         unit: isCustom ? customUnit : getItemUnit(item),
@@ -1042,7 +1052,10 @@ export function ItemDetails({
     setItem(draft)
     setAiDraftItem(draft)
     if (aiSuggestion?.mode === 'meal' && aiSuggestion.items[index]) {
-      const name = itemNameService.getItemDisplayName(picked.name, i18n.language)
+      const name = itemNameService.getItemDisplayName(
+        picked.name,
+        i18n.language
+      )
       setAiSuggestion({
         ...aiSuggestion,
         items: aiSuggestion.items.map((line, lineIndex) =>
@@ -1284,21 +1297,24 @@ export function ItemDetails({
     editItem.numberOfServings
   )
   const perGramsLabel = tDetails(isMeal ? 'meal' : 'per100g', {
-    amount: servingGrams.toFixed(0),
+    amount:
+      displayUnit === 'ml' || foodUnit !== 'oz'
+        ? servingGrams.toFixed(0)
+        : displayFood(servingGrams, foodUnit).toFixed(1),
     unit: unitExtra,
   })
 
   const primaryLabel = !canShowDayProgress
     ? tDetails('thisLog')
     : macrosView === 'per100g'
-    ? perGramsLabel
-    : tDetails('dayProgress')
+      ? perGramsLabel
+      : tDetails('dayProgress')
 
   const secondaryLabel = !canShowDayProgress
     ? perGramsLabel
     : macrosView === 'per100g'
-    ? tDetails('dayProgress')
-    : perGramsLabel
+      ? tDetails('dayProgress')
+      : perGramsLabel
 
   const logGrams = {
     protein: editItem.totalMacros?.protein || 0,
@@ -1359,7 +1375,20 @@ export function ItemDetails({
               })}
               label={option.label}
               values={option.values.map((value) => value.toString())}
-              valueLabels={option.key === 'meal' ? mealValueLabels : undefined}
+              valueLabels={
+                option.key === 'meal'
+                  ? mealValueLabels
+                  : option.key === 'servingSize' &&
+                      foodUnit === 'oz' &&
+                      (isCustom ? customUnit : displayUnit) !== 'ml'
+                    ? Object.fromEntries(
+                        (option.values || []).map((value) => [
+                          value.toString(),
+                          String(displayFood(+value, foodUnit)),
+                        ])
+                      )
+                    : undefined
+              }
               extra={option.extra}
               value={editItem[option.key as keyof EditItem]?.toString() || ''}
               onChange={(value) => onEditItemChange(option.key, value)}
@@ -1595,7 +1624,11 @@ export function ItemDetails({
                 <div className='subtitle'>
                   {`${baselineKcal} ${t('macros.kcal')} ${t('meals.for')} ${
                     !_hasItems(item)
-                      ? t('meals.per100g')
+                      ? displayUnit === 'ml'
+                        ? t('meals.per100ml')
+                        : foodUnit === 'oz'
+                          ? t('meals.per100oz')
+                          : t('meals.per100g')
                       : t('meals.perServing')
                   }`}
                 </div>
@@ -1655,7 +1688,9 @@ export function ItemDetails({
                     !_hasItems(item)
                       ? displayUnit === 'ml'
                         ? t('meals.per100ml')
-                        : t('meals.per100g')
+                        : foodUnit === 'oz'
+                          ? t('meals.per100oz')
+                          : t('meals.per100g')
                       : t('meals.perServing')
                   }`}
                 </div>
@@ -1761,7 +1796,11 @@ export function ItemDetails({
                       {Math.round(nested.macros?.calories || 0)}{' '}
                       {t('macros.kcal')}
                       {aiSuggestion?.items[index]
-                        ? ` · ${aiSuggestion.items[index].gramsMin}–${aiSuggestion.items[index].gramsMax}g`
+                        ? ` · ${
+                            foodUnit === 'oz'
+                              ? `${displayFood(aiSuggestion.items[index].gramsMin, foodUnit)}–${displayFood(aiSuggestion.items[index].gramsMax, foodUnit)}oz`
+                              : `${aiSuggestion.items[index].gramsMin}–${aiSuggestion.items[index].gramsMax}g`
+                          }`
                         : ''}
                     </span>
                   </div>

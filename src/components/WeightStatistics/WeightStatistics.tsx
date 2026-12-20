@@ -20,6 +20,8 @@ import { WeightDetails } from './WeightDetails/WeightDetails'
 import { weightStatisticsNs } from './locals'
 import './locals'
 import { PressRipple } from '../../CustomMui/PressRipple/PressRipple'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayWeight } from '../../services/units/units.service'
 
 const DASH = '-'
 const DAY_MODES: WeightDaysMode[] = ['logged', 'all']
@@ -31,6 +33,7 @@ function formatDay(createdAt: number) {
 export function WeightStatistics({ user }: { user: User }) {
   const { t } = useTranslation()
   const { t: tStats } = useTranslation(weightStatisticsNs)
+  const { weightUnit } = useUnitPrefs()
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
@@ -136,8 +139,10 @@ export function WeightStatistics({ user }: { user: User }) {
                     >
                       {typeof day.weight?.kg === 'number' ? (
                         <>
-                          {day.weight?.kg}
-                          <span className='day-unit'>{t('weight.kg')}</span>
+                          {displayWeight(day.weight.kg, weightUnit)}
+                          <span className='day-unit'>
+                            {t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg')}
+                          </span>
                         </>
                       ) : (
                         DASH

@@ -10,6 +10,8 @@ import { CustomIcon } from '../../CustomMui/CustomIcon/CustomIcon'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
 import { GoalBanner } from '../GoalBanner/GoalBanner'
 import { DayGoalEdit } from '../DayGoalEdit/DayGoalEdit'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayFood } from '../../services/units/units.service'
 
 const proteinColor = 'var(--macro-protein)'
 const carbsColor = 'var(--macro-carbs)'
@@ -43,6 +45,7 @@ export function MacrosProgress({
   const [openModal, setOpenModal] = useState(false)
 
   const { t } = useTranslation()
+  const { foodUnit } = useUnitPrefs()
   const macros = [
     {
       nameKey: 'macros.carbs' as const,
@@ -101,16 +104,20 @@ export function MacrosProgress({
             >
               <CircularProgress
                 value={macro.value.percentage}
-                text={`${macro.value.gram.toFixed(0)}`}
+                text={`${displayFood(macro.value.gram, foodUnit).toFixed(
+                  foodUnit === 'oz' ? 1 : 0
+                )}`}
                 color={macro.color}
               />
               <span>{t(macro.nameKey)}</span>
               <GoalBanner
-                current={(
-                  (macro.value.percentage / 100) *
-                  macro.value.gram
-                ).toFixed(0)}
-                goal={macro.value.gram.toFixed(0)}
+                current={displayFood(
+                  (macro.value.percentage / 100) * macro.value.gram,
+                  foodUnit
+                ).toFixed(foodUnit === 'oz' ? 1 : 0)}
+                goal={displayFood(macro.value.gram, foodUnit).toFixed(
+                  foodUnit === 'oz' ? 1 : 0
+                )}
               />
             </div>
           ))}

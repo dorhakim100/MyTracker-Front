@@ -16,6 +16,13 @@ import { Macros as MacrosType } from '../../types/macros/Macros'
 import { ClockPicker } from '../Pickers/ClockPicker'
 import type { ClockPickerValues } from '../Pickers/ClockPicker'
 import { RollingNumber } from '../RollingNumber/RollingNumber'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import {
+  displayFood,
+  foodPickerRange,
+  storeFood,
+  tenthValues,
+} from '../../services/units/units.service'
 
 interface EditMacrosProps {
   goalToEdit?: Goal | Partial<Goal>
@@ -47,6 +54,7 @@ export function EditMacros({
   isEditingPer100g = false,
 }: EditMacrosProps) {
   const { t } = useTranslation()
+  const { foodUnit } = useUnitPrefs()
   const userToEdit = useSelector(
     (stateSelector: RootState) => stateSelector.userModule.userToEdit
   )
@@ -54,7 +62,7 @@ export function EditMacros({
     (stateSelector: RootState) => stateSelector.userModule.user
   )
 
-  const initialValues = {
+  const storedValues = {
     carbs: getFixedNumber(
       isCustomLog
         ? carbs ?? 0
@@ -80,6 +88,11 @@ export function EditMacros({
             0
     ),
   }
+  const initialValues = {
+    carbs: displayFood(storedValues.carbs, foodUnit),
+    protein: displayFood(storedValues.protein, foodUnit),
+    fats: displayFood(storedValues.fats, foodUnit),
+  }
 
   const macroNameKeys: Record<string, string> = {
     carbs: 'macros.carbs',
@@ -88,9 +101,9 @@ export function EditMacros({
   }
 
   function applyMacros(values: ClockPickerValues) {
-    const nextCarbs = +values.carbs.toFixed(0)
-    const nextProtein = +values.protein.toFixed(0)
-    const nextFats = +values.fats.toFixed(0)
+    const nextCarbs = storeFood(values.carbs, foodUnit)
+    const nextProtein = storeFood(values.protein, foodUnit)
+    const nextFats = storeFood(values.fats, foodUnit)
     const totalCalories =
       calculateProteinCalories(nextProtein) +
       calculateCarbCalories(nextCarbs) +
@@ -183,8 +196,12 @@ export function EditMacros({
           variant='h6'
           className='value'
         >
-          <RollingNumber value={+macroValue.toFixed(0)} />
-          {t('macros.gram')}
+          <RollingNumber
+            value={
+              foodUnit === 'oz' ? +macroValue.toFixed(1) : +macroValue.toFixed(0)
+            }
+          />
+          {foodUnit === 'oz' ? t('macros.oz') : t('macros.gram')}
         </Typography>
       </div>
     )
@@ -197,24 +214,33 @@ export function EditMacros({
           variant='h6'
           className='per100g-label bold-header'
         >
-          {t('macros.per100g')}
+          {foodUnit === 'oz' ? t('macros.per100oz') : t('macros.per100g')}
         </Typography>
       )}
       <ClockPicker
         columns={[
           {
             name: 'carbs',
-            values: getArrayOfNumbers(0, CARBS_LIMIT) as number[],
+            values:
+              foodUnit === 'oz'
+                ? tenthValues(0, foodPickerRange(0, CARBS_LIMIT, foodUnit).max)
+                : (getArrayOfNumbers(0, CARBS_LIMIT) as number[]),
             label: getLabel('carbs'),
           },
           {
             name: 'protein',
-            values: getArrayOfNumbers(0, PROTEIN_LIMIT) as number[],
+            values:
+              foodUnit === 'oz'
+                ? tenthValues(0, foodPickerRange(0, PROTEIN_LIMIT, foodUnit).max)
+                : (getArrayOfNumbers(0, PROTEIN_LIMIT) as number[]),
             label: getLabel('protein'),
           },
           {
             name: 'fats',
-            values: getArrayOfNumbers(0, FATS_LIMIT) as number[],
+            values:
+              foodUnit === 'oz'
+                ? tenthValues(0, foodPickerRange(0, FATS_LIMIT, foodUnit).max)
+                : (getArrayOfNumbers(0, FATS_LIMIT) as number[]),
             label: getLabel('fats'),
           },
         ]}

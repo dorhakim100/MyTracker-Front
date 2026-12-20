@@ -33,6 +33,8 @@ import {
   pickBestSet,
 } from '../../services/set/set.helpers'
 import { countsInVolume, setTypeOf } from '../../services/set/set-type'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayWeight } from '../../services/units/units.service'
 
 function Row(props: {
   sets: (Set & { exerciseId: string })[]
@@ -53,6 +55,8 @@ function Row(props: {
     ownerUserId,
   } = props
   const { t } = useTranslation()
+  const { weightUnit } = useUnitPrefs()
+  const weightLabel = t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg')
   const [open, setOpen] = React.useState(false)
   const showRpe = useShowRpe()
   const prefs = useSelector(
@@ -101,7 +105,9 @@ function Row(props: {
             variant='body2'
             className='bold-header'
           >
-            {bestSet?.weight.actual} {t('weight.kg')}
+            {bestSet?.weight.actual != null
+              ? `${displayWeight(bestSet.weight.actual, weightUnit)} ${weightLabel}`
+              : ''}
           </Typography>
         </TableCell>
         <TableCell
@@ -222,7 +228,8 @@ function Row(props: {
                           align='center'
                           sx={{ width: '22%' }}
                         >
-                          {set.weight.actual} {t('weight.kg')}
+                          {displayWeight(set.weight.actual || 0, weightUnit)}{' '}
+                          {weightLabel}
                         </TableCell>
                         <TableCell
                           align='center'

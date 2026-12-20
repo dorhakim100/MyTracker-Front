@@ -94,7 +94,6 @@ export function UserSettings({ person }: UserSettingsProps) {
       }
     }
   }
-
   return (
     <div className="user-settings-container">
       <CustomTabPanel

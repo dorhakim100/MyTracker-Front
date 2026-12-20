@@ -28,9 +28,12 @@
   .workouts-header {
     // display: flex;
     display: grid;
+    // grid-template-columns: auto 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
     // justify-content: space-between;
     // align-items: center;
+    justify-items: center;
 
     margin-top: 0.8rem;
 

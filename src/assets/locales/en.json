@@ -31,9 +31,11 @@
     "total": "Total",
     "editMacrosButton": "Edit Macros",
     "gram": "g",
+    "oz": "oz",
     "ml": "ml",
     "outOf": "Out of",
     "per100g": "Edit Macros Per 100g",
+    "per100oz": "Edit Macros Per 3.5oz",
     "dayProgress": "Day progress",
     "beyondMacros": "Beyond daily macros",
     "beyondCalories": "Beyond calories"
@@ -46,7 +48,8 @@
     "floors": "Floors"
   },
   "distance": {
-    "km": "km"
+    "km": "km",
+    "mi": "mi"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -170,6 +173,7 @@
     "favoriteItems": "Favorite Items",
     "editSortBy": "Edit Sort by",
     "per100g": "100g",
+    "per100oz": "3.5oz",
     "per100ml": "100ml",
     "perServing": "serving",
     "for": "for",
@@ -209,7 +213,7 @@
     "workouts": "Workouts",
     "addNewRoutine": "New Routine",
     "myTrainees": "My Trainees",
-    "startEmptyWorkout": "Start Empty Workout",
+    "startEmptyWorkout": "Empty Workout",
     "noWorkoutsFound": "No workouts found",
     "workoutByDate": "Workout by date",
     "noWorkoutSessionThisDay": "No workout session this day",
@@ -339,6 +343,7 @@
   "weight": {
     "updateWeight": "Update Weight",
     "kg": "kg",
+    "lbs": "lbs",
     "settings": "Settings",
     "displayWeeklyAverage": "Display Weekly Average",
     "displayWeightChange": "Display Weight Change",
@@ -406,7 +411,10 @@
     "accordionHealth": "Health",
     "accordionPreferences": "Preferences",
     "cm": "cm",
-    "kg": "kg"
+    "ft": "ft",
+    "in": "in",
+    "kg": "kg",
+    "lbs": "lbs"
   },
   "trainer": {
     "addTrainee": "Add Trainee",

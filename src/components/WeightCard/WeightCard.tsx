@@ -26,11 +26,14 @@ import Lottie from 'lottie-react'
 import { healthService } from '../../services/health/health.service'
 import TimelineIcon from '@mui/icons-material/Timeline'
 import CustomSkeleton from '../../CustomMui/CustomSkeleton/CustomSkeleton'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayWeight } from '../../services/units/units.service'
 
 const DEFAULT_WEIGHT = 60
 
 export function WeightCard() {
   const { t } = useTranslation()
+  const { weightUnit } = useUnitPrefs()
   const isNative = useSelector(
     (storeState: RootState) => storeState.systemModule.isNative
   )
@@ -134,7 +137,9 @@ export function WeightCard() {
   }
 
   const renderWeight = () => {
-    const weight = selectedDay?.weight?.kg
+    const stored = selectedDay?.weight?.kg
+    const weight =
+      typeof stored === 'number' ? displayWeight(stored, weightUnit) : stored
 
     if (isLoadingWeight) {
       return (
@@ -153,7 +158,9 @@ export function WeightCard() {
         className='weight-text has-value'
       >
         {weight}
-        <span className='weight-text-kg'>{t('weight.kg')}</span>
+        <span className='weight-text-kg'>
+          {t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg')}
+        </span>
       </Typography>
     ) : (
       <Typography
@@ -224,7 +231,9 @@ export function WeightCard() {
             onClose={onClose}
           />
         }
-        title={t('weight.updateWeight')}
+        title={`${t('weight.updateWeight')} (${t(
+          weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg'
+        )})`}
       />
       {user && (
         <SlideDialog

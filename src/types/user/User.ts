@@ -30,6 +30,10 @@ export interface User {
   isFixedMenu?: boolean
   isRpeRir?: boolean
   isWorkoutsPublic?: boolean
+  weightUnit?: 'kg' | 'lbs'
+  heightUnit?: 'cm' | 'ft'
+  foodUnit?: 'g' | 'oz'
+  distanceUnit?: 'km' | 'mi'
   activeWorkoutsCount?: number
   streaks?: UserStreaks
 }
@@ -55,7 +59,16 @@ export interface UserStreaks {
 }
 
 export type UserSettings = Partial<
-  Pick<User, 'isFixedMenu' | 'isRpeRir' | 'isWorkoutsPublic'>
+  Pick<
+    User,
+    | 'isFixedMenu'
+    | 'isRpeRir'
+    | 'isWorkoutsPublic'
+    | 'weightUnit'
+    | 'heightUnit'
+    | 'foodUnit'
+    | 'distanceUnit'
+  >
 >
 
 export interface UserDetails {

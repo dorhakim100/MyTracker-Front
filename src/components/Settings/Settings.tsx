@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import Divider from '@mui/material/Divider'
@@ -21,6 +21,16 @@ import {
   type ColorMode,
 } from '../../types/system/Prefs'
 import type { User } from '../../types/user/User'
+import {
+  toDistanceUnit,
+  toFoodUnit,
+  toHeightUnit,
+  toWeightUnit,
+  type DistanceUnit,
+  type FoodUnit,
+  type HeightUnit,
+  type WeightUnit,
+} from '../../services/units/units.service'
 import FontDownloadIcon from '@mui/icons-material/FontDownload'
 import FormatColorFillIcon from '@mui/icons-material/FormatColorFill'
 import LanguageIcon from '@mui/icons-material/Language'
@@ -49,9 +59,14 @@ export type SettingsDraft = {
   isFixedMenu: boolean
   isRpeRir: boolean
   isWorkoutsPublic: boolean
+  weightUnit: WeightUnit
+  heightUnit: HeightUnit
+  foodUnit: FoodUnit
+  distanceUnit: DistanceUnit
 }
 
-type SettingsFlag = keyof SettingsDraft
+type SettingsFlag = 'isFixedMenu' | 'isRpeRir' | 'isWorkoutsPublic'
+type SettingsUnitKey = 'weightUnit' | 'heightUnit' | 'foodUnit' | 'distanceUnit'
 
 export type SettingsSection = 'all' | 'system' | 'preferences'
 
@@ -73,7 +88,6 @@ export function Settings({
   const { t, i18n } = useTranslation(settingsNs)
   const { t: tCommon } = useTranslation()
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
-  const pendingFlag = useRef<SettingsFlag | null>(null)
   const [loadingFlag, setLoadingFlag] = useState<SettingsFlag | null>(null)
 
   const MODE_OPTIONS = [
@@ -112,15 +126,13 @@ export function Settings({
       onDraftChange({ ...draft, [key]: !current })
       return
     }
-    if (!person?._id || pendingFlag.current) return
-    pendingFlag.current = key
+    if (!person?._id) return
     setLoadingFlag(key)
     try {
       await updateUserSettings(person._id, { [key]: !current })
     } catch {
       showErrorMsg(tCommon('messages.error.updateUser'))
     } finally {
-      pendingFlag.current = null
       setLoadingFlag(null)
     }
   }
@@ -130,6 +142,31 @@ export function Settings({
   const publicOn = draft
     ? draft.isWorkoutsPublic
     : person?.isWorkoutsPublic !== false
+  const weightUnit = draft
+    ? toWeightUnit(draft.weightUnit)
+    : toWeightUnit(person?.weightUnit)
+  const heightUnit = draft
+    ? toHeightUnit(draft.heightUnit)
+    : toHeightUnit(person?.heightUnit)
+  const foodUnit = draft
+    ? toFoodUnit(draft.foodUnit)
+    : toFoodUnit(person?.foodUnit)
+  const distanceUnit = draft
+    ? toDistanceUnit(draft.distanceUnit)
+    : toDistanceUnit(person?.distanceUnit)
+
+  async function onChangeUnit(key: SettingsUnitKey, next: string) {
+    if (draft && onDraftChange) {
+      onDraftChange({ ...draft, [key]: next })
+      return
+    }
+    if (!person?._id) return
+    try {
+      await updateUserSettings(person._id, { [key]: next })
+    } catch {
+      showErrorMsg(tCommon('messages.error.updateUser'))
+    }
+  }
 
   const mode = prefs.colorMode || (prefs.isDarkMode ? 'dark' : 'light')
   const showSystem = section === 'all' || section === 'system'
@@ -140,8 +177,8 @@ export function Settings({
     <div className={`settings-container ${dense ? 'dense' : ''}`}>
       {showPreferences && (
         <>
-          <div className='health-settings-container'>
-            <MonitorHeartIcon className='settings-row-icon' />
+          <div className="health-settings-container">
+            <MonitorHeartIcon className="settings-row-icon" />
             <HealthSetting />
           </div>
           {showSystem && <Divider className={dividerClass} />}
@@ -149,25 +186,25 @@ export function Settings({
       )}
       {showSystem && (
         <>
-          <div className='settings-row settings-row-stack'>
-            <div className='title-container'>
-              <Brightness4Icon className='settings-row-icon' />
-              <span className='settings-row-label'>{t('mode')}</span>
+          <div className="settings-row settings-row-stack">
+            <div className="title-container">
+              <Brightness4Icon className="settings-row-icon" />
+              <span className="settings-row-label">{t('mode')}</span>
             </div>
             <CustomToggle
               value={mode}
-              variant='segment'
+              variant="segment"
               ariaLabel={t('mode')}
-              className='settings-mode-toggle'
+              className="settings-mode-toggle"
               onChange={onChangeMode}
               options={MODE_OPTIONS}
             />
           </div>
           <Divider className={dividerClass} />
-          <div className='settings-row'>
-            <div className='title-container'>
-              <LanguageIcon className='settings-row-icon' />
-              <span className='settings-row-label'>{t('language')}</span>
+          <div className="settings-row">
+            <div className="title-container">
+              <LanguageIcon className="settings-row-icon" />
+              <span className="settings-row-label">{t('language')}</span>
             </div>
             <CustomSelect
               label={t('language')}
@@ -179,10 +216,10 @@ export function Settings({
             />
           </div>
           <Divider className={dividerClass} />
-          <div className='settings-row'>
-            <div className='title-container'>
-              <FontDownloadIcon className='settings-row-icon' />
-              <span className='settings-row-label'>{t('font')}</span>
+          <div className="settings-row">
+            <div className="title-container">
+              <FontDownloadIcon className="settings-row-icon" />
+              <span className="settings-row-label">{t('font')}</span>
             </div>
             <CustomSelect
               label={t('font')}
@@ -194,10 +231,10 @@ export function Settings({
             />
           </div>
           <Divider className={dividerClass} />
-          <div className='settings-row'>
-            <div className='title-container'>
-              <FormatColorFillIcon className='settings-row-icon' />
-              <span className='settings-row-label'>{t('favoriteColor')}</span>
+          <div className="settings-row">
+            <div className="title-container">
+              <FormatColorFillIcon className="settings-row-icon" />
+              <span className="settings-row-label">{t('favoriteColor')}</span>
             </div>
             <CustomSelect
               label={t('favoriteColor')}
@@ -214,8 +251,74 @@ export function Settings({
       {showPreferences && (
         <>
           {!showSystem && <Divider className={dividerClass} />}
-          <div className='settings-row'>
-            <span className='settings-row-label'>
+          <div className="metrics-settings-container">
+            <div className="settings-row settings-row-stack">
+              <span className="settings-row-label">{t('weightUnit')}</span>
+              <CustomToggle
+                value={weightUnit}
+                variant="segment"
+                tone="natural"
+                ariaLabel={t('weightUnit')}
+                className="settings-mode-toggle"
+                onChange={(next) => onChangeUnit('weightUnit', next)}
+                options={[
+                  { value: 'kg', label: tCommon('weight.kg') },
+                  { value: 'lbs', label: tCommon('weight.lbs') },
+                ]}
+              />
+            </div>
+            {/* <Divider className={dividerClass} /> */}
+            <div className="settings-row settings-row-stack">
+              <span className="settings-row-label">{t('heightUnit')}</span>
+              <CustomToggle
+                value={heightUnit}
+                variant="segment"
+                tone="natural"
+                ariaLabel={t('heightUnit')}
+                className="settings-mode-toggle"
+                onChange={(next) => onChangeUnit('heightUnit', next)}
+                options={[
+                  { value: 'cm', label: tCommon('user.cm') },
+                  { value: 'ft', label: tCommon('user.ft') },
+                ]}
+              />
+            </div>
+            {/* <Divider className={dividerClass} /> */}
+            <div className="settings-row settings-row-stack">
+              <span className="settings-row-label">{t('foodUnit')}</span>
+              <CustomToggle
+                value={foodUnit}
+                variant="segment"
+                tone="natural"
+                ariaLabel={t('foodUnit')}
+                className="settings-mode-toggle"
+                onChange={(next) => onChangeUnit('foodUnit', next)}
+                options={[
+                  { value: 'g', label: tCommon('macros.gram') },
+                  { value: 'oz', label: tCommon('macros.oz') },
+                ]}
+              />
+            </div>
+            {/* <Divider className={dividerClass} /> */}
+            <div className="settings-row settings-row-stack">
+              <span className="settings-row-label">{t('distanceUnit')}</span>
+              <CustomToggle
+                value={distanceUnit}
+                variant="segment"
+                tone="natural"
+                ariaLabel={t('distanceUnit')}
+                className="settings-mode-toggle"
+                onChange={(next) => onChangeUnit('distanceUnit', next)}
+                options={[
+                  { value: 'km', label: tCommon('distance.km') },
+                  { value: 'mi', label: tCommon('distance.mi') },
+                ]}
+              />
+            </div>
+          </div>
+          <Divider className={dividerClass} />
+          <div className="settings-row">
+            <span className="settings-row-label">
               <InfoHint
                 title={t('fixedMenuInfoTitle')}
                 description={t('fixedMenuInfo')}
@@ -231,8 +334,8 @@ export function Settings({
             />
           </div>
           <Divider className={dividerClass} />
-          <div className='settings-row'>
-            <span className='settings-row-label'>
+          <div className="settings-row">
+            <span className="settings-row-label">
               <InfoHint
                 title={t('rpeInfoTitle')}
                 description={t('rpeInfo')}
@@ -248,8 +351,8 @@ export function Settings({
             />
           </div>
           <Divider className={dividerClass} />
-          <div className='settings-row'>
-            <span className='settings-row-label'>
+          <div className="settings-row">
+            <span className="settings-row-label">
               <InfoHint
                 title={t('publicWorkoutsInfoTitle')}
                 description={t('publicWorkoutsInfo')}

@@ -12,6 +12,8 @@ import { RootState } from '../../store/store'
 import { useShowRpe } from '../../hooks/useShowRpe'
 import { capitalizeFirstLetter } from '../../services/util.service'
 import './styles/ReorderSets.scss'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayWeight } from '../../services/units/units.service'
 
 interface ReorderSetsProps {
   exercise: Exercise
@@ -27,6 +29,7 @@ export function ReorderSets({
   onReorder,
 }: ReorderSetsProps) {
   const { t } = useTranslation()
+  const { weightUnit } = useUnitPrefs()
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
@@ -85,9 +88,9 @@ export function ReorderSets({
                 key: 'weight',
                 type: 'number',
               }}
-              value={set.weight?.[side] || 0}
+              value={displayWeight(set.weight?.[side] || 0, weightUnit)}
               minWidth={90}
-              afterString={t('weight.kg')}
+              afterString={t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg')}
             />
             {showRpe && (
               <PickerSelect

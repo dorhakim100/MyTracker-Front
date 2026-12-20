@@ -28,6 +28,11 @@ import { Progress } from './Progress/Progress'
 import { ExerciseViewBy, isVolumeView } from '../../services/set/set.helpers'
 import { exerciseDetailsNs } from './locals'
 import { getExerciseBodyParts } from '../../assets/config/body-parts'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import {
+  convertSeries,
+  displayWeight,
+} from '../../services/units/units.service'
 
 const VIEW_BY_VALUES: ExerciseViewBy[] = [
   'weight',
@@ -78,6 +83,7 @@ export function ExerciseDetails({
 }: ExerciseDetailsProps) {
   const { t } = useTranslation()
   const { t: tDetails } = useTranslation(exerciseDetailsNs)
+  const { weightUnit } = useUnitPrefs()
   const watchedRole = useChatRole()
   const role = chatRole ?? watchedRole
 
@@ -161,15 +167,27 @@ export function ExerciseDetails({
       datasets: [
         {
           label,
-          data: chartSeries.data,
+          data:
+            viewBy === 'reps'
+              ? chartSeries.data
+              : convertSeries(chartSeries.data, (kg) =>
+                  displayWeight(kg, weightUnit)
+                ),
           borderColor,
           tension: 0.3,
         },
       ],
     }
 
-    return { data, secondaryData: chartSeries.secondary }
-  }, [chartSeries, viewBy, prefs.favoriteColor, t, tDetails])
+    const secondaryData =
+      viewBy === 'reps'
+        ? convertSeries(chartSeries.secondary, (kg) =>
+            displayWeight(kg, weightUnit)
+          )
+        : chartSeries.secondary
+
+    return { data, secondaryData }
+  }, [chartSeries, viewBy, prefs.favoriteColor, t, tDetails, weightUnit])
 
   useEffect(() => {
     let cancelled = false
@@ -330,7 +348,7 @@ export function ExerciseDetails({
             dailyVolume: tDetails('dailyVolume'),
             weeklyVolume: tDetails('weeklyVolume'),
             pastSessions: t('exercise.pastSessions'),
-            kg: t('weight.kg'),
+            kg: t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg'),
             sets: tDetails('sets'),
           }}
         />

@@ -5,6 +5,7 @@ import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
 import LinearProgress from '@mui/material/LinearProgress'
 import Divider from '@mui/material/Divider'
+import CircularProgress from '@mui/material/CircularProgress'
 import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt'
 
 import { RootState } from '../../store/store'
@@ -24,6 +25,7 @@ interface CustomStepperProps<TStage extends string = string> {
   getIsNextDisabled?: (stage: TStage) => boolean
   getIsPreviousDisabled?: (stage: TStage) => boolean
   onFinish?: () => void
+  isFinishing?: boolean
   finishText?: string
   previousText?: string
   nextText?: string
@@ -45,6 +47,7 @@ export function CustomStepper<TStage extends string = string>({
   getIsNextDisabled,
   getIsPreviousDisabled,
   onFinish,
+  isFinishing = false,
   finishText = 'Save',
   previousText = 'Previous',
   nextText = 'Next',
@@ -169,8 +172,20 @@ export function CustomStepper<TStage extends string = string>({
               text={finishText}
               onClick={onFinish}
               fullWidth
-              icon={<ArrowRightAltIcon />}
-              disabled={!!getIsNextDisabled && getIsNextDisabled(activeStage)}
+              icon={
+                isFinishing ? (
+                  <CircularProgress
+                    size={16}
+                    color='inherit'
+                  />
+                ) : (
+                  <ArrowRightAltIcon />
+                )
+              }
+              disabled={
+                isFinishing ||
+                (!!getIsNextDisabled && getIsNextDisabled(activeStage))
+              }
             />
           ) : (
             <CustomButton

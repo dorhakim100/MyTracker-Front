@@ -23,6 +23,8 @@ import { CustomButton } from '../../../CustomMui/CustomButton/CustomButton'
 import { ChatUnreadBadge } from '../../../CustomMui/ChatUnreadBadge/ChatUnreadBadge'
 import { exerciseChatNs } from '../../ExerciseChatDialog/locals'
 import { routineExerciseCardNs } from './locals'
+import { useUnitPrefs } from '../../../hooks/useUnitPrefs'
+import { displayWeight } from '../../../services/units/units.service'
 // import { Divider } from '@mui/material'
 // import { useSelector } from 'react-redux'
 // import { RootState } from '../../../store/store'
@@ -76,7 +78,8 @@ export function RoutineExerciseCard({
   const { t } = useTranslation(routineExerciseCardNs)
   const { t: tChat } = useTranslation(exerciseChatNs)
   const usesRpe = Boolean(sets[0]?.rpe)
-  const kg = t('kg')
+  const { weightUnit } = useUnitPrefs()
+  const kg = t(weightUnit === 'lbs' ? 'lbs' : 'kg')
   const expectedSets = setsForSide(sets, 'expected')
   const actualSets = setsForSide(sets, 'actual')
 
@@ -181,7 +184,12 @@ export function RoutineExerciseCard({
                         />
                       </TableCell>
                       <TableCell>
-                        {formatNumber(set.weight?.expected, kg)}
+                        {formatNumber(
+                          typeof set.weight?.expected === 'number'
+                            ? displayWeight(set.weight.expected, weightUnit)
+                            : undefined,
+                          kg
+                        )}
                       </TableCell>
                       <TableCell>{formatNumber(set.reps?.expected)}</TableCell>
                       {showRpe && (
@@ -220,7 +228,12 @@ export function RoutineExerciseCard({
                         />
                       </TableCell>
                       <TableCell>
-                        {formatNumber(set.weight?.actual, kg)}
+                        {formatNumber(
+                          typeof set.weight?.actual === 'number'
+                            ? displayWeight(set.weight.actual, weightUnit)
+                            : undefined,
+                          kg
+                        )}
                       </TableCell>
                       <TableCell>{formatNumber(set.reps?.actual)}</TableCell>
                       {showRpe && (

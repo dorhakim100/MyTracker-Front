@@ -6,5 +6,7 @@
   "height": "Height",
   "weight": "Weight",
   "cm": "cm",
-  "kg": "kg"
+  "ft": "ft",
+  "kg": "kg",
+  "lbs": "lbs"
 }

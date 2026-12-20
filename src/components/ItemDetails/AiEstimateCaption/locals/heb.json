@@ -1,5 +1,7 @@
 {
   "aiCalculated": "חישוב AI",
   "gramsRange": "{{min}}–{{max}} גרם",
-  "per100g": "ל־100 גרם"
+  "ozRange": "{{min}}–{{max}} אונ׳",
+  "per100g": "ל־100 גרם",
+  "per100oz": "ל־3.5 אונ׳"
 }

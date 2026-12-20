@@ -26,19 +26,19 @@ import { LegalLinks } from '../../components/LegalLinks/LegalLinks'
 export function UserDetails() {
   const { t } = useTranslation()
   const prefs = useSelector(
-    (storeState: RootState) => storeState.systemModule.prefs
+    (storeState: RootState) => storeState.systemModule.prefs,
   )
 
   const user = useSelector(
-    (storeState: RootState) => storeState.userModule.user
+    (storeState: RootState) => storeState.userModule.user,
   )
 
   const isDashboard = useSelector(
-    (storeState: RootState) => storeState.systemModule.isDashboard
+    (storeState: RootState) => storeState.systemModule.isDashboard,
   )
 
   const traineeUser = useSelector(
-    (storeState: RootState) => storeState.userModule.traineeUser
+    (storeState: RootState) => storeState.userModule.traineeUser,
   )
 
   const timer = useSelector((state: RootState) => state.workoutModule.timer)
@@ -49,61 +49,31 @@ export function UserDetails() {
     {
       title: t('user.accordionGoals'),
       cmp: <GoalsCard />,
-      icon: (
-        <CustomIcon
-          name='goals'
-          size='m'
-          variant='subtle'
-        />
-      ),
+      icon: <CustomIcon name="goals" size="m" variant="subtle" />,
       key: 'goals',
     },
     {
       title: t('user.accordionMeals'),
       cmp: <MealsCard />,
-      icon: (
-        <CustomIcon
-          name='meals'
-          size='m'
-          variant='subtle'
-        />
-      ),
+      icon: <CustomIcon name="meals" size="m" variant="subtle" />,
       key: 'meals',
     },
     {
       title: t('user.accordionFavoriteItems'),
       cmp: <FavoriteItemsCard />,
-      icon: (
-        <CustomIcon
-          name='favorites'
-          size='m'
-          variant='subtle'
-        />
-      ),
+      icon: <CustomIcon name="favorites" size="m" variant="subtle" />,
       key: 'favorite-items',
     },
     {
       title: t('user.accordionBmrCalculator'),
       cmp: <BmrCard sentUser={traineeUser || user || undefined} />,
-      icon: (
-        <CustomIcon
-          name='bmr'
-          size='m'
-          variant='subtle'
-        />
-      ),
+      icon: <CustomIcon name="bmr" size="m" variant="subtle" />,
       key: 'bmr-calculator',
     },
     {
       title: t('user.accordionHealth'),
       cmp: <StepsGoalCard />,
-      icon: (
-        <CustomIcon
-          name='health'
-          size='m'
-          variant='subtle'
-        />
-      ),
+      icon: <CustomIcon name="health" size="m" variant="subtle" />,
       key: 'health',
     },
   ].filter(Boolean) as {
@@ -131,7 +101,7 @@ export function UserDetails() {
       <UserPageBar userToDisplay={traineeUser || user || undefined} />
 
       {isDashboard && (
-        <div className='weight-chart-container'>
+        <div className="weight-chart-container">
           <WeightChart
             sentUser={viewedUser || undefined}
             onOpenStatistics={
@@ -143,7 +113,7 @@ export function UserDetails() {
       {isDashboard && <BmrCard sentUser={traineeUser || user || undefined} />}
 
       {!isDashboard && (
-        <div className='content-container'>
+        <div className="content-container">
           {/* <StatsCarousel
             items={statsCarouselItems}
             showSkeleton={!user}
@@ -174,7 +144,7 @@ export function UserDetails() {
         <SlideDialog
           open={statisticsOpen}
           onClose={() => setStatisticsOpen(false)}
-          type='full'
+          type="full"
           title={t('weight.statistics')}
           component={<WeightStatistics user={viewedUser} />}
         />

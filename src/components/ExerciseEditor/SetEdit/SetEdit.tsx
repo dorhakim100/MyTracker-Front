@@ -18,6 +18,12 @@ import { SetType } from '../../../types/exercise/SetType'
 import { SetTypeSheet } from '../SetTypeSheet/SetTypeSheet'
 import { setTypeSheetNs } from '../SetTypeSheet/locals'
 import { setEditNs } from './locals'
+import { useUnitPrefs } from '../../../hooks/useUnitPrefs'
+import {
+  displayWeight,
+  storeWeight,
+  weightPickerRange,
+} from '../../../services/units/units.service'
 
 export type SetEditTab = 'type' | 'reps' | 'weight' | 'effort'
 export type SetEditMetric = 'reps' | 'weight' | 'rpe' | 'rir'
@@ -85,6 +91,7 @@ export function SetEdit({
 }: SetEditProps) {
   const { t } = useTranslation()
   const { t: tEdit } = useTranslation(setEditNs)
+  const { weightUnit } = useUnitPrefs()
   const { t: tType } = useTranslation(setTypeSheetNs)
   const [tab, setTab] = useState<SetEditTab>(initialTab)
   const [restOpen, setRestOpen] = useState(false)
@@ -131,23 +138,23 @@ export function SetEdit({
       value: tab,
       onChange: onTabChange,
     }),
-    [onTabChange, tab, tabOptions],
+    [onTabChange, tab, tabOptions]
   )
 
   useSlideDialogTabs(dialogTabs)
 
   const shownSets = sets.map((item, index) =>
-    index === set.index ? set : item,
+    index === set.index ? set : item
   )
   const restingTime = restOf(set, exerciseRest) || DEFAULT_RESTING_TIME
   const metric = tabMetric(tab, set)
 
   return (
-    <div className="set-edit-container">
+    <div className='set-edit-container'>
       <CustomTabPanel
         value={tab}
         options={tabOptions}
-        className="slide-dialog-tab-panel"
+        className='slide-dialog-tab-panel'
       >
         {tab === 'type' && (
           <SetTypeSheet
@@ -162,9 +169,24 @@ export function SetEdit({
           <ValuePicker
             key={`${set.index}-${metric}`}
             metric={metric}
-            value={metricValue(set, metric)}
-            onPreview={(value) => onPreviewValue(metric, value)}
-            onChange={(value) => onValueChange(metric, value)}
+            value={
+              metric === 'weight'
+                ? displayWeight(metricValue(set, metric), weightUnit)
+                : metricValue(set, metric)
+            }
+            weightUnit={weightUnit}
+            onPreview={(value) =>
+              onPreviewValue(
+                metric,
+                metric === 'weight' ? storeWeight(value, weightUnit) : value
+              )
+            }
+            onChange={(value) =>
+              onValueChange(
+                metric,
+                metric === 'weight' ? storeWeight(value, weightUnit) : value
+              )
+            }
             onDismiss={onDismiss}
             onCancel={onCancel}
           />
@@ -172,7 +194,7 @@ export function SetEdit({
       </CustomTabPanel>
       <SlideDialog
         title={t('exercise.editRestingTime')}
-        type="half"
+        type='half'
         open={restOpen}
         onClose={() => setRestOpen(false)}
         component={
@@ -190,6 +212,7 @@ export function SetEdit({
 function ValuePicker({
   metric,
   value,
+  weightUnit,
   onPreview,
   onChange,
   onDismiss,
@@ -197,11 +220,18 @@ function ValuePicker({
 }: {
   metric: SetEditMetric
   value: number
+  weightUnit: 'kg' | 'lbs'
   onPreview: (value: number) => void
   onChange: (value: number) => void
   onDismiss: () => void
   onCancel: () => void
 }) {
+  const { t } = useTranslation()
+  const weightRange = weightPickerRange(
+    pickerMinMaxValues.weight.min,
+    pickerMinMaxValues.weight.max,
+    weightUnit
+  )
   const first = useRef(true)
   const skip = useRef(false)
 
@@ -220,6 +250,13 @@ function ValuePicker({
   return (
     <ClockPicker
       value={value}
+      header={
+        metric === 'weight'
+          ? `${t('exercise.weight')} (${t(
+              weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg'
+            )})`
+          : undefined
+      }
       onChange={(_, next) => {
         onChange(next)
         onDismiss()
@@ -232,8 +269,12 @@ function ValuePicker({
       onValuesChange={onValuesChange}
       isAfterValue={metric === 'rpe' || metric === 'weight'}
       buttonsValues={pickerButtonsValues[metric]}
-      minValue={pickerMinMaxValues[metric].min}
-      maxValue={pickerMinMaxValues[metric].max}
+      minValue={
+        metric === 'weight' ? weightRange.min : pickerMinMaxValues[metric].min
+      }
+      maxValue={
+        metric === 'weight' ? weightRange.max : pickerMinMaxValues[metric].max
+      }
     />
   )
 }

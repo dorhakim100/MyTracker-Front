@@ -33,6 +33,8 @@ import { itemService } from '../../services/item/item.service'
 import { itemNameService } from '../../services/item/item-name.service'
 import { getItemUnit } from '../../services/item/item-unit.service'
 import { servingsFromGrams, toPer100gMacros } from '../../types/aiLog/AiLog'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayFood } from '../../services/units/units.service'
 import { replaceItemKeepingPortion } from '../../services/aiLog/aiLog.mapper'
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
 import { editMealNs } from './locals'
@@ -46,6 +48,7 @@ interface EditMealProps {
 
 export function EditMeal({ selectedMeal, saveMeal }: EditMealProps) {
   const { t, i18n } = useTranslation()
+  const { foodUnit } = useUnitPrefs()
   const { t: tMeal } = useTranslation(editMealNs)
   const stagesTitles = [t('meals.mealName'), t('meals.items')]
   const user = useSelector(
@@ -241,9 +244,11 @@ export function EditMeal({ selectedMeal, saveMeal }: EditMealProps) {
               renderSecondaryText={(item) => {
                 if (item.source === searchTypes.custom)
                   return `${item.macros?.calories} kcal`
-                return `${(+item.servingSize * +item.numberOfServings).toFixed(
-                  0
-                )}${getItemUnit(item)}`
+                const grams = +item.servingSize * +item.numberOfServings
+                const unit = getItemUnit(item)
+                if (unit === 'ml' || foodUnit !== 'oz')
+                  return `${grams.toFixed(0)}${unit}`
+                return `${displayFood(grams, foodUnit).toFixed(1)}oz`
               }}
               getKey={(item) =>
                 item._id ||

@@ -5,6 +5,7 @@ import { RootState } from '../../store/store.ts'
 import { EditGoal } from '../EditGoal/EditGoal.tsx'
 import { editGoalNs } from '../EditGoal/locals'
 import {
+  optimisticUpdateUser,
   refreshLoggedInUser,
   updateUser,
 } from '../../store/actions/user.actions.ts'
@@ -25,6 +26,10 @@ const emptyPrefs = {
   isFixedMenu: false,
   isRpeRir: false,
   isWorkoutsPublic: true,
+  weightUnit: 'kg' as const,
+  heightUnit: 'cm' as const,
+  foodUnit: 'g' as const,
+  distanceUnit: 'km' as const,
 }
 
 function emptyDraft(userId: string, profile: ProfileDraft): OnboardingDraft {
@@ -69,6 +74,7 @@ export function FirstGoalEdit() {
   )
   const showSteps = healthPermitted && (isNative || googleHealthConnected)
   const [draft, setDraft] = useState<OnboardingDraft | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
     if (!user?._id) return
@@ -79,6 +85,7 @@ export function FirstGoalEdit() {
         saved
           ? {
               ...saved,
+              prefs: { ...emptyPrefs, ...saved.prefs },
               profile: saved.profile || profile,
               stage: saved.stage === 'preferences' && !saved.profile
                 ? 'profile'
@@ -112,7 +119,8 @@ export function FirstGoalEdit() {
   )
 
   async function onFinish(goal: Goal) {
-    if (!user || !draft?.body.gender) return
+    if (!user || !draft?.body.gender || isSaving) return
+    setIsSaving(true)
     try {
       await updateUser({
         ...user,
@@ -135,6 +143,10 @@ export function FirstGoalEdit() {
         isFixedMenu: draft.prefs.isFixedMenu,
         isRpeRir: draft.prefs.isRpeRir,
         isWorkoutsPublic: draft.prefs.isWorkoutsPublic,
+        weightUnit: draft.prefs.weightUnit,
+        heightUnit: draft.prefs.heightUnit,
+        foodUnit: draft.prefs.foodUnit,
+        distanceUnit: draft.prefs.distanceUnit,
       })
       await weightService.save(
         weightService.getEmpty({
@@ -157,6 +169,8 @@ export function FirstGoalEdit() {
       await onboardingDraftService.clear(user._id)
     } catch {
       showErrorMsg(t('messages.error.updateUser'))
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -173,6 +187,7 @@ export function FirstGoalEdit() {
           firstTime
           showSteps={showSteps}
           saveGoal={onFinish}
+          isSaving={isSaving}
           selectedGoal={draft.goal as Goal}
           initialStage={draft.stage}
           body={draft.body}
@@ -190,9 +205,10 @@ export function FirstGoalEdit() {
             )
           }
           draftPrefs={draft.prefs}
-          onDraftPrefsChange={(next) =>
+          onDraftPrefsChange={(next) => {
             setDraft((prev) => (prev ? { ...prev, prefs: next } : prev))
-          }
+            optimisticUpdateUser({ ...user, ...next })
+          }}
           stepsGoal={draft.dailyStepsGoal}
           onStepsGoalChange={(dailyStepsGoal) =>
             setDraft((prev) => (prev ? { ...prev, dailyStepsGoal } : prev))

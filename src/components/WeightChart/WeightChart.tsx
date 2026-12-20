@@ -31,6 +31,12 @@ import { User } from '../../types/user/User'
 import { WeightChangeDisplay } from '../WeightChangeDisplay/WeightChangeDisplay'
 import CustomSkeleton from '../../CustomMui/CustomSkeleton/CustomSkeleton'
 import { RollingNumber } from '../RollingNumber/RollingNumber'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import {
+  convertSeries,
+  displayWeight,
+  storeWeight,
+} from '../../services/units/units.service'
 
 interface WeightChartProps {
   className?: string
@@ -64,9 +70,11 @@ export function WeightChart({
   onOpenStatistics,
 }: WeightChartProps) {
   const { t } = useTranslation()
+  const { weightUnit } = useUnitPrefs()
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
+  const weightLabel = t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg')
 
   const user = useSelector(
     (stateSelector: RootState) => stateSelector.userModule.user
@@ -93,7 +101,9 @@ export function WeightChart({
       datasets: [
         {
           label: t('weight.weight'),
-          data: chart.data,
+          data: convertSeries(chart.data, (kg) =>
+            displayWeight(kg, weightUnit)
+          ),
           borderColor:
             colors[prefs.favoriteColor as keyof typeof colors] ||
             colors.primary,
@@ -101,9 +111,12 @@ export function WeightChart({
         },
       ],
     }
-  }, [chart, t])
+  }, [chart, t, weightUnit])
 
   const movingAverageData = chart.movingAverage
+  const shownMovingAverage = convertSeries(movingAverageData, (kg) =>
+    displayWeight(kg, weightUnit)
+  )
 
   const weeklyChange = useMemo(() => {
     if (selectedIndex == null) return 0
@@ -165,7 +178,7 @@ export function WeightChart({
   ) => {
     estimatedValue = +estimatedValue.toFixed(1)
 
-    let weight = data.datasets[0].data[index]
+    let weight = chart.data[index]
 
     let messageToSet = ''
 
@@ -188,7 +201,7 @@ export function WeightChart({
 
     setStats({
       selectedDate: getFullDate(label),
-      selectedWeight: weight ?? estimatedValue,
+      selectedWeight: weight ?? storeWeight(estimatedValue, weightUnit),
       message: messageToSet || '',
       isGoal: isBaseline || false,
     })
@@ -239,11 +252,11 @@ export function WeightChart({
                 ) : (
                   <>
                     <RollingNumber
-                      value={+stats.selectedWeight}
+                      value={displayWeight(+stats.selectedWeight, weightUnit)}
                       className='weight-value'
                     />
                     {stats.selectedWeight && (
-                      <span className='kg'>{t('weight.kg')}</span>
+                      <span className='kg'>{weightLabel}</span>
                     )}
                   </>
                 )}
@@ -296,13 +309,16 @@ export function WeightChart({
               spanGaps={true}
               selectedIndex={selectedIndex}
               onLineClick={handleLineClick}
-              readoutAfterLabel={t('weight.kg')}
-              baseline={
-                sentUser?.currGoal?.targetWeight || user?.currGoal?.targetWeight
-              }
+              readoutAfterLabel={weightLabel}
+              baseline={displayWeight(
+                sentUser?.currGoal?.targetWeight ||
+                  user?.currGoal?.targetWeight ||
+                  0,
+                weightUnit
+              )}
               baselineLabel={t('weight.goalWeight')}
               isDarkMode={prefs.isDarkMode}
-              secondData={movingAverageData}
+              secondData={shownMovingAverage}
               secondDataLabel={t('weight.weeklyAverage')}
             />
             {chartLoading ? (
@@ -339,8 +355,8 @@ export function WeightChart({
                       variant='caption'
                       className='legend-value'
                     >
-                      {weeklyAverageValue}
-                      <span className='kg'>{t('weight.kg')}</span>
+                      {displayWeight(weeklyAverageValue, weightUnit)}
+                      <span className='kg'>{weightLabel}</span>
                     </Typography>
                   )}
                 </div>

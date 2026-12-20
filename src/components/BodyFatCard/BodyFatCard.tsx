@@ -12,11 +12,14 @@ import { WeightEdit } from '../WeightCard/WeightEdit'
 import type { BodyFatResult } from '../../types/bodyFat/BodyFat'
 import { BodyFatDetails } from '../BodyFatDetails/BodyFatDetails'
 import PercentIcon from '@mui/icons-material/Percent'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayWeight } from '../../services/units/units.service'
 
 const DEFAULT_WEIGHT = 70
 
 export function BodyFatCard() {
   const { t } = useTranslation()
+  const { weightUnit } = useUnitPrefs()
   const prefs = useSelector(
     (storeState: RootState) => storeState.systemModule.prefs
   )
@@ -133,7 +136,9 @@ export function BodyFatCard() {
 
   const getSlideDialogTitle = () => {
     if (slideDialog?.component === 'weight-edit') {
-      return t('bodyFat.editWeight')
+      return `${t('bodyFat.editWeight')} (${t(
+        weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg'
+      )})`
     }
     if (slideDialog?.component === 'body-fat-result') {
       return t('bodyFat.resultTitle')
@@ -189,8 +194,10 @@ export function BodyFatCard() {
 
         <div className='weight-row'>
           <Typography variant='h6' className='weight-value'>
-            {weightKg}
-            <span className='weight-unit'>{t('weight.kg')}</span>
+            {displayWeight(weightKg, weightUnit)}
+            <span className='weight-unit'>
+              {t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg')}
+            </span>
           </Typography>
           <CustomButton
             text={t('bodyFat.editWeight')}

@@ -25,6 +25,8 @@ import { StatCardItem, StatCards } from './StatCards/StatCards'
 import { RoutineCards } from './RoutineCards/RoutineCards'
 import './locals'
 import { capitalizeFirstLetter } from '../../../../../services/util.service'
+import { useUnitPrefs } from '../../../../../hooks/useUnitPrefs'
+import { displayWeight } from '../../../../../services/units/units.service'
 
 const RANGES: DistributionTimeframe[] = ['thisWeek', '7d', '30d', 'year', 'all']
 
@@ -60,6 +62,8 @@ function toExercise(row: DistributionExercise): Exercise {
 
 export function MuscleDistribution({ forUserId }: MuscleDistributionProps) {
   const { t } = useTranslation(muscleDistributionNs)
+  const { weightUnit } = useUnitPrefs()
+  const volumeKey = weightUnit === 'lbs' ? 'lbs' : 'kg'
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
   const [timeframe, setTimeframe] = useState<DistributionTimeframe>('thisWeek')
   const [summary, setSummary] = useState<DistributionSummary | null>(null)
@@ -175,7 +179,9 @@ export function MuscleDistribution({ forUserId }: MuscleDistributionProps) {
       label: t('volume'),
       value: loading
         ? textSkeleton
-        : t('kg', { value: formatAmount(slice?.volume ?? 0) }),
+        : t(volumeKey, {
+            value: formatAmount(displayWeight(slice?.volume ?? 0, weightUnit)),
+          }),
     },
     {
       id: 'sets',
@@ -270,7 +276,9 @@ export function MuscleDistribution({ forUserId }: MuscleDistributionProps) {
             )}
             renderPrimaryText={(item) => capitalizeFirstLetter(item.name)}
             renderSecondaryText={(item) =>
-              `${item.sets} · ${t('kg', { value: formatAmount(item.volume) })}`
+              `${item.sets} · ${t(volumeKey, {
+                value: formatAmount(displayWeight(item.volume, weightUnit)),
+              })}`
             }
             onItemClick={(item) => setExercise(toExercise(item))}
           />

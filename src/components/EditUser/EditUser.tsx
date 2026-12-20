@@ -12,7 +12,14 @@ import { CustomInput } from '../../CustomMui/CustomInput/CustomInput'
 import { CustomButton } from '../../CustomMui/CustomButton/CustomButton'
 import { showErrorMsg, showSuccessMsg } from '../../services/event-bus.service'
 import { CustomDatePicker } from '../../CustomMui/CustomDatePicker/CustomDatePicker'
-import { getArrayOfNumbers } from '../../services/util.service'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import {
+  cmToFeetInches,
+  feetInchesToCm,
+  feetPickerValues,
+  formatHeight,
+  pickerNumbers,
+} from '../../services/units/units.service'
 import { CustomToggle } from '../../CustomMui/CustomToggle/CustomToggle'
 import { PickerSelect } from '../Pickers/PickerSelect'
 import { ClockPicker } from '../Pickers/ClockPicker'
@@ -46,6 +53,7 @@ const DEFAULT_ACTIVITY_LEVEL = 'sedentary'
 
 export function EditUser({ selectedUser, onSave }: EditUserProps) {
   const { t } = useTranslation()
+  const { heightUnit } = useUnitPrefs()
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
@@ -73,8 +81,7 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
     selectedUser?.details?.gender || user?.details?.gender || DEFAULT_GENDER
   )
   const [imgUrl, setImgUrl] = useState<string>(() => {
-    const current =
-      selectedUser?.details?.imgUrl || user?.details?.imgUrl || ''
+    const current = selectedUser?.details?.imgUrl || user?.details?.imgUrl || ''
     return isCustomImgUrl(current) ? current : ''
   })
   const [avatarIcon, setAvatarIcon] = useState<AvatarIcon | undefined>(() => {
@@ -89,10 +96,7 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
   )
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false)
   const [heightPickerOpen, setHeightPickerOpen] = useState(false)
-  const heights = useMemo(
-    () => getArrayOfNumbers(HEIGHT_MIN, HEIGHT_MAX) as number[],
-    []
-  )
+  const heights = useMemo(() => pickerNumbers(HEIGHT_MIN, HEIGHT_MAX), [])
 
   const inputs = [
     {
@@ -248,8 +252,12 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
                   className={`${input.className} ${prefs.favoriteColor}`}
                   openClock={() => setHeightPickerOpen(true)}
                   option={{ label: input.label, key: 'height' }}
-                  value={height}
-                  afterString={t('user.cm')}
+                  value={
+                    heightUnit === 'ft'
+                      ? formatHeight(height, heightUnit)
+                      : height
+                  }
+                  afterString={heightUnit === 'ft' ? undefined : t('user.cm')}
                   minWidth={140}
                 />
               )
@@ -317,18 +325,43 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
       <SlideDialog
         open={heightPickerOpen}
         onClose={() => setHeightPickerOpen(false)}
-        title={t('user.height')}
+        title={`${t('user.height')} (${
+          heightUnit === 'ft' ? t('user.ft') : t('user.cm')
+        })`}
         component={
-          <ClockPicker
-            value={height}
-            onChange={(_, next) => setHeight(Math.round(next))}
-            onClose={() => setHeightPickerOpen(false)}
-            isAfterValue={false}
-            isButtonsVisible={false}
-            valuesToDisplay={heights}
-            minValue={HEIGHT_MIN}
-            maxValue={HEIGHT_MAX}
-          />
+          heightUnit === 'ft' ? (
+            <ClockPicker
+              columns={[
+                {
+                  name: 'feet',
+                  values: feetPickerValues(HEIGHT_MIN, HEIGHT_MAX),
+                  format: (value) => `${value}'`,
+                },
+                {
+                  name: 'inches',
+                  values: pickerNumbers(0, 11),
+                  format: (value) => `${value}"`,
+                },
+              ]}
+              columnValues={cmToFeetInches(height)}
+              onSaveValues={(values) =>
+                setHeight(feetInchesToCm(values.feet, values.inches))
+              }
+              onClose={() => setHeightPickerOpen(false)}
+              isButtonsVisible={false}
+            />
+          ) : (
+            <ClockPicker
+              value={height}
+              onChange={(_, next) => setHeight(Math.round(next))}
+              onClose={() => setHeightPickerOpen(false)}
+              isAfterValue={false}
+              isButtonsVisible={false}
+              valuesToDisplay={heights}
+              minValue={HEIGHT_MIN}
+              maxValue={HEIGHT_MAX}
+            />
+          )
         }
       />
       <CustomAlertDialog

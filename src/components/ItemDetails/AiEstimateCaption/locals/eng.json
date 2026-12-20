@@ -1,5 +1,7 @@
 {
   "aiCalculated": "AI calculated",
   "gramsRange": "{{min}}–{{max}} g",
-  "per100g": "Per 100g"
+  "ozRange": "{{min}}–{{max}} oz",
+  "per100g": "Per 100g",
+  "per100oz": "Per 3.5oz"
 }

@@ -211,34 +211,57 @@ export async function updateUser(userToUpdate: User) {
   }
 }
 
+function patchUserSettings(userId: string, settings: UserSettings) {
+  const { user, traineeUser, trainees } = store.getState().userModule
+
+  if (user?._id === userId) {
+    store.dispatch({
+      type: SET_USER,
+      user: { ...user, ...settings },
+    })
+  }
+
+  if (traineeUser?._id === userId) {
+    setTraineeUser({ ...traineeUser, ...settings })
+  }
+
+  const traineeIdx = trainees.findIndex((trainee) => trainee._id === userId)
+  if (traineeIdx !== -1) {
+    const next = [...trainees]
+    next[traineeIdx] = { ...next[traineeIdx], ...settings }
+    setTrainees(next)
+  }
+}
+
+function currentUserSettings(
+  userId: string,
+  settings: UserSettings
+): UserSettings {
+  const { user, traineeUser, trainees } = store.getState().userModule
+  let source = trainees.find((trainee) => trainee._id === userId)
+  if (traineeUser?._id === userId) source = traineeUser
+  if (user?._id === userId) source = user
+
+  const previous: UserSettings = {}
+  for (const key of Object.keys(settings) as Array<keyof UserSettings>) {
+    previous[key] = source?.[key] as never
+  }
+  return previous
+}
+
 export async function updateUserSettings(
   userId: string,
   settings: UserSettings
 ) {
+  const previous = currentUserSettings(userId, settings)
+  patchUserSettings(userId, settings)
+
   try {
     const saved = await userService.updateSettings(userId, settings)
-    const { user, traineeUser, trainees } = store.getState().userModule
-
-    if (user?._id === userId) {
-      store.dispatch({
-        type: SET_USER,
-        user: { ...user, ...saved },
-      })
-    }
-
-    if (traineeUser?._id === userId) {
-      setTraineeUser({ ...traineeUser, ...saved })
-    }
-
-    const traineeIdx = trainees.findIndex((trainee) => trainee._id === userId)
-    if (traineeIdx !== -1) {
-      const next = [...trainees]
-      next[traineeIdx] = { ...next[traineeIdx], ...saved }
-      setTrainees(next)
-    }
-
+    patchUserSettings(userId, saved)
     return saved
   } catch (err) {
+    patchUserSettings(userId, previous)
     throw err
   }
 }
@@ -365,8 +388,7 @@ export async function setRemembered() {
     const user = {
       ...restored,
       meals:
-        restored.meals?.map((meal: Meal) => mealService.modifyMeal(meal)) ||
-        [],
+        restored.meals?.map((meal: Meal) => mealService.modifyMeal(meal)) || [],
     }
 
     store.dispatch({

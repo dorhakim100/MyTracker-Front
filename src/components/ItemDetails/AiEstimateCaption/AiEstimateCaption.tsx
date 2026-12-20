@@ -6,6 +6,8 @@ import {
 } from '../../../types/aiLog/AiLog'
 import { Macros } from '../../Macros/Macros'
 import { aiEstimateCaptionNs } from './locals'
+import { useUnitPrefs } from '../../../hooks/useUnitPrefs'
+import { displayFood } from '../../../services/units/units.service'
 
 interface AiEstimateCaptionProps {
   estimate: AiLogEstimate
@@ -39,6 +41,7 @@ function sumBand(estimate: AiLogEstimate) {
 
 export function AiEstimateCaption({ estimate }: AiEstimateCaptionProps) {
   const { t } = useTranslation(aiEstimateCaptionNs)
+  const { foodUnit } = useUnitPrefs()
   const first = estimate.items[0]
   const gramsMin =
     estimate.mode === 'meal'
@@ -62,10 +65,15 @@ export function AiEstimateCaption({ estimate }: AiEstimateCaptionProps) {
         variant='body2'
         className='caption-line'
       >
-        {t('gramsRange', {
-          min: gramsMin,
-          max: gramsMax,
-        })}
+        {foodUnit === 'oz'
+          ? t('ozRange', {
+              min: displayFood(gramsMin, foodUnit),
+              max: displayFood(gramsMax, foodUnit),
+            })
+          : t('gramsRange', {
+              min: gramsMin,
+              max: gramsMax,
+            })}
       </Typography>
       <Macros
         className='macros-range'
@@ -82,7 +90,7 @@ export function AiEstimateCaption({ estimate }: AiEstimateCaptionProps) {
             variant='body2'
             className='caption-line'
           >
-            {t('per100g')}
+            {foodUnit === 'oz' ? t('per100oz') : t('per100g')}
           </Typography>
           <Macros
             className='macros-range'

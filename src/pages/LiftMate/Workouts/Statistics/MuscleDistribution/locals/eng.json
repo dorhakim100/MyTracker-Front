@@ -10,6 +10,7 @@
   "weight": "Weight",
   "sets": "Sets",
   "kg": "{{value}} kg",
+  "lbs": "{{value}} lbs",
   "loadFailed": "Could not load muscle distribution",
   "loadWorkoutFailed": "Could not open this routine",
   "chest": "Chest",

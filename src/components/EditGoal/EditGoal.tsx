@@ -60,9 +60,11 @@ import type { OnboardingBody } from '../../services/onboarding/onboarding-draft.
 import { editGoalNs } from './locals'
 import './locals'
 import { EditIcon } from '../EditIcon/EditIcon'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
 interface EditGoalProps {
   selectedGoal?: Goal | null
   saveGoal: (goal: Goal) => void
+  isSaving?: boolean
   firstTime?: boolean
   showSteps?: boolean
   body?: OnboardingBody
@@ -96,6 +98,7 @@ const editStages = ['title', 'target', 'macros', 'dates']
 export function EditGoal({
   selectedGoal,
   saveGoal,
+  isSaving = false,
   firstTime = false,
   showSteps = false,
   body,
@@ -144,6 +147,7 @@ export function EditGoal({
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
+  const { weightUnit, foodUnit } = useUnitPrefs()
 
   const [editGoal, setEditGoal] = useState<Goal | Partial<Goal>>(
     selectedGoal ||
@@ -372,6 +376,10 @@ export function EditGoal({
             isFixedMenu: false,
             isRpeRir: false,
             isWorkoutsPublic: true,
+            weightUnit: 'kg',
+            heightUnit: 'cm',
+            foodUnit: 'g',
+            distanceUnit: 'km',
           }
         }
         onDraftChange={onDraftPrefsChange}
@@ -564,7 +572,9 @@ export function EditGoal({
             variant='body2'
             sx={{ textAlign: 'center' }}
           >
-            {tGoal('targetWeight')}
+            {weightUnit === 'lbs'
+              ? tGoal('targetWeightLbs')
+              : tGoal('targetWeight')}
           </Typography>
           <WeightEdit
             value={editGoal.targetWeight || 0}
@@ -608,7 +618,10 @@ export function EditGoal({
               tone='natural'
               ariaLabel={tGoal('grams')}
               options={[
-                { value: 'grams', label: tGoal('grams') },
+                {
+                  value: 'grams',
+                  label: foodUnit === 'oz' ? t('macros.oz') : tGoal('grams'),
+                },
                 { value: 'percent', label: tGoal('percent') },
               ]}
               onChange={(value) =>
@@ -619,7 +632,9 @@ export function EditGoal({
               variant='caption'
               className='macros-unit-caption'
             >
-              {tGoal('macrosUnitCaption')}
+              {foodUnit === 'oz'
+                ? tGoal('macrosUnitCaptionOz')
+                : tGoal('macrosUnitCaption')}
             </Typography>
             <Typography
               variant='body2'
@@ -767,6 +782,7 @@ export function EditGoal({
         direction={direction}
         getIsNextDisabled={getIsNextDisabled}
         onFinish={() => saveGoal(editGoal as Goal)}
+        isFinishing={isSaving}
         stagesTitles={stagesTitles}
         layout='fill'
         progress={firstTime ? 'compact' : 'steps'}

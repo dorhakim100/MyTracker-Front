@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { CustomButton } from '../../CustomMui/CustomButton/CustomButton'
 import EditIcon from '@mui/icons-material/Edit'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayFood } from '../../services/units/units.service'
 
 interface MacrosProps {
   protein: number
@@ -14,10 +16,10 @@ interface MacrosProps {
   displayEditButton?: boolean
 }
 
-function macroValue(min: number, max?: number) {
-  const low = min.toFixed(0)
-  if (max == null) return `${low}g`
-  return `${low}g - ${max.toFixed(0)}g`
+function macroValue(min: number, unit: string, max?: number) {
+  const low = min.toFixed(unit === 'oz' ? 1 : 0)
+  if (max == null) return `${low}${unit}`
+  return `${low}${unit} - ${max.toFixed(unit === 'oz' ? 1 : 0)}${unit}`
 }
 
 export function Macros({
@@ -32,6 +34,17 @@ export function Macros({
   displayEditButton = false,
 }: MacrosProps) {
   const { t } = useTranslation()
+  const { foodUnit } = useUnitPrefs()
+  const unit = foodUnit === 'oz' ? 'oz' : 'g'
+  const shownProtein = displayFood(protein, foodUnit)
+  const shownCarbs = displayFood(carbs, foodUnit)
+  const shownFats = displayFood(fats, foodUnit)
+  const shownProteinMax =
+    proteinMax == null ? undefined : displayFood(proteinMax, foodUnit)
+  const shownCarbsMax =
+    carbsMax == null ? undefined : displayFood(carbsMax, foodUnit)
+  const shownFatsMax =
+    fatsMax == null ? undefined : displayFood(fatsMax, foodUnit)
 
   return (
     <div
@@ -45,7 +58,9 @@ export function Macros({
           <span className='swatch' />
           <span className='label'>{t('macros.carbs')}</span>
         </div>
-        <span className='value'>{macroValue(carbs, carbsMax)}</span>
+        <span className='value'>
+          {macroValue(shownCarbs, unit, shownCarbsMax)}
+        </span>
         {displayEditButton && (
           <CustomButton
             text={t('macros.edit')}
@@ -63,7 +78,9 @@ export function Macros({
           <span className='swatch' />
           <span className='label'>{t('macros.protein')}</span>
         </div>
-        <span className='value'>{macroValue(protein, proteinMax)}</span>
+        <span className='value'>
+          {macroValue(shownProtein, unit, shownProteinMax)}
+        </span>
         {displayEditButton && (
           <CustomButton
             text={t('macros.edit')}
@@ -81,7 +98,9 @@ export function Macros({
           <span className='swatch' />
           <span className='label'>{t('macros.fats')}</span>
         </div>
-        <span className='value'>{macroValue(fats, fatsMax)}</span>
+        <span className='value'>
+          {macroValue(shownFats, unit, shownFatsMax)}
+        </span>
         {displayEditButton && (
           <CustomButton
             text={t('macros.edit')}

@@ -31,6 +31,8 @@ import {
   capitalizeFirstLetter,
   getArrayOfNumbers,
 } from '../../../../services/util.service'
+import { useUnitPrefs } from '../../../../hooks/useUnitPrefs'
+import { displayWeight } from '../../../../services/units/units.service'
 import { Typography } from '@mui/material'
 import { ActivityMedal } from '../../../../components/ActivityMedal/ActivityMedal'
 import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded'
@@ -98,6 +100,8 @@ async function writeWeekMode(userId: string, mode: WeekMode) {
 export function Statistics({ forUserId }: StatisticsProps) {
   const { t } = useTranslation(statisticsNs)
   const { t: tDistribution } = useTranslation('MuscleDistribution')
+  const { weightUnit } = useUnitPrefs()
+  const volumeKey = weightUnit === 'lbs' ? 'lbs' : 'kg'
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
   const [mode, setMode] = useState<WeekMode | null>(null)
   const [summary, setSummary] = useState<WeekSummary | null>(null)
@@ -300,16 +304,20 @@ export function Statistics({ forUserId }: StatisticsProps) {
                   {item.weight != null && (
                     <span className='record-metric'>
                       <PrBadge type='weight' />
-                      {tDistribution('kg', {
-                        value: formatAmount(item.weight),
+                      {tDistribution(volumeKey, {
+                        value: formatAmount(
+                          displayWeight(item.weight, weightUnit)
+                        ),
                       })}
                     </span>
                   )}
                   {item.volume != null && (
                     <span className='record-metric'>
                       <PrBadge type='volume' />
-                      {tDistribution('kg', {
-                        value: formatAmount(item.volume),
+                      {tDistribution(volumeKey, {
+                        value: formatAmount(
+                          displayWeight(item.volume, weightUnit)
+                        ),
                       })}
                     </span>
                   )}

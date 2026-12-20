@@ -1,5 +1,11 @@
 import { getArrayOfNumbers } from '../../services/util.service'
 import { ClockPicker } from '../Pickers/ClockPicker'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import {
+  displayWeight,
+  storeWeight,
+  weightPickerRange,
+} from '../../services/units/units.service'
 
 interface WeightEditProps {
   value: number
@@ -14,14 +20,17 @@ export function WeightEdit({
   isHideSaveButton = false,
   onClose = () => {},
 }: WeightEditProps) {
+  const { weightUnit } = useUnitPrefs()
+  const range = weightPickerRange(30, 150, weightUnit)
+
   return (
     <ClockPicker
-      value={value}
-      onChange={(_, next) => onChange(next)}
+      value={displayWeight(value, weightUnit)}
+      onChange={(_, next) => onChange(storeWeight(next, weightUnit))}
       onClose={onClose}
-      minValue={30}
-      maxValue={150}
-      valuesToDisplay={getArrayOfNumbers(30, 150) as number[]}
+      minValue={range.min}
+      maxValue={range.max}
+      valuesToDisplay={getArrayOfNumbers(range.min, range.max) as number[]}
       isButtonsVisible={false}
       isSaveCancelButtonsVisible={!isHideSaveButton}
     />

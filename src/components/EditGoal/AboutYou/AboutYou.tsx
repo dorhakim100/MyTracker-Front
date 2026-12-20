@@ -6,8 +6,21 @@ import { CustomDatePicker } from '../../../CustomMui/CustomDatePicker/CustomDate
 import { ClockPicker } from '../../Pickers/ClockPicker'
 import { PickerSelect } from '../../Pickers/PickerSelect'
 import { SlideDialog } from '../../SlideDialog/SlideDialog'
-import { ActivityPicker, isActivityLevel } from '../../ActivityPicker/ActivityPicker'
-import { getArrayOfNumbers } from '../../../services/util.service'
+import {
+  ActivityPicker,
+  isActivityLevel,
+} from '../../ActivityPicker/ActivityPicker'
+import { useUnitPrefs } from '../../../hooks/useUnitPrefs'
+import {
+  cmToFeetInches,
+  displayWeight,
+  feetInchesToCm,
+  feetPickerValues,
+  formatHeight,
+  pickerNumbers,
+  storeWeight,
+  weightPickerRange,
+} from '../../../services/units/units.service'
 import type { ActivityLevel, Gender } from '../../../services/bmr/bmr.service'
 import type { OnboardingBody } from '../../../services/onboarding/onboarding-draft.service'
 import type { RootState } from '../../../store/store'
@@ -61,20 +74,28 @@ type AboutYouProps = {
 export function AboutYou({ body, onChange }: AboutYouProps) {
   const { t } = useTranslation(aboutYouNs)
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
+  const { weightUnit, heightUnit } = useUnitPrefs()
   const [picker, setPicker] = useState<'height' | 'weight' | null>(null)
   const [dateOpen, setDateOpen] = useState(false)
   const lastPicker = useRef<'height' | 'weight'>('height')
   if (picker) lastPicker.current = picker
   const measure = picker ?? lastPicker.current
 
-  const heights = useMemo(
-    () => getArrayOfNumbers(HEIGHT_MIN, HEIGHT_MAX) as number[],
-    []
-  )
+  const weightRange = weightPickerRange(WEIGHT_MIN, WEIGHT_MAX, weightUnit)
+  const heights = useMemo(() => pickerNumbers(HEIGHT_MIN, HEIGHT_MAX), [])
   const weights = useMemo(
-    () => getArrayOfNumbers(WEIGHT_MIN, WEIGHT_MAX) as number[],
-    []
+    () => pickerNumbers(weightRange.min, weightRange.max),
+    [weightRange.min, weightRange.max]
   )
+  const shownHeight =
+    body.height == null
+      ? undefined
+      : heightUnit === 'ft'
+        ? formatHeight(body.height, heightUnit)
+        : body.height
+  const shownWeight =
+    body.weightKg == null ? undefined : displayWeight(body.weightKg, weightUnit)
+  const heightFeet = cmToFeetInches(body.height ?? HEIGHT_START)
 
   const birthLabel = body.birthdate
     ? new Date(body.birthdate).toLocaleDateString(
@@ -123,9 +144,9 @@ export function AboutYou({ body, onChange }: AboutYouProps) {
           }`}
           openClock={() => setPicker('height')}
           option={{ label: t('height'), key: 'height' }}
-          value={body.height}
+          value={shownHeight}
           placeholder={'\u00a0'}
-          afterString={t('cm')}
+          afterString={heightUnit === 'ft' ? undefined : t('cm')}
           minWidth={140}
         />
         <PickerSelect
@@ -134,9 +155,9 @@ export function AboutYou({ body, onChange }: AboutYouProps) {
           }`}
           openClock={() => setPicker('weight')}
           option={{ label: t('weight'), key: 'weight' }}
-          value={body.weightKg}
+          value={shownWeight}
           placeholder={'\u00a0'}
-          afterString={t('kg')}
+          afterString={t(weightUnit === 'lbs' ? 'lbs' : 'kg')}
           minWidth={140}
         />
       </div>
@@ -147,30 +168,62 @@ export function AboutYou({ body, onChange }: AboutYouProps) {
       <SlideDialog
         open={picker !== null}
         onClose={() => setPicker(null)}
-        title={t(measure)}
+        title={`${t(measure)} (${
+          measure === 'weight'
+            ? t(weightUnit === 'lbs' ? 'lbs' : 'kg')
+            : heightUnit === 'ft'
+              ? t('ft')
+              : t('cm')
+        })`}
         component={
-          <ClockPicker
-            key={measure}
-            value={
-              measure === 'weight'
-                ? body.weightKg ?? WEIGHT_START
-                : body.height ?? HEIGHT_START
-            }
-            onChange={(_, next) => {
-              const rounded = Math.round(next)
-              onChange(
+          measure === 'height' && heightUnit === 'ft' ? (
+            <ClockPicker
+              key='height-ft'
+              columns={[
+                {
+                  name: 'feet',
+                  values: feetPickerValues(HEIGHT_MIN, HEIGHT_MAX),
+                  format: (value) => `${value}'`,
+                },
+                {
+                  name: 'inches',
+                  values: pickerNumbers(0, 11),
+                  format: (value) => `${value}"`,
+                },
+              ]}
+              columnValues={heightFeet}
+              onSaveValues={(values) =>
+                onChange({
+                  height: feetInchesToCm(values.feet, values.inches),
+                })
+              }
+              onClose={() => setPicker(null)}
+              isButtonsVisible={false}
+            />
+          ) : (
+            <ClockPicker
+              key={measure}
+              value={
                 measure === 'weight'
-                  ? { weightKg: rounded }
-                  : { height: rounded }
-              )
-            }}
-            onClose={() => setPicker(null)}
-            isAfterValue={false}
-            isButtonsVisible={false}
-            valuesToDisplay={measure === 'weight' ? weights : heights}
-            minValue={measure === 'weight' ? WEIGHT_MIN : HEIGHT_MIN}
-            maxValue={measure === 'weight' ? WEIGHT_MAX : HEIGHT_MAX}
-          />
+                  ? displayWeight(body.weightKg ?? WEIGHT_START, weightUnit)
+                  : (body.height ?? HEIGHT_START)
+              }
+              onChange={(_, next) => {
+                const rounded = Math.round(next)
+                onChange(
+                  measure === 'weight'
+                    ? { weightKg: storeWeight(rounded, weightUnit) }
+                    : { height: rounded }
+                )
+              }}
+              onClose={() => setPicker(null)}
+              isAfterValue={false}
+              isButtonsVisible={false}
+              valuesToDisplay={measure === 'weight' ? weights : heights}
+              minValue={measure === 'weight' ? weightRange.min : HEIGHT_MIN}
+              maxValue={measure === 'weight' ? weightRange.max : HEIGHT_MAX}
+            />
+          )
         }
       />
     </div>

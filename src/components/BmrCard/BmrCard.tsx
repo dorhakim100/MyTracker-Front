@@ -17,6 +17,15 @@ import { getArrayOfNumbers } from '../../services/util.service'
 import { genderOptions } from '../helpers/GenderOptions'
 import { User } from '../../types/user/User'
 import { capacitorService } from '../../services/capacitor.service'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import {
+  displayLength,
+  displayWeight,
+  lengthPickerRange,
+  storeLength,
+  storeWeight,
+  weightPickerRange,
+} from '../../services/units/units.service'
 
 export const getActivityOptions = (
   t: (key: string) => string
@@ -49,6 +58,7 @@ interface BmrCardProps {
 
 export function BmrCard({ sentUser }: BmrCardProps) {
   const { t } = useTranslation()
+  const { weightUnit, heightUnit } = useUnitPrefs()
   const prefs = useSelector(
     (storeState: RootState) => storeState.systemModule.prefs
   )
@@ -67,8 +77,10 @@ export function BmrCard({ sentUser }: BmrCardProps) {
 
   const calculatedAge = useMemo(() => {
     if (!viewdUser?.details?.birthdate) return DEFAULT_AGE
-    return new Date().getFullYear() -
-          new Date(viewdUser.details.birthdate).getFullYear()
+    return (
+      new Date().getFullYear() -
+      new Date(viewdUser.details.birthdate).getFullYear()
+    )
   }, [viewdUser])
 
   const [form, setForm] = useState<BmrFormState>({
@@ -134,20 +146,30 @@ export function BmrCard({ sentUser }: BmrCardProps) {
     },
     {
       label: t('bmr.height'),
-      onChange: (val: string) => onChange('heightCm', val),
-      values: getArrayOfNumbers(100, 250, true) as string[],
+      onChange: (val: string) =>
+        onChange('heightCm', String(storeLength(+val, heightUnit))),
+      values: getArrayOfNumbers(
+        lengthPickerRange(100, 250, heightUnit).min,
+        lengthPickerRange(100, 250, heightUnit).max,
+        true
+      ) as string[],
       type: 'select',
       key: 'heightCm',
-      extra: t('user.cm'),
+      extra: heightUnit === 'ft' ? t('user.in') : t('user.cm'),
       className: 'second-column',
     },
     {
       label: t('bmr.weight'),
-      onChange: (val: string) => onChange('weightKg', val),
-      values: getArrayOfNumbers(30, 250, true) as string[],
+      onChange: (val: string) =>
+        onChange('weightKg', String(storeWeight(+val, weightUnit))),
+      values: getArrayOfNumbers(
+        weightPickerRange(30, 250, weightUnit).min,
+        weightPickerRange(30, 250, weightUnit).max,
+        true
+      ) as string[],
       type: 'select',
       key: 'weightKg',
-      extra: t('user.kg'),
+      extra: weightUnit === 'lbs' ? t('user.lbs') : t('user.kg'),
       className: 'full-width',
     },
     {
@@ -194,10 +216,20 @@ export function BmrCard({ sentUser }: BmrCardProps) {
                   })}
                   label={option.label}
                   values={option.values as string[]}
-                  value={form[option.key as keyof BmrFormState]}
-                  onChange={(val) =>
-                    onChange(option.key as keyof BmrFormState, val)
+                  value={
+                    option.key === 'heightCm'
+                      ? String(
+                          Math.round(displayLength(+form.heightCm, heightUnit))
+                        )
+                      : option.key === 'weightKg'
+                        ? String(
+                            Math.round(
+                              displayWeight(+form.weightKg, weightUnit)
+                            )
+                          )
+                        : form[option.key as keyof BmrFormState]
                   }
+                  onChange={(val) => option.onChange(val)}
                   extra={option.extra}
                   className={`${option.className} ${prefs.favoriteColor}`}
                 />
@@ -215,7 +247,6 @@ export function BmrCard({ sentUser }: BmrCardProps) {
                   value={form[option.key as keyof BmrFormState]}
                   options={option.values as ToggleOption[]}
                   onChange={async (val) => {
-               
                     onChange(option.key as keyof BmrFormState, val)
                     capacitorService.vibrate('Light')
                   }}

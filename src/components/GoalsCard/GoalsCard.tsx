@@ -32,9 +32,12 @@ import {
   GoalTrendDownIcon,
   GoalTrendUpIcon,
 } from '../../CustomMui/CustomIcon/goal-trend-icons'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayWeight } from '../../services/units/units.service'
 
 export function GoalsCard() {
   const { t } = useTranslation()
+  const { weightUnit } = useUnitPrefs()
   const user = useSelector(
     (stateSelector: RootState) => stateSelector.userModule.user
   )
@@ -130,7 +133,8 @@ export function GoalsCard() {
   }
 
   const onDeleteGoal = async (goal: Goal) => {
-    if (!user || goal.isSelected) return showErrorMsg(t('messages.error.deleteGoal'))
+    if (!user || goal.isSelected)
+      return showErrorMsg(t('messages.error.deleteGoal'))
 
     try {
       await goalService.remove(goal._id)
@@ -157,7 +161,7 @@ export function GoalsCard() {
 
   return (
     <>
-      <div className="goals-card">
+      <div className='goals-card'>
         <CustomButton
           text={t('goal.addGoal')}
           icon={<AddIcon />}
@@ -169,7 +173,7 @@ export function GoalsCard() {
           getKey={(goal) => goal._id}
           renderPrimaryText={(goal) => goal.title}
           renderLeft={(goal) => (
-            <div className="goal-left">
+            <div className='goal-left'>
               {getTargetIcon(goal.target)}
               <MacrosDonut
                 protein={goal.macros?.protein || 0}
@@ -179,9 +183,10 @@ export function GoalsCard() {
             </div>
           )}
           renderSecondaryText={(goal) =>
-            `${capitalizeFirstLetter(goal.target)} - ${
-              goal.targetWeight || 80
-            } kg - ${goal.dailyCalories.toFixed(0)} kcal`
+            `${capitalizeFirstLetter(goal.target)} - ${displayWeight(
+              goal.targetWeight || 80,
+              weightUnit
+            )} ${t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg')} - ${goal.dailyCalories.toFixed(0)} kcal`
           }
           renderRight={(goal) => (
             // <ListItemIcon>
@@ -204,16 +209,24 @@ export function GoalsCard() {
           isSwipeable={(goal) => !goal.isSelected}
           // isSwipeable={true}
           renderRightSwipeActions={(goal) => (
-            <DeleteAction item={goal} onDeleteItem={onDeleteGoal} />
+            <DeleteAction
+              item={goal}
+              onDeleteItem={onDeleteGoal}
+            />
           )}
         />
       </div>
       <SlideDialog
         open={isAddGoalOpen}
         onClose={onCloseGoalDetails}
-        component={<EditGoal saveGoal={saveGoal} selectedGoal={selectedGoal} />}
+        component={
+          <EditGoal
+            saveGoal={saveGoal}
+            selectedGoal={selectedGoal}
+          />
+        }
         title={selectedGoal ? t('goal.editGoal') : t('goal.addGoal')}
-        type="full"
+        type='full'
       />
     </>
   )

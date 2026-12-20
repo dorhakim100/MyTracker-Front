@@ -8,6 +8,8 @@ import {
   isDayGoal,
   standingDayGoal,
 } from '../../services/day/day-goal.service'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayFood } from '../../services/units/units.service'
 
 const caloriesColor = 'var(--primary-color)'
 
@@ -29,6 +31,8 @@ export function LinearMacrosProgress({
   fatsProgress,
 }: LinearMacrosProgressProps) {
   const { t } = useTranslation()
+  const { foodUnit } = useUnitPrefs()
+  const foodLabel = foodUnit === 'oz' ? t('macros.oz') : t('macros.gram')
   const user = useSelector(
     (stateSelector: RootState) => stateSelector.userModule.user
   )
@@ -56,34 +60,37 @@ export function LinearMacrosProgress({
         <Divider className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`} />
         {proteinProgress !== undefined && (
           <CustomLinearProgress
-            currentValue={proteinProgress + ''}
-            goalValue={targets.protein + ''}
+            currentValue={displayFood(proteinProgress, foodUnit) + ''}
+            goalValue={displayFood(targets.protein, foodUnit) + ''}
             value={(proteinProgress / targets.protein) * 100}
             header={t('macros.protein')}
             color={proteinColor}
             isGram={true}
+            unitLabel={foodLabel}
           />
         )}
         <Divider className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`} />
         {carbsProgress !== undefined && (
           <CustomLinearProgress
-            currentValue={carbsProgress + ''}
-            goalValue={targets.carbs + ''}
+            currentValue={displayFood(carbsProgress, foodUnit) + ''}
+            goalValue={displayFood(targets.carbs, foodUnit) + ''}
             value={(carbsProgress / targets.carbs) * 100}
             header={t('macros.carbs')}
             color={carbsColor}
             isGram={true}
+            unitLabel={foodLabel}
           />
         )}
         <Divider className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`} />
         {fatsProgress !== undefined && (
           <CustomLinearProgress
-            currentValue={fatsProgress + ''}
-            goalValue={targets.fat + ''}
+            currentValue={displayFood(fatsProgress, foodUnit) + ''}
+            goalValue={displayFood(targets.fat, foodUnit) + ''}
             value={(fatsProgress / targets.fat) * 100}
             header={t('macros.fats')}
             color={fatsColor}
             isGram={true}
+            unitLabel={foodLabel}
           />
         )}
       </div>

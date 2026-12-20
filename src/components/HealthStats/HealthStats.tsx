@@ -16,6 +16,8 @@ import { HealthActivity } from '../HealthActivity/HealthActivity'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
 import type { ActivityMetric } from '../../types/health/Activity'
 import { StepsMedalIcon } from '../../CustomMui/CustomIcon/medal-icons'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayDistance } from '../../services/units/units.service'
 
 export interface HealthStatsProps {
   steps: number
@@ -37,6 +39,7 @@ export function HealthStats({
   className,
 }: HealthStatsProps) {
   const { t } = useTranslation()
+  const { distanceUnit } = useUnitPrefs()
 
   const healthLoading = useSelector(
     (state: RootState) => state.healthModule.healthLoading
@@ -52,7 +55,7 @@ export function HealthStats({
 
   burnedCalories = getFixedNumber(burnedCalories)
   flightsClimbed = getFixedNumber(flightsClimbed)
-  distance = getFixedNumber(distance, 2)
+  distance = getFixedNumber(displayDistance(distance, distanceUnit), 2)
 
   const [caloriesGoal, setCaloriesGoal] = useState(burnedCalories)
 
@@ -141,7 +144,7 @@ export function HealthStats({
         current={distance}
         isGoal={false}
         icon={<DistanceGlyph size='m' />}
-        afterValue={t('distance.km')}
+        afterValue={t(distanceUnit === 'mi' ? 'distance.mi' : 'distance.km')}
         loading={healthLoading}
         size='l'
         animateCurrent

@@ -25,6 +25,8 @@ import { SlideDialog } from '../../../../../components/SlideDialog/SlideDialog'
 import { ExerciseDetails } from '../../../../../components/ExerciseDetails/ExerciseDetails'
 import { RadarChart } from '../../../../../components/RadarChart/RadarChart'
 import { equipmentDistributionNs } from './locals'
+import { useUnitPrefs } from '../../../../../hooks/useUnitPrefs'
+import { displayWeight } from '../../../../../services/units/units.service'
 import {
   StatCardItem,
   StatCards,
@@ -68,6 +70,8 @@ export function EquipmentDistribution({
   forUserId,
 }: EquipmentDistributionProps) {
   const { t } = useTranslation(equipmentDistributionNs)
+  const { weightUnit } = useUnitPrefs()
+  const volumeKey = weightUnit === 'lbs' ? 'lbs' : 'kg'
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
   const [timeframe, setTimeframe] = useState<DistributionTimeframe>('thisWeek')
   const [summary, setSummary] = useState<DistributionSummary | null>(null)
@@ -187,7 +191,9 @@ export function EquipmentDistribution({
       label: t('volume'),
       value: loading
         ? textSkeleton
-        : t('kg', { value: formatAmount(slice?.volume ?? 0) }),
+        : t(volumeKey, {
+            value: formatAmount(displayWeight(slice?.volume ?? 0, weightUnit)),
+          }),
     },
     {
       id: 'sets',
@@ -283,7 +289,9 @@ export function EquipmentDistribution({
             )}
             renderPrimaryText={(item) => capitalizeFirstLetter(item.name)}
             renderSecondaryText={(item) =>
-              `${item.sets} · ${t('kg', { value: formatAmount(item.volume) })}`
+              `${item.sets} · ${t(volumeKey, {
+                value: formatAmount(displayWeight(item.volume, weightUnit)),
+              })}`
             }
             onItemClick={(item) => setExercise(toExercise(item))}
           />

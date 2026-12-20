@@ -8,6 +8,7 @@ interface CustomLinearProgressProps {
   goalValue?: string
   header?: string
   isGram?: boolean
+  unitLabel?: string
 }
 
 export function CustomLinearProgress({
@@ -17,6 +18,7 @@ export function CustomLinearProgress({
   goalValue,
   header,
   isGram = false,
+  unitLabel = 'g',
 }: CustomLinearProgressProps) {
   return (
     <div className='linear-progress-container'>
@@ -40,7 +42,7 @@ export function CustomLinearProgress({
         <GoalBanner
           current={(+currentValue).toFixed(0)}
           goal={(+goalValue).toFixed(0)}
-          extraValue={isGram ? 'g' : ''}
+          extraValue={isGram ? unitLabel : ''}
         />
       )}
     </div>

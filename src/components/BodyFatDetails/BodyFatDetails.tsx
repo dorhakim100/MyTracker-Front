@@ -6,6 +6,8 @@ import { RootState } from '../../store/store'
 import { CustomAnimatedText } from '../../CustomMui/CustomAnimatedText/CustomAnimatedText'
 import { CustomButton } from '../../CustomMui/CustomButton/CustomButton'
 import type { BodyFatResult } from '../../types/bodyFat/BodyFat'
+import { useUnitPrefs } from '../../hooks/useUnitPrefs'
+import { displayWeight } from '../../services/units/units.service'
 
 export interface BodyFatDetailsProps {
   imageUrl: string
@@ -23,6 +25,7 @@ export function BodyFatDetails({
   onApply,
 }: BodyFatDetailsProps) {
   const { t } = useTranslation()
+  const { weightUnit } = useUnitPrefs()
   const prefs = useSelector(
     (storeState: RootState) => storeState.systemModule.prefs
   )
@@ -62,8 +65,10 @@ const maxBodyFat = result.kind === 'success' ? result.maxPercent : 0
           </div>
           <div className='meta-item'>
             <Typography variant='h4' className='meta-value'>
-              {weightKg}
-              <span className='meta-unit'>{t('weight.kg')}</span>
+              {displayWeight(weightKg, weightUnit)}
+              <span className='meta-unit'>
+                {t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg')}
+              </span>
             </Typography>
             <Typography variant='caption' className='meta-label'>
               {t('bodyFat.detailsWeight')}
