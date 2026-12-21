@@ -14,10 +14,14 @@
   --macro-protein: #ef476f;
   --macro-carbs: #06d6a0;
   --macro-fats: #ffd166;
+  --macro-sugars: #f472b6;
+  --macro-fibers: #6d8b3a;
 
   --macro-protein-dark: #e24b6e;
   --macro-carbs-dark: #21c993;
   --macro-fats-dark: #ffcc66;
+  --macro-sugars-dark: #f9a0c8;
+  --macro-fibers-dark: #8fad55;
 
   --picker-color-blue-light: #add8e6;
   --picker-color-blue: #1976d2;
@@ -360,10 +364,14 @@ $max-width: 1080px;
 $macro-protein: var(--macro-protein);
 $macro-carbs: var(--macro-carbs);
 $macro-fats: var(--macro-fats);
+$macro-sugars: var(--macro-sugars);
+$macro-fibers: var(--macro-fibers);
 
 $macro-protein-dark: var(--macro-protein-dark);
 $macro-carbs-dark: var(--macro-carbs-dark);
 $macro-fats-dark: var(--macro-fats-dark);
+$macro-sugars-dark: var(--macro-sugars-dark);
+$macro-fibers-dark: var(--macro-fibers-dark);
 
 $color-danger: #d32f2f; // MUI error.main
 $color-danger-light: #ef5350; // MUI error.light

@@ -5,8 +5,9 @@
 
   &.clickable,
   &.icon-left {
-    grid-template-columns: auto calc(100% - 26px - 1.6rem - 24px) auto;
-    gap: 0.8rem;
+    // grid-template-columns: auto calc(100% - 26px - 1.6rem - 24px) auto;
+    grid-template-columns: auto 1fr;
+    // gap: 0.8rem;
 
     .value-container {
       justify-content: start !important;
@@ -19,8 +20,9 @@
   .value-container {
     width: 100%;
     display: flex;
-    gap: 1px;
+    gap: 3px;
     justify-content: space-around;
+    align-items: center;
 
     .after-value {
       margin-inline-start: 0.2rem;
@@ -77,9 +79,49 @@
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
     opacity: 0;
-    transition: opacity 0.1s ease-in, 0.3s ease-in-out;
+    transition:
+      opacity 0.1s ease-in,
+      0.3s ease-in-out;
     &.show {
       opacity: 0.7;
     }
+
+    &.loading-primary {
+      --progress-accent: #{$primary-color};
+    }
+    &.loading-protein {
+      --progress-accent: #{$macro-protein};
+    }
+    &.loading-carbs {
+      --progress-accent: #{$macro-carbs};
+    }
+    &.loading-fats {
+      --progress-accent: #{$macro-fats};
+    }
+    &.loading-sugars {
+      --progress-accent: #{$macro-sugars};
+    }
+    &.loading-fibers {
+      --progress-accent: #{$macro-fibers};
+    }
+  }
+}
+
+html.dark-mode .goal-banner .linear-progress,
+body.dark-mode .goal-banner .linear-progress {
+  &.loading-protein {
+    --progress-accent: #{$macro-protein-dark};
+  }
+  &.loading-carbs {
+    --progress-accent: #{$macro-carbs-dark};
+  }
+  &.loading-fats {
+    --progress-accent: #{$macro-fats-dark};
+  }
+  &.loading-sugars {
+    --progress-accent: #{$macro-sugars-dark};
+  }
+  &.loading-fibers {
+    --progress-accent: #{$macro-fibers-dark};
   }
 }

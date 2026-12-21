@@ -20,6 +20,8 @@ import { getMeals } from '../../../assets/config/meals'
 import { getDateFromISO } from '../../../services/util.service'
 import { DAY_IN_MS } from '../../../assets/config/times'
 import { useOnDayChange } from '../../../hooks/useOnDayChange.tsx'
+import { GoalBanner } from '../../../components/GoalBanner/GoalBanner.tsx'
+import { FillProgress } from '../../../CustomMui/FillProgress/FillProgress'
 
 export function Diary() {
   const { t } = useTranslation()
@@ -36,6 +38,7 @@ export function Diary() {
     userId: user?._id,
     date: selectedDay.toISOString(),
   })
+  const [fakeLoading, setFakeLoading] = useState(true)
 
   const location = useLocation()
 
@@ -76,6 +79,14 @@ export function Diary() {
     totalSnacksCalories,
   ])
 
+  const todayGoal = useMemo(() => {
+    if (!user || !user.loggedToday) return null
+    if (user.loggedToday.dayGoal) return user.loggedToday.dayGoal
+    if (!user.currGoal) return null
+
+    return user.currGoal.macros
+  }, [user])
+
   useEffect(() => {
     let ignore = false
     const handleGetDiary = async () => {
@@ -111,7 +122,11 @@ export function Diary() {
       date: new Date().toISOString(),
     })
   }, [shouldTrigger, user?._id])
-
+  useEffect(() => {
+    setTimeout(() => {
+      setFakeLoading(false)
+    }, 1000)
+  }, [])
   function getTotalCalories(meal: string) {
     return selectedDayDiary?.logs?.length
       ? selectedDayDiary.logs
@@ -160,7 +175,50 @@ export function Diary() {
     })
   }
 
-  if (user && selectedDayDiary)
+  console.log(todayGoal)
+  if (selectedDayDiary)
+    console.log(getMacrosAmountFromDay(selectedDayDiary, 'protein'))
+
+  if (user && selectedDayDiary) {
+    const macroBanners = [
+      {
+        current: totalCalories,
+        goal: todayGoal?.calories || 0,
+        macro: 'calories',
+        color: 'primary',
+      },
+      {
+        current: +getMacrosAmountFromDay(selectedDayDiary, 'protein'),
+        goal: todayGoal?.protein || 0,
+        macro: 'proteins',
+        color: 'protein',
+      },
+      {
+        current: +getMacrosAmountFromDay(selectedDayDiary, 'carbs'),
+        goal: todayGoal?.carbs || 0,
+        macro: 'carbs',
+        color: 'carbs',
+      },
+      {
+        current: +getMacrosAmountFromDay(selectedDayDiary, 'fat'),
+        goal: todayGoal?.fat || 0,
+        macro: 'fats',
+        color: 'fats',
+      },
+      // {
+      //   current: +getMacrosAmountFromDay(selectedDayDiary, 'fat'),
+      //   goal: todayGoal?.fat || 0,
+      //   macro: 'fibers',
+      //   color: 'fibers',
+      // },
+      // {
+      //   current: +getMacrosAmountFromDay(selectedDayDiary, 'fat'),
+      //   goal: todayGoal?.fat || 0,
+      //   macro: 'sugars',
+      //   color: 'sugars',
+      // },
+    ]
+
     return (
       <div
         className={`diary page-container ${
@@ -173,28 +231,20 @@ export function Diary() {
           isToday={isToday}
           onDayChange={onDayChange}
           onDateChange={onDateChange}
-          datePickerVariant="flat"
-          datePickerSize="small"
+          datePickerVariant='flat'
+          datePickerSize='small'
         />
-        <div className="macros-accordion-container">
-          <CustomAccordion
-            title={t('macros.macros')}
-            cmp={
-              <LinearMacrosProgress
-                caloriesProgress={totalCalories}
-                proteinProgress={
-                  getMacrosAmountFromDay(selectedDayDiary, 'protein') as number
-                }
-                carbsProgress={
-                  getMacrosAmountFromDay(selectedDayDiary, 'carbs') as number
-                }
-                fatsProgress={
-                  getMacrosAmountFromDay(selectedDayDiary, 'fat') as number
-                }
-              />
-            }
-            icon={<CustomIcon name="macros" size="m" variant="subtle" />}
-          />
+        <div className='macros-container'>
+          {macroBanners.map((banner) => (
+            <MacrosProgress
+              key={banner.macro}
+              current={banner.current}
+              goal={banner.goal}
+              macro={banner.macro}
+              loading={fakeLoading}
+              color={banner.color}
+            />
+          ))}
         </div>
 
         <SlideAnimation
@@ -227,4 +277,66 @@ export function Diary() {
         </SlideAnimation>
       </div>
     )
+  }
+}
+
+function MacroIcon({ macro }: { macro: string }) {
+  let size = 'xs'
+  switch (macro) {
+    case 'carbs':
+      size = 's'
+      break
+  }
+  return (
+    <CustomIcon
+      icon={<img src={`/macros/${macro}.svg`} alt={macro} />}
+      size={size as 'xs' | 's' | 'm' | 'l' | 'xl'}
+      variant='flat'
+    />
+  )
+}
+
+function MacrosProgress({
+  current,
+  goal,
+  macro,
+  loading,
+  color,
+}: {
+  current: number
+  goal: number
+  macro: string
+  loading: boolean
+  color: string
+}) {
+  return (
+    <FillProgress
+      value={current}
+      color={color}
+      position='bottom'
+      className={`macros-progress-container ${macro}`}
+      display={!loading}
+    >
+      <GoalBanner
+        current={current}
+        goal={goal || 0}
+        animateCurrent={true}
+        icon={<MacroIcon macro={macro} />}
+        loading={loading}
+        iconPlacement='left'
+        loadingColor={color}
+        // onClick={
+        //   macro === 'calories'
+        //     ? () => {
+        //         console.log('clicked')
+        //       }
+        //     : undefined
+        // }
+        // onClick={() => {
+        //   console.log('clicked')
+        // }}
+        afterValue={macro === 'calories' ? 'k' : 'g'}
+      />
+    </FillProgress>
+  )
 }

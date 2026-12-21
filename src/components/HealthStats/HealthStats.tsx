@@ -6,8 +6,10 @@ import { useCrossedGoal } from '../../hooks/useCrossedGoal'
 import { DEFAULT_DAILY_STEPS_GOAL } from '../../constants/steps-goal.constants'
 import {
   BurnedCaloriesGlyph,
+  CaloriesGlyph,
   DistanceGlyph,
   FloorsGlyph,
+  StepsBannerGlyph,
 } from '../../CustomMui/CustomIcon/glyphs'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
@@ -113,7 +115,7 @@ export function HealthStats({
           <GoalBanner
             current={steps}
             isGoal={false}
-            icon={<StepsMedalIcon size='s' />}
+            icon={<StepsBannerGlyph size='s' />}
             afterValue={t('steps.steps')}
             loading={healthLoading}
             size='l'
@@ -132,7 +134,7 @@ export function HealthStats({
         <GoalBanner
           current={burnedCalories}
           isGoal={false}
-          icon={<BurnedCaloriesGlyph size='m' />}
+          icon={<CaloriesGlyph size='m' />}
           afterValue={t('macros.kcal')}
           loading={healthLoading}
           size='l'

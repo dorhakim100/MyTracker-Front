@@ -1,15 +1,11 @@
 import type { ReactNode } from 'react'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
-import {
-  customIconGlyphs,
-  type CustomIconName,
-  type GlyphSize,
-} from './glyphs'
+import { customIconGlyphs, type CustomIconName, type GlyphSize } from './glyphs'
 
 export type { CustomIconName }
 export type CustomIconSize = GlyphSize
-export type CustomIconVariant = 'subtle' | 'medium' | 'strong'
+export type CustomIconVariant = 'subtle' | 'medium' | 'strong' | 'flat'
 
 interface CustomIconProps {
   name?: CustomIconName
@@ -35,12 +31,7 @@ export function CustomIcon({
   const content =
     icon ??
     children ??
-    (Glyph ? (
-      <Glyph
-        color='inherit'
-        size={padded ? undefined : size}
-      />
-    ) : null)
+    (Glyph ? <Glyph color='inherit' size={padded ? undefined : size} /> : null)
 
   if (!content) return null
 

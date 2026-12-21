@@ -25,7 +25,7 @@ export function DayController({
   isToday,
   onDayChange,
   onDateChange,
-  datePickerVariant = 'medium',
+  datePickerVariant = 'flat',
   datePickerSize = 'medium',
 }: DayControllerProps) {
   const { t } = useTranslation()
@@ -36,7 +36,7 @@ export function DayController({
     (state: RootState) => state.systemModule.isDashboard,
   )
   return (
-    <div className="day-controller-container">
+    <div className='day-controller-container'>
       <Tooltip
         title={t('day.previousDay')}
         disableHoverListener={!isDashboard}

@@ -10,7 +10,11 @@
     height: 100px;
   }
 
-  .macros-accordion-container {
+  .day-controller-container {
+    padding-bottom: 0rem;
+  }
+
+  .macros-container {
     // margin-bottom: 1rem;
     position: sticky;
     top: 0;
@@ -22,10 +26,48 @@
     .linear-progress-container {
       padding: 0;
     }
+
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 6px;
+
+    .macros-progress-container {
+      border-radius: 8px;
+      .goal-banner {
+        padding: 6px 8px;
+      }
+      &.calories {
+        grid-column: 1/2;
+        grid-row: 1/2;
+      }
+      &.proteins {
+        grid-column: 2 / 3;
+        grid-row: 1/2;
+      }
+      &.carbs {
+        grid-column: 1 / 2;
+        grid-row: 2/3;
+      }
+      &.fats {
+        grid-column: 2 / 3;
+        grid-row: 2/3;
+      }
+
+      &.fibers {
+        grid-column: 1 / 2;
+        grid-row: 3/4;
+      }
+      &.sugars {
+        grid-column: 2 / 3;
+
+        grid-row: 3/4;
+      }
+    }
   }
 
   &.dark-mode {
-    .macros-accordion-container {
+    .macros-container {
       background-color: $dark-gray;
       // border-bottom: 1px solid $dark-mode-border;
     }

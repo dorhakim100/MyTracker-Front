@@ -1,30 +1,11 @@
 import { CSSProperties, ReactElement, useEffect, useState } from 'react'
+import {
+  resolveFillColor,
+  usesNeutralTrack,
+  type FillProgressColor,
+} from '../fillColors'
 
-const fillColors = {
-  success: {
-    light: 'var(--success-color)',
-    dark: 'var(--success-color)',
-    // dark: 'var(--success-color-dark-mode)',
-  },
-  danger: {
-    light: 'var(--error-color)',
-    dark: 'var(--error-color-dark-mode)',
-  },
-  white: { light: '#fff' },
-  primary: { light: 'var(--primary-color)' },
-  blue: { light: 'var(--picker-color-blue)' },
-  yellow: { light: 'var(--picker-color-yellow)' },
-  red: { light: 'var(--picker-color-red)' },
-  orange: { light: 'var(--picker-color-orange)' },
-  green: { light: 'var(--picker-color-green)' },
-  deepPurple: { light: 'var(--picker-color-deep-purple)' },
-  purple: { light: 'var(--picker-color-purple)' },
-  pink: { light: 'var(--picker-color-pink)' },
-} as const
-
-type NamedFillColor = keyof typeof fillColors
-
-export type FillProgressColor = NamedFillColor | (string & {})
+export type { FillProgressColor }
 
 interface FillProgressProps {
   children: ReactElement
@@ -42,29 +23,6 @@ function toFillRatio(value: number) {
   if (!Number.isFinite(value) || value <= 0) return 0
   if (value >= 100) return 1
   return value / 100
-}
-
-function resolveFillColor(color: string) {
-  if (color.startsWith('#')) return { light: color, dark: color }
-
-  const named = (
-    fillColors as Record<string, { light: string; dark?: string }>
-  )[color]
-  if (!named) {
-    return {
-      light: fillColors.success.light,
-      dark: fillColors.success.dark,
-    }
-  }
-
-  return { light: named.light, dark: named.dark ?? named.light }
-}
-
-/** Success and danger keep a gray track. Picker and other colors get a pale tint. */
-function usesNeutralTrack(color: string) {
-  if (color === 'success' || color === 'danger') return true
-  if (color.startsWith('#')) return false
-  return !(color in fillColors)
 }
 
 export function FillProgress({

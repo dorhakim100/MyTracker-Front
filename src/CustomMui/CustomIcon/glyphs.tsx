@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import { useId, type ComponentType } from 'react'
 import type { SvgIconProps } from '@mui/material/SvgIcon'
 import SvgIcon from '@mui/material/SvgIcon'
 import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded'
@@ -14,10 +14,12 @@ import WbTwilightIcon from '@mui/icons-material/WbTwilight'
 import LightModeIcon from '@mui/icons-material/LightMode'
 import BedtimeIcon from '@mui/icons-material/Bedtime'
 import IcecreamIcon from '@mui/icons-material/Icecream'
+import { stepsMedalPath } from '../../assets/health/medal-paths'
 
-export type GlyphSize = 's' | 'm' | 'l' | 'xl'
+export type GlyphSize = 'xs' | 's' | 'm' | 'l' | 'xl'
 
 const glyphSizeRem: Record<GlyphSize, string> = {
+  xs: '0.8rem',
   s: '1.1rem',
   m: '1.5rem',
   l: '1.75rem',
@@ -83,63 +85,62 @@ function GoalsGlyph(props: GlyphProps) {
         stroke='currentColor'
         strokeWidth='1.7'
       />
-      <circle
-        cx='12'
-        cy='12'
-        r='1.85'
-        fill='currentColor'
-      />
+      <circle cx='12' cy='12' r='1.85' fill='currentColor' />
     </GlyphIcon>
   )
 }
 
-function CaloriesGlyph(props: GlyphProps) {
+export function CaloriesGlyph({ size, sx, ...props }: GlyphProps) {
+  const rem = size ? glyphSizeRem[size] : undefined
+  const gradientId = `calories-fire-${useId().replace(/:/g, '')}`
+
   return (
-    <GlyphIcon {...props}>
+    <SvgIcon
+      viewBox='-33 0 255 255'
+      {...props}
+      sx={[
+        rem ? { fontSize: rem, width: rem, height: rem } : null,
+        { fill: 'none' },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+    >
+      <defs>
+        <linearGradient
+          id={gradientId}
+          gradientUnits='userSpaceOnUse'
+          x1='94.141'
+          y1='255'
+          x2='94.141'
+          y2='0.188'
+        >
+          <stop offset='0' stopColor='#ff4c0d' />
+          <stop offset='1' stopColor='#fc9502' />
+        </linearGradient>
+      </defs>
       <path
-        fill='none'
-        stroke='currentColor'
-        strokeWidth='1.55'
-        strokeLinecap='round'
-        d='M8.1 4.15c.28 1.2-.52 1.75-.48 2.9.05 1.05.82 1.5.78 2.55'
+        fill={`url(#${gradientId})`}
+        fillRule='evenodd'
+        d='M187.899,164.809 C185.803,214.868 144.574,254.812 94.000,254.812 C42.085,254.812 -0.000,211.312 -0.000,160.812 C-0.000,154.062 -0.121,140.572 10.000,117.812 C16.057,104.191 19.856,95.634 22.000,87.812 C23.178,83.513 25.469,76.683 32.000,87.812 C35.851,94.374 36.000,103.812 36.000,103.812 C36.000,103.812 50.328,92.817 60.000,71.812 C74.179,41.019 62.866,22.612 59.000,9.812 C57.662,5.384 56.822,-2.574 66.000,0.812 C75.352,4.263 100.076,21.570 113.000,39.812 C131.445,65.847 138.000,90.812 138.000,90.812 C138.000,90.812 143.906,83.482 146.000,75.812 C148.365,67.151 148.400,58.573 155.999,67.813 C163.226,76.600 173.959,93.113 180.000,108.812 C190.969,137.321 187.899,164.809 187.899,164.809 Z'
       />
       <path
-        fill='none'
-        stroke='currentColor'
-        strokeWidth='1.55'
-        strokeLinecap='round'
-        d='M12 3.1c.3 1.35-.58 1.95-.52 3.25.06 1.15.92 1.65.86 2.85'
+        fill='#fc9502'
+        fillRule='evenodd'
+        d='M94.000,254.812 C58.101,254.812 29.000,225.711 29.000,189.812 C29.000,168.151 37.729,155.000 55.896,137.166 C67.528,125.747 78.415,111.722 83.042,102.172 C83.953,100.292 86.026,90.495 94.019,101.966 C98.212,107.982 104.785,118.681 109.000,127.812 C116.266,143.555 118.000,158.812 118.000,158.812 C118.000,158.812 125.121,154.616 130.000,143.812 C131.573,140.330 134.753,127.148 143.643,140.328 C150.166,150.000 159.127,167.390 159.000,189.812 C159.000,225.711 129.898,254.812 94.000,254.812 Z'
       />
       <path
-        fill='none'
-        stroke='currentColor'
-        strokeWidth='1.55'
-        strokeLinecap='round'
-        d='M15.8 4.35c.26 1.12-.5 1.68-.46 2.78.05 1 .78 1.42.74 2.42'
+        fill='#fce202'
+        fillRule='evenodd'
+        d='M95.000,183.812 C104.250,183.812 104.250,200.941 116.000,223.812 C123.824,239.041 112.121,254.812 95.000,254.812 C77.879,254.812 69.000,240.933 69.000,223.812 C69.000,206.692 85.750,183.812 95.000,183.812 Z'
       />
-      <path d='M3.9 13.15h16.2a1 1 0 0 1 0 2h-.18C19.25 19.35 16 21.4 12 21.4S4.75 19.35 4.08 15.15H3.9a1 1 0 1 1 0-2Z' />
-    </GlyphIcon>
+    </SvgIcon>
   )
 }
 
 function MacrosGlyph(props: GlyphProps) {
   return (
     <GlyphIcon {...props}>
-      <rect
-        x='3.8'
-        y='11'
-        width='4.5'
-        height='9.5'
-        rx='1.15'
-        opacity='0.4'
-      />
-      <rect
-        x='9.75'
-        y='5'
-        width='4.5'
-        height='15.5'
-        rx='1.15'
-      />
+      <rect x='3.8' y='11' width='4.5' height='9.5' rx='1.15' opacity='0.4' />
+      <rect x='9.75' y='5' width='4.5' height='15.5' rx='1.15' />
       <rect
         x='15.7'
         y='8.2'
@@ -152,11 +153,28 @@ function MacrosGlyph(props: GlyphProps) {
   )
 }
 
-export function FloorsGlyph(props: GlyphProps) {
+export function FloorsGlyph({ size, sx, ...props }: GlyphProps) {
+  const rem = size ? glyphSizeRem[size] : undefined
+
   return (
-    <GlyphIcon {...props}>
-      <path d='M4 20V13.5h4V10h4V6.5h4V3h4v17H4z' />
-    </GlyphIcon>
+    <SvgIcon
+      viewBox='0 0 64 64'
+      {...props}
+      sx={[
+        rem ? { fontSize: rem, width: rem, height: rem } : null,
+        { fill: 'none' },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+    >
+      <path fill='#14643C' d='M44 18h12v34H44Z' />
+      <path fill='#187044' d='M32 28h12v24H32Z' />
+      <path fill='#1B7A4C' d='M20 38h12v14H20Z' />
+      <path fill='#1E8A56' d='M8 46h12v6H8Z' />
+      <path fill='#2BB673' d='M8 40h12v6H8Z' />
+      <path fill='#34C77E' d='M20 32h12v6H20Z' />
+      <path fill='#3DD68A' d='M32 22h12v6H32Z' />
+      <path fill='#62E0A0' d='M44 12h12v6H44Z' />
+    </SvgIcon>
   )
 }
 
@@ -192,52 +210,89 @@ export function StepsGlyph(props: GlyphProps) {
   return (
     <GlyphIcon {...props}>
       <g transform='translate(6.35 14.7) rotate(-22)'>
-        <ellipse
-          cx='0'
-          cy='2.4'
-          rx='2.2'
-          ry='3.2'
-        />
-        <ellipse
-          cx='0.35'
-          cy='-2.1'
-          rx='1.8'
-          ry='2.4'
-        />
+        <ellipse cx='0' cy='2.4' rx='2.2' ry='3.2' />
+        <ellipse cx='0.35' cy='-2.1' rx='1.8' ry='2.4' />
       </g>
       <g transform='translate(15.7 8) rotate(16)'>
-        <ellipse
-          cx='0'
-          cy='2.4'
-          rx='2.2'
-          ry='3.2'
-        />
-        <ellipse
-          cx='0.35'
-          cy='-2.1'
-          rx='1.8'
-          ry='2.4'
-        />
+        <ellipse cx='0' cy='2.4' rx='2.2' ry='3.2' />
+        <ellipse cx='0.35' cy='-2.1' rx='1.8' ry='2.4' />
       </g>
     </GlyphIcon>
   )
 }
 
-export function DistanceGlyph(props: GlyphProps) {
+export function StepsBannerGlyph({ size, sx, ...props }: GlyphProps) {
+  const rem = size ? glyphSizeRem[size] : undefined
+  const splitId = `steps-shoe-${useId().replace(/:/g, '')}`
+
   return (
-    <GlyphIcon {...props}>
+    <SvgIcon
+      viewBox='0 0 64 64'
+      {...props}
+      sx={[
+        rem ? { fontSize: rem, width: rem, height: rem } : null,
+        { fill: 'none' },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+    >
+      <defs>
+        <linearGradient
+          id={splitId}
+          x1='0'
+          y1='0'
+          x2='1'
+          y2='0'
+        >
+          <stop
+            offset='50%'
+            stopColor='#3D8BFF'
+          />
+          <stop
+            offset='50%'
+            stopColor='#1F62D0'
+          />
+        </linearGradient>
+      </defs>
       <path
-        fill='none'
-        stroke='currentColor'
-        strokeWidth='1.7'
-        strokeLinecap='round'
-        d='M3.7 18.35c2.7-5 4.35-4.35 7.05-2.15 2.55 2.05 4.2 1.15 6.35-2.7'
-      />
-      <path
+        fill={`url(#${splitId})`}
         fillRule='evenodd'
-        d='M17.15 2.45c-2.5 0-4.5 1.95-4.5 4.4 0 3.3 4.5 7.85 4.5 7.85s4.5-4.55 4.5-7.85c0-2.45-2-4.4-4.5-4.4Zm0 6a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Z'
+        d={stepsMedalPath}
       />
-    </GlyphIcon>
+    </SvgIcon>
+  )
+}
+
+export function DistanceGlyph({ size, sx, ...props }: GlyphProps) {
+  const rem = size ? glyphSizeRem[size] : undefined
+  const fillId = `distance-pin-${useId().replace(/:/g, '')}`
+  const holeId = `distance-hole-${useId().replace(/:/g, '')}`
+
+  return (
+    <SvgIcon
+      viewBox='0 0 800 800'
+      {...props}
+      sx={[
+        rem ? { fontSize: rem, width: rem, height: rem } : null,
+        { fill: 'none' },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+    >
+      <defs>
+        <linearGradient id={fillId} x1='0' y1='0' x2='1' y2='0'>
+          <stop offset='50%' stopColor='#FF3501' />
+          <stop offset='50%' stopColor='#CD2A00' />
+        </linearGradient>
+        <linearGradient id={holeId} x1='0' y1='0' x2='1' y2='0'>
+          <stop offset='50%' stopColor='#FFFFFF' />
+          <stop offset='50%' stopColor='#D8D7DA' />
+        </linearGradient>
+      </defs>
+      <path
+        fill={`url(#${fillId})`}
+        d='M399.5 0A306.5 306.5 0 0 0 159.6 497.2L399.5 799 639.4 497.2A306.5 306.5 0 0 0 399.5 0Z'
+      />
+      <circle cx='399.5' cy='303' r='130.5' fill={`url(#${holeId})`} />
+    </SvgIcon>
   )
 }
 

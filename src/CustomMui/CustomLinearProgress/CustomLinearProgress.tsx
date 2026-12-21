@@ -1,5 +1,6 @@
 import { LinearProgress, Typography } from '@mui/material'
 import { GoalBanner } from '../../components/GoalBanner/GoalBanner'
+import { resolveFillColor } from '../fillColors'
 
 interface CustomLinearProgressProps {
   value: number
@@ -20,6 +21,8 @@ export function CustomLinearProgress({
   isGram = false,
   unitLabel = 'g',
 }: CustomLinearProgressProps) {
+  const fill = color ? resolveFillColor(color) : null
+
   return (
     <div className='linear-progress-container'>
       <div className='header-container'>
@@ -35,7 +38,8 @@ export function CustomLinearProgress({
         className='custom-linear-progress'
         value={value > 100 ? 100 : value}
         style={{
-          ['--progress-accent' as string]: color || 'var(--accent)',
+          ['--progress-accent-light' as string]: fill?.light || 'var(--accent)',
+          ['--progress-accent-dark' as string]: fill?.dark || 'var(--accent)',
         }}
       />
       {currentValue && goalValue && (

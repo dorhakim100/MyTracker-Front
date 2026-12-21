@@ -57,6 +57,17 @@
     transparent
   );
 
+  &.size-xs {
+    width: 1.4rem;
+    height: 1.4rem;
+
+    .MuiSvgIcon-root,
+    svg {
+      font-size: 1.1rem;
+      width: 1.1rem;
+      height: 1.1rem;
+    }
+  }
   &.size-s {
     width: 1.75rem;
     height: 1.75rem;
@@ -115,6 +126,10 @@
 
   &.variant-strong {
     --custom-icon-tint: 32%;
+  }
+
+  &.variant-flat {
+    background: transparent;
   }
 }
 

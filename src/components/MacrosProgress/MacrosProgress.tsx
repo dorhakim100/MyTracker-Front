@@ -12,6 +12,7 @@ import { GoalBanner } from '../GoalBanner/GoalBanner'
 import { DayGoalEdit } from '../DayGoalEdit/DayGoalEdit'
 import { useUnitPrefs } from '../../hooks/useUnitPrefs'
 import { displayFood } from '../../services/units/units.service'
+import { FillProgress } from '../../CustomMui/FillProgress/FillProgress'
 
 const proteinColor = 'var(--macro-protein)'
 const carbsColor = 'var(--macro-carbs)'
@@ -39,7 +40,7 @@ export function MacrosProgress({
   isEditButton = true,
 }: MacrosProgressProps) {
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
 
   const [openModal, setOpenModal] = useState(false)
@@ -83,15 +84,8 @@ export function MacrosProgress({
         } ${prefs.favoriteColor}`}
       >
         <div className='title-row'>
-          <CustomIcon
-            name='macros'
-            size='m'
-            padded={false}
-          />
-          <Typography
-            variant='h5'
-            className='bold-header'
-          >
+          <CustomIcon name='macros' size='m' padded={false} />
+          <Typography variant='h5' className='bold-header'>
             {t('macros.macros')}
           </Typography>
         </div>
@@ -105,20 +99,28 @@ export function MacrosProgress({
               <CircularProgress
                 value={macro.value.percentage}
                 text={`${displayFood(macro.value.gram, foodUnit).toFixed(
-                  foodUnit === 'oz' ? 1 : 0
+                  foodUnit === 'oz' ? 1 : 0,
                 )}`}
                 color={macro.color}
               />
               <span>{t(macro.nameKey)}</span>
-              <GoalBanner
-                current={displayFood(
-                  (macro.value.percentage / 100) * macro.value.gram,
-                  foodUnit
-                ).toFixed(foodUnit === 'oz' ? 1 : 0)}
-                goal={displayFood(macro.value.gram, foodUnit).toFixed(
-                  foodUnit === 'oz' ? 1 : 0
-                )}
-              />
+              <FillProgress
+                value={macro.value.percentage}
+                color={macro.color}
+                position='bottom'
+                className={`macros-progress-container ${macro.name.toLowerCase()}`}
+                display={true}
+              >
+                <GoalBanner
+                  current={displayFood(
+                    (macro.value.percentage / 100) * macro.value.gram,
+                    foodUnit,
+                  ).toFixed(foodUnit === 'oz' ? 1 : 0)}
+                  goal={displayFood(macro.value.gram, foodUnit).toFixed(
+                    foodUnit === 'oz' ? 1 : 0,
+                  )}
+                />
+              </FillProgress>
             </div>
           ))}
         </div>

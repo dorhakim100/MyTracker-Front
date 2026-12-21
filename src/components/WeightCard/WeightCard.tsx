@@ -35,14 +35,14 @@ export function WeightCard() {
   const { t } = useTranslation()
   const { weightUnit } = useUnitPrefs()
   const isNative = useSelector(
-    (storeState: RootState) => storeState.systemModule.isNative
+    (storeState: RootState) => storeState.systemModule.isNative,
   )
   const prefs = useSelector(
-    (storeState: RootState) => storeState.systemModule.prefs
+    (storeState: RootState) => storeState.systemModule.prefs,
   )
 
   const user = useSelector(
-    (storeState: RootState) => storeState.userModule.user
+    (storeState: RootState) => storeState.userModule.user,
   )
 
   const [open, setOpen] = useState(false)
@@ -50,11 +50,11 @@ export function WeightCard() {
   const [weightToAdd, setWeightToAdd] = useState(DEFAULT_WEIGHT)
   const [isLoadingWeight, setIsLoadingWeight] = useState(false)
   const selectedDay = useSelector(
-    (storeState: RootState) => storeState.userModule.selectedDay
+    (storeState: RootState) => storeState.userModule.selectedDay,
   )
 
   const [selectedDate, setSelectedDate] = useState(
-    getDateFromISO(new Date().toISOString())
+    getDateFromISO(new Date().toISOString()),
   )
 
   const heDate = useMemo(() => {
@@ -153,20 +153,14 @@ export function WeightCard() {
     }
 
     return weight ? (
-      <Typography
-        variant='body1'
-        className='weight-text has-value'
-      >
+      <Typography variant='body1' className='weight-text has-value'>
         {weight}
         <span className='weight-text-kg'>
           {t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg')}
         </span>
       </Typography>
     ) : (
-      <Typography
-        variant='body1'
-        className='weight-text'
-      >
+      <Typography variant='body1' className='weight-text'>
         {t('weight.noWeightLogged')}
       </Typography>
     )
@@ -182,12 +176,13 @@ export function WeightCard() {
       >
         <div className='statistics-button-container'>
           <CustomButton
-            borderIcon
+            // borderIcon
             onClick={() => setStatisticsOpen(true)}
             className={`${prefs.favoriteColor} statistics-button`}
             icon={<TimelineIcon />}
             ariaLabel={t('weight.statistics')}
             isIcon
+            variant='flat'
           />
         </div>
         <div className='date-picker-container'>
@@ -195,23 +190,18 @@ export function WeightCard() {
             value={selectedDay?.date}
             onChange={onChangeDate}
             className={`${prefs.favoriteColor}`}
+            variant='flat'
           />
         </div>
 
         <div className='weight-container'>
           {renderWeight()}
-          <Typography
-            variant='body2'
-            className='date-text'
-          >
+          <Typography variant='body2' className='date-text'>
             {t('date.date')}: {heDate}
           </Typography>
         </div>
         <div className='animation-container'>
-          <Lottie
-            animationData={scaleAnimation}
-            loop={true}
-          />
+          <Lottie animationData={scaleAnimation} loop={true} />
         </div>
         <div className='update-weight-button-container'>
           <CustomButton
@@ -225,14 +215,10 @@ export function WeightCard() {
         open={open}
         onClose={onClose}
         component={
-          <WeightEdit
-            value={weightToAdd}
-            onChange={onSave}
-            onClose={onClose}
-          />
+          <WeightEdit value={weightToAdd} onChange={onSave} onClose={onClose} />
         }
         title={`${t('weight.updateWeight')} (${t(
-          weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg'
+          weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg',
         )})`}
       />
       {user && (

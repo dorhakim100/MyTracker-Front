@@ -26,6 +26,7 @@
     grid-column: 1 / -1;
     height: 8px;
     border-radius: 4px;
+    --progress-accent: var(--progress-accent-light, var(--accent));
   }
 
   .value-container {
@@ -34,4 +35,11 @@
     justify-self: end;
     gap: 0.2rem;
   }
+}
+
+body.dark-mode .linear-progress-container .custom-linear-progress {
+  --progress-accent: var(
+    --progress-accent-dark,
+    var(--progress-accent-light, var(--accent))
+  );
 }

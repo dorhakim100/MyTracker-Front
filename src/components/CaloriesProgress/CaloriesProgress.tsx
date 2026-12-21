@@ -16,6 +16,7 @@ import { HealthActivity } from '../HealthActivity/HealthActivity'
 import { streakTypes } from '../../types/user/User'
 import { roundToNearest50 } from '../../services/macros/macros.service'
 import { LiveStreak } from '../LiveStreak/LiveStreak'
+import { BurnedCaloriesGlyph } from '../../CustomMui/CustomIcon/glyphs'
 // import FlagIcon from '@mui/icons-material/Flag'
 
 interface CaloriesProgressProps {
@@ -34,11 +35,11 @@ export function CaloriesProgress({
 }: CaloriesProgressProps) {
   const { t } = useTranslation()
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
 
   const user = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule.user
+    (stateSelector: RootState) => stateSelector.userModule.user,
   )
 
   const [openModal, setOpenModal] = useState(false)
@@ -76,22 +77,16 @@ export function CaloriesProgress({
       >
         <div className='title-row'>
           <CustomIcon
-            name='calories'
+            icon={<BurnedCaloriesGlyph sx={{ color: 'var(--accent)' }} />}
             size='m'
             padded={false}
           />
-          <Typography
-            variant='h5'
-            className='bold-header'
-          >
+          <Typography variant='h5' className='bold-header'>
             {t('macros.calories')}
           </Typography>
           {activeStreaks.length === 1 &&
             activeStreaks[0].type === streakTypes.consumed && (
-              <LiveStreak
-                count={activeStreaks[0].count || 0}
-                size='large'
-              />
+              <LiveStreak count={activeStreaks[0].count || 0} size='large' />
             )}
         </div>
         {isEditButton && <EditIcon onClick={edit} />}

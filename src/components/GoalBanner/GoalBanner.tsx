@@ -37,6 +37,7 @@ interface GoalBannerProps {
   onClick?: () => void
   iconPlacement?: 'left' | 'right'
   isClickType?: boolean
+  loadingColor?: string
 }
 
 export function GoalBanner({
@@ -52,6 +53,7 @@ export function GoalBanner({
   onClick,
   iconPlacement = 'right',
   isClickType = false,
+  loadingColor,
 }: GoalBannerProps) {
   const rippleRef = useRef<TouchRippleActions>(null)
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
@@ -62,7 +64,7 @@ export function GoalBanner({
   const isClickable = !!onClick
 
   const [afterMountCurrent, setAfterMountCurrent] = useState(
-    animateCurrent ? 0 : current
+    animateCurrent ? 0 : current,
   )
   useEffect(() => {
     setAfterMountCurrent(current)
@@ -96,10 +98,7 @@ export function GoalBanner({
 
       <div className='value-container'>
         <EllipsisText>
-          <Typography
-            variant='body1'
-            className='bold-header'
-          >
+          <Typography variant='body1' className='bold-header'>
             {animateCurrent ? (
               <RollingNumber value={+afterMountCurrent || 0} />
             ) : (
@@ -112,10 +111,7 @@ export function GoalBanner({
         {isGoal && (
           <>
             <span>/</span>
-            <Typography
-              variant='body1'
-              className='bold-header'
-            >
+            <Typography variant='body1' className='bold-header'>
               {formattedGoal + extraValue}
               <span className='after-value'>{afterValue}</span>
             </Typography>
@@ -126,19 +122,14 @@ export function GoalBanner({
       {isClickable && <Chevron />}
       {isClickType && <EmptyIcon />}
       <LinearProgress
-        className={`linear-progress ${prefs.favoriteColor} ${
-          loading ? 'show' : ''
-        }`}
+        className={`linear-progress ${
+          loadingColor ? `loading-${loadingColor}` : prefs.favoriteColor
+        } ${loading ? 'show' : ''}`}
       />
     </div>
   )
 }
 
 function EmptyIcon() {
-  return (
-    <div
-      className='empty-icon'
-      style={{ width: 24, height: 24 }}
-    />
-  )
+  return <div className='empty-icon' style={{ width: 24, height: 24 }} />
 }
