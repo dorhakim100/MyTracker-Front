@@ -519,7 +519,7 @@ enum WidgetMacroColors {
                 swatchColor: Color(hex: "#ef476e").opacity(0.58)
             )
         case .carbs:
-            let color = Color(hex: isDarkMode ? "#21c993" : "#06d6a0")
+            let color = Color(hex: isDarkMode ? "#7dd3fc" : "#38bdf8")
             return WidgetMacroStyle(
                 color: color,
                 labelColor: color,

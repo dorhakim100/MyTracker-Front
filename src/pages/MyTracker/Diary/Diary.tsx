@@ -7,8 +7,6 @@ import { RootState } from '../../../store/store'
 
 import { getMacrosAmountFromDay } from '../../../services/macros/macros.service'
 
-import { CustomAccordion } from '../../../CustomMui/CustomAccordion/CustomAccordion'
-import { LinearMacrosProgress } from '../../../components/LinearMacrosProgress/LinearMacrosProgress'
 import { DayController } from '../../../components/DayController/DayController'
 import { dayService } from '../../../services/day/day.service'
 import { showErrorMsg } from '../../../services/event-bus.service'
@@ -175,17 +173,13 @@ export function Diary() {
     })
   }
 
-  console.log(todayGoal)
-  if (selectedDayDiary)
-    console.log(getMacrosAmountFromDay(selectedDayDiary, 'protein'))
-
   if (user && selectedDayDiary) {
     const macroBanners = [
       {
         current: totalCalories,
         goal: todayGoal?.calories || 0,
         macro: 'calories',
-        color: 'primary',
+        color: prefs.favoriteColor,
       },
       {
         current: +getMacrosAmountFromDay(selectedDayDiary, 'protein'),
@@ -311,7 +305,7 @@ function MacrosProgress({
 }) {
   return (
     <FillProgress
-      value={current}
+      value={(current / goal) * 100}
       color={color}
       position='bottom'
       className={`macros-progress-container ${macro}`}

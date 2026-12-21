@@ -94,13 +94,13 @@ function getSearchItemKey(item: Item) {
 function mergeSearchWithFavorites(favorites: Item[], searchHits: Item[]) {
   const favoriteKeys = new Set(favorites.map(getSearchItemKey).filter(Boolean))
   const searchByKey = new Map(
-    searchHits.map((item) => [getSearchItemKey(item), item])
+    searchHits.map((item) => [getSearchItemKey(item), item]),
   )
   const favoritesFirst = favorites.map(
-    (item) => searchByKey.get(getSearchItemKey(item)) || item
+    (item) => searchByKey.get(getSearchItemKey(item)) || item,
   )
   const rest = searchHits.filter(
-    (item) => !favoriteKeys.has(getSearchItemKey(item))
+    (item) => !favoriteKeys.has(getSearchItemKey(item)),
   )
   return [...favoritesFirst, ...rest]
 }
@@ -114,7 +114,7 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
   const user = useSelector((state: RootState) => state.userModule.user)
 
   const favoriteItems = useSelector(
-    (state: RootState) => state.itemModule.favoriteItems
+    (state: RootState) => state.itemModule.favoriteItems,
   )
 
   const [results, setResults] = useState<Item[]>([])
@@ -140,7 +140,7 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
   const [isScanOpen, setIsScanOpen] = useState(false)
 
   const isLoading = useSelector(
-    (state: RootState) => state.systemModule.isLoading
+    (state: RootState) => state.systemModule.isLoading,
   )
 
   const sortedResults = useMemo(() => {
@@ -152,8 +152,6 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
 
     const resCopy = [...results]
     const sorted = searchService.getSortedResults(resCopy, filter.sortBy)
-
-    console.log('sorted', sorted)
 
     return [...sorted]
   }, [results, filter.sortBy])
@@ -210,7 +208,8 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
         }
         if (browseView === 'meals') {
           setResults(
-            user?.meals.map((meal) => itemService.convertMealToItem(meal)) || []
+            user?.meals.map((meal) => itemService.convertMealToItem(meal)) ||
+              [],
           )
           setResultsDragable(true)
         }
@@ -221,7 +220,7 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
       const searchQueryKey = getSearchQueryKey(filter.txt)
       if (!queryClient.getQueryData(searchQueryKey)) setIsLoading(true)
       const matchingFavorites = favoriteItems.filter((item) =>
-        matchesQuery(item.name)
+        matchesQuery(item.name),
       )
 
       const searchQuery: SearchFilter = {
@@ -269,7 +268,7 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
       debounce(() => {
         latestHandleSearchRef.current()
       }, 500),
-    []
+    [],
   )
 
   useEffect(() => {
@@ -428,10 +427,7 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
           animationData={prefs.isDarkMode ? searchDark : searchLight}
           loop={true}
         />
-        <Typography
-          variant='h6'
-          className='search-first'
-        >
+        <Typography variant='h6' className='search-first'>
           {t('meals.searchFirst')}
         </Typography>
       </Box>
@@ -483,16 +479,10 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
     }
 
     return (
-      <Box
-        className='results'
-        ref={resultsRef}
-      >
+      <Box className='results' ref={resultsRef}>
         {isShowMeals && (
           <>
-            <Typography
-              variant='h6'
-              className='bold-header search-header'
-            >
+            <Typography variant='h6' className='bold-header search-header'>
               {t('meals.meals')}
             </Typography>
             <CustomList<Item>
@@ -515,7 +505,7 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
                       src={item.image || searchUrls.DEFAULT_IMAGE}
                       alt={itemNameService.getItemDisplayName(
                         item.name,
-                        i18n.language
+                        i18n.language,
                       )}
                       className='item-image'
                       referrerPolicy='no-referrer'
@@ -553,10 +543,7 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
         {!isShowMeals && (
           <>
             {isShowFavorites && (
-              <Typography
-                variant='h6'
-                className='bold-header search-header'
-              >
+              <Typography variant='h6' className='bold-header search-header'>
                 {tCategories('favorites')}
               </Typography>
             )}
@@ -579,7 +566,7 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
                       src={item.image || searchUrls.DEFAULT_IMAGE}
                       alt={itemNameService.getItemDisplayName(
                         item.name,
-                        i18n.language
+                        i18n.language,
                       )}
                       className='item-image'
                       referrerPolicy='no-referrer'
@@ -589,10 +576,7 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
                 </div>
               )}
               renderPrimaryText={(item) => (
-                <MarqueeText
-                  variant='body1'
-                  className='primary-text'
-                >
+                <MarqueeText variant='body1' className='primary-text'>
                   {itemNameService.getItemDisplayName(item.name, i18n.language)}
                 </MarqueeText>
               )}
@@ -665,10 +649,7 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
           backLabel={tCategories('back')}
         />
 
-        <div
-          key={viewKey}
-          className={`item-search-view ${slideClass}`.trim()}
-        >
+        <div key={viewKey} className={`item-search-view ${slideClass}`.trim()}>
           {isCategoryHome && (
             <>
               <RecentSearchChips
