@@ -31,6 +31,7 @@ import {
   CustomTabs,
 } from '../../CustomMui/CustomTabs/CustomTabs'
 
+export type SlideDialogType = 'half' | 'full'
 export type { SlideDialogTabs }
 
 interface SlideDialogProps {
@@ -39,7 +40,7 @@ interface SlideDialogProps {
   component: React.ReactElement | React.ReactElement[]
   title?: string
   onSave?: () => void
-  type?: 'half' | 'full'
+  type?: SlideDialogType
   enableSwipeToClose?: boolean
   isFromAlertDialog?: boolean
   headerAction?: React.ReactNode
@@ -59,8 +60,15 @@ let openSheetCount = 0
 const escapeHandlers: Array<() => void> = []
 const dismissHandlers: Array<() => void> = []
 
-function closeAllSlideDialogs() {
+function closeAllSlideDialogs(type: SlideDialogType) {
   const handlers = [...dismissHandlers]
+  if (type === 'half') {
+    const lastHandler = handlers[handlers.length - 1]
+
+    lastHandler()
+
+    return
+  }
   for (let index = handlers.length - 1; index >= 0; index -= 1) {
     handlers[index]()
   }
@@ -75,7 +83,7 @@ function isPickerColumn(start: EventTarget | null) {
   if (!(start instanceof Element)) return false
   if (
     start.closest(
-      '.buttons-container, .save-cancel-container, .MuiDialogActions-root, .custom-button-wrapper, button'
+      '.buttons-container, .save-cancel-container, .MuiDialogActions-root, .custom-button-wrapper, button',
     )
   ) {
     return false
@@ -121,8 +129,8 @@ function isGestureFromTop(target: EventTarget | null, boundary: HTMLElement) {
     target instanceof HTMLElement
       ? target
       : target instanceof Node
-      ? target.parentElement
-      : null
+        ? target.parentElement
+        : null
 
   while (node && node !== boundary) {
     if (isVerticallyScrollable(node) && node.scrollTop > 1) return false
@@ -158,7 +166,7 @@ function swallowNextClick() {
 function useSlideDialogLayer(
   isOpen: boolean,
   isFromAlertDialog: boolean,
-  onClose: () => void
+  onClose: () => void,
 ) {
   const extraZIndex = isFromAlertDialog ? 101 : 0
   const [zIndex, setZIndex] = React.useState(SHEET_BASE_Z_INDEX + extraZIndex)
@@ -344,7 +352,7 @@ function useOverscrollDismiss({
     const beginGesture = (
       clientX: number,
       clientY: number,
-      target: EventTarget | null
+      target: EventTarget | null,
     ) => {
       if (isDragHandle(target) || isPickerColumn(target)) return false
       if (!isGestureFromTop(target, scroller)) return false
@@ -402,12 +410,14 @@ function SlideDialogHeaderBar({
   isLoading,
   showDragHandle = true,
   headerAction,
+  type,
 }: {
   title?: string
   prefs: RootState['systemModule']['prefs']
   isLoading: boolean
   showDragHandle?: boolean
   headerAction?: React.ReactNode
+  type: SlideDialogType
 }) {
   const { t } = useTranslation()
 
@@ -417,7 +427,7 @@ function SlideDialogHeaderBar({
         <CustomButton
           isIcon={true}
           icon={<CloseIcon />}
-          onClick={closeAllSlideDialogs}
+          onClick={() => closeAllSlideDialogs(type)}
           tooltipTitle={t('common.close')}
           className='slide-dialog-close'
           variant='flat'
@@ -431,12 +441,7 @@ function SlideDialogHeaderBar({
           {title ?? t('common.edit')}
         </MarqueeText>
         {showDragHandle && <div className='slide-drag-handle'></div>}
-        {isLoading && (
-          <CircularProgress
-            size={20}
-            color='inherit'
-          />
-        )}
+        {isLoading && <CircularProgress size={20} color='inherit' />}
         {headerAction}
       </Toolbar>
     </AppBar>
@@ -454,6 +459,7 @@ function DashboardDrawer({
   zIndex,
   headerAction,
   tabBar,
+  type,
 }: {
   open: boolean
   onClose: () => void
@@ -465,6 +471,7 @@ function DashboardDrawer({
   zIndex: number
   headerAction?: React.ReactNode
   tabBar?: React.ReactNode
+  type: SlideDialogType
 }) {
   const isRtl = prefs.lang === 'he'
   const transitionMs = SHEET_DURATION * 1000
@@ -476,7 +483,7 @@ function DashboardDrawer({
       open={open}
       onClose={(_, reason) => {
         if (reason === 'backdropClick') {
-          closeAllSlideDialogs()
+          closeAllSlideDialogs(type)
           return
         }
         onClose()
@@ -512,13 +519,11 @@ function DashboardDrawer({
           isLoading={isLoading}
           showDragHandle={false}
           headerAction={headerAction}
+          type={type}
         />
       </div>
       {tabBar}
-      <div
-        className='slide-dialog-content'
-        ref={setScroller}
-      >
+      <div className='slide-dialog-content' ref={setScroller}>
         <SlideDialogScrollerContext.Provider value={scroller}>
           <div className='slide-dialog-body-inner'>{component}</div>
         </SlideDialogScrollerContext.Provider>
@@ -537,6 +542,7 @@ function SlideDialogSheet({
   isLoading,
   headerAction,
   tabBar,
+  type,
 }: {
   onClose: () => void
   component: React.ReactElement
@@ -547,6 +553,7 @@ function SlideDialogSheet({
   isLoading: boolean
   headerAction?: React.ReactNode
   tabBar?: React.ReactNode
+  type: SlideDialogType
 }) {
   const { yProgress } = Sheet.useContext()
   const scrollerNode = React.useRef<HTMLDivElement | null>(null)
@@ -562,7 +569,7 @@ function SlideDialogSheet({
         setScroller(node)
       },
     }),
-    []
+    [],
   )
 
   useOverscrollDismiss({
@@ -584,6 +591,7 @@ function SlideDialogSheet({
           prefs={prefs}
           isLoading={isLoading}
           headerAction={headerAction}
+          type={type}
         />
       </Sheet.Header>
       {tabBar}
@@ -626,10 +634,7 @@ export function SlideDialog(props: SlideDialogProps) {
   if (!props.open && !isMounted) return null
 
   return (
-    <SlideDialogContent
-      {...props}
-      onUnmounted={() => setIsMounted(false)}
-    />
+    <SlideDialogContent {...props} onUnmounted={() => setIsMounted(false)} />
   )
 }
 
@@ -639,7 +644,7 @@ function SlideDialogContent({
   component,
   title,
   onSave,
-  type = 'half',
+  type = 'full',
   enableSwipeToClose = true,
   isFromAlertDialog = false,
   headerAction,
@@ -647,21 +652,21 @@ function SlideDialogContent({
   onUnmounted,
 }: SlideDialogProps & { onUnmounted: () => void }) {
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
 
   const isLoading = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.isLoading
+    (stateSelector: RootState) => stateSelector.systemModule.isLoading,
   )
 
   const isDashboard = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.isDashboard
+    (stateSelector: RootState) => stateSelector.systemModule.isDashboard,
   )
 
   const { zIndex, setHandleSave } = useSlideDialogLayer(
     open,
     isFromAlertDialog,
-    onClose
+    onClose,
   )
   const [hasOpened, setHasOpened] = React.useState(false)
   const [contentTitle, setContentTitle] = React.useState<string | null>(null)
@@ -669,7 +674,7 @@ function SlideDialogContent({
     React.useState<React.ReactNode>(null)
   const resolvedHeaderAction = contentAction ?? headerAction
   const [contentTabs, setContentTabs] = React.useState<SlideDialogTabs | null>(
-    null
+    null,
   )
   const isTabbed = Array.isArray(component)
   const barTabs = contentTabs ?? (isTabbed ? tabs : undefined)
@@ -692,7 +697,7 @@ function SlideDialogContent({
 
   const selectedTab = contentTabs?.value || tab || firstTab
   const activeComponent = isTabbed
-    ? component[getTabIndex(tabs?.options, selectedTab)] ?? component[0]
+    ? (component[getTabIndex(tabs?.options, selectedTab)] ?? component[0])
     : component
   const shownComponent =
     isTabbed && !contentTabs && activeComponent ? (
@@ -753,21 +758,22 @@ function SlideDialogContent({
       <SlideDialogTitleContext.Provider value={setContentTitle}>
         <SlideDialogHeaderActionContext.Provider value={setContentAction}>
           <SlideDialogTabsContext.Provider value={setContentTabs}>
-          <DashboardDrawer
-            open={open}
-            onClose={onClose}
-            onExited={() => {
-              setHasOpened(false)
-              onUnmounted()
-            }}
-            component={shownComponent}
-            title={capitalizeFirstLetter(contentTitle ?? title ?? '')}
-            prefs={prefs}
-            isLoading={isLoading}
-            zIndex={zIndex}
-            headerAction={resolvedHeaderAction}
-            tabBar={tabBar}
-          />
+            <DashboardDrawer
+              open={open}
+              onClose={onClose}
+              onExited={() => {
+                setHasOpened(false)
+                onUnmounted()
+              }}
+              component={shownComponent}
+              title={capitalizeFirstLetter(contentTitle ?? title ?? '')}
+              prefs={prefs}
+              isLoading={isLoading}
+              zIndex={zIndex}
+              headerAction={resolvedHeaderAction}
+              tabBar={tabBar}
+              type={type}
+            />
           </SlideDialogTabsContext.Provider>
         </SlideDialogHeaderActionContext.Provider>
       </SlideDialogTitleContext.Provider>
@@ -811,24 +817,25 @@ function SlideDialogContent({
       <SlideDialogTitleContext.Provider value={setContentTitle}>
         <SlideDialogHeaderActionContext.Provider value={setContentAction}>
           <SlideDialogTabsContext.Provider value={setContentTabs}>
-          <SlideDialogSheet
-            onClose={onClose}
-            component={shownComponent}
-            title={contentTitle ?? title}
-            fadeWithSheet={hasOpened}
-            enableSwipeToClose={enableSwipeToClose}
-            prefs={prefs}
-            isLoading={isLoading}
-            headerAction={resolvedHeaderAction}
-            tabBar={tabBar}
-          />
+            <SlideDialogSheet
+              onClose={onClose}
+              component={shownComponent}
+              title={contentTitle ?? title}
+              fadeWithSheet={hasOpened}
+              enableSwipeToClose={enableSwipeToClose}
+              prefs={prefs}
+              isLoading={isLoading}
+              headerAction={resolvedHeaderAction}
+              tabBar={tabBar}
+              type={type}
+            />
           </SlideDialogTabsContext.Provider>
         </SlideDialogHeaderActionContext.Provider>
       </SlideDialogTitleContext.Provider>
       <Sheet.Backdrop
         unstyled={false}
         className='slide-dialog-backdrop'
-        onTap={closeAllSlideDialogs}
+        onTap={() => closeAllSlideDialogs(type)}
       />
     </Sheet>
   )
