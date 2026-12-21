@@ -55,7 +55,7 @@ export function WorkoutSearchDialog({
   const [isPastOnly, setIsPastOnly] = useState(defaultPastOnly)
   const [isPublic, setIsPublic] = useState(false)
   const [range, setRange] = useState<PastRoutinesRange>(
-    DEFAULT_PAST_ROUTINES_RANGE
+    DEFAULT_PAST_ROUTINES_RANGE,
   )
   const [workouts, setWorkouts] = useState<Workout[]>([])
   const [selectedWorkout, setSelectedWorkout] = useState<Workout | null>(null)
@@ -118,7 +118,7 @@ export function WorkoutSearchDialog({
       await duplicateWorkout(
         workout,
         copyToUserId,
-        tApp('workout.copyName', { name: workout.name })
+        tApp('workout.copyName', { name: workout.name }),
       )
       showSuccessMsg(t('copied'))
       onCopied?.()
@@ -173,13 +173,13 @@ export function WorkoutSearchDialog({
                 valueLabels={{
                   [PAST_ROUTINES_RANGES.LAST_6]: tApp('workout.pastRangeLast6'),
                   [PAST_ROUTINES_RANGES.LAST_3_MONTHS]: tApp(
-                    'workout.pastRangeLast3Months'
+                    'workout.pastRangeLast3Months',
                   ),
                   [PAST_ROUTINES_RANGES.LAST_6_MONTHS]: tApp(
-                    'workout.pastRangeLast6Months'
+                    'workout.pastRangeLast6Months',
                   ),
                   [PAST_ROUTINES_RANGES.LAST_YEAR]: tApp(
-                    'workout.pastRangeLastYear'
+                    'workout.pastRangeLastYear',
                   ),
                   [PAST_ROUTINES_RANGES.ALL]: tApp('workout.pastRangeAll'),
                 }}
@@ -217,10 +217,7 @@ export function WorkoutSearchDialog({
                 ))}
               </div>
             ) : workouts.length === 0 ? (
-              <EmptyState
-                type='workout'
-                text={t('noResults')}
-              />
+              <EmptyState type='workout' text={t('noResults')} />
             ) : (
               <div className='workouts-list-container workout-search-list'>
                 {workouts.map((workout) => (
@@ -237,6 +234,9 @@ export function WorkoutSearchDialog({
                     isSearchLayout={true}
                     onCopy={allowCopy ? onCopy : undefined}
                     onOpen={setSelectedWorkout}
+                    displayProgress={
+                      workout.forUserId === forUserId && workout.isActive
+                    }
                   />
                 ))}
               </div>

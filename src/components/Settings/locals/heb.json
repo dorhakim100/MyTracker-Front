@@ -15,12 +15,20 @@
   "health": "בריאות",
   "rpe": "RPE / RIR",
   "rpeInfoTitle": "RPE / RIR",
-  "rpeInfo": "מציג כמה קשה כל סט אמור להרגיש. שיטות אימון כדי למדוד את עצימות האימון בצורה מדויקת יותר.\nRPE (Rating of Perceived Exertion) - מדרג כמה קשה הסט היה, בסולם של 1 עד 10\nRIR (Reps in Reserve) - מסמן כמה חזרות נוספות נשארו לסט",
+  "rpeInfo": "מציג כמה קשה כל סט אמור להרגיש. שיטות אימון כדי למדוד את עצימות האימון בצורה מדויקת יותר.\nRPE (Rating of Perceived Exertion) - מדרג כמה קשה הסט היה, בסולם של 1 עד 10\nRIR (Reps in Reserve) - מסמן כמה חזרות נוספות נשארו לסט.\nניתן להגדיר RPE או RIR על כל תרגיל.",
   "publicWorkouts": "אימונים ציבוריים",
   "publicWorkoutsInfoTitle": "אימונים ציבוריים",
   "publicWorkoutsInfo": "אפשר לשתף תבניות אימון עם משתמשים אחרים. כיבוי שומר את תבניות האימון שלך פרטיות.",
   "weightUnit": "משקל",
+  "weightUnitInfoTitle": "משקל",
+  "weightUnitInfo": "האפליקציה תשתמש בקילוגרמים או בפאונדים כיחידה להצגת משקל גוף ומשקלי הרמה.",
   "heightUnit": "גובה",
+  "heightUnitInfoTitle": "גובה",
+  "heightUnitInfo": "האפליקציה תשתמש בסנטימטרים או ברגל ואינץ' כיחידה להצגת גובה.",
   "foodUnit": "אוכל",
-  "distanceUnit": "מרחק"
+  "foodUnitInfoTitle": "אוכל",
+  "foodUnitInfo": "האפליקציה תשתמש בגרמים או באונקיות כיחידה להצגת כמויות אוכל ומאקרו.",
+  "distanceUnit": "מרחק",
+  "distanceUnitInfoTitle": "מרחק",
+  "distanceUnitInfo": "האפליקציה תשתמש בקילומטרים או במיילים כיחידה להצגת מרחק."
 }

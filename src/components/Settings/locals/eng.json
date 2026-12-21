@@ -15,12 +15,20 @@
   "health": "Health",
   "rpe": "RPE / RIR",
   "rpeInfoTitle": "RPE / RIR",
-  "rpeInfo": "Shows how hard each set should feel. Workout methods to better accurate workout intensity.\nRPE (Rating of Perceived Exertion) - rates how hard the set was from a scale of 1-10\nRIR (Reps in Reserve) - marks how many more reps a set had in reserve",
+  "rpeInfo": "Shows how hard each set should feel. Workout methods to better accurate workout intensity.\nRPE (Rating of Perceived Exertion) - rates how hard the set was from a scale of 1-10\nRIR (Reps in Reserve) - marks how many more reps a set had in reserve.\nYou can set RPE or RIR on each exercise.",
   "publicWorkouts": "Public workouts",
   "publicWorkoutsInfoTitle": "Public Workouts",
   "publicWorkoutsInfo": "Workout templates can be shared with other users. Turn this off to keep your workout templates private.",
   "weightUnit": "Weight",
+  "weightUnitInfoTitle": "Weight",
+  "weightUnitInfo": "The app will use kilograms or pounds as the unit to display body weight and lift weights.",
   "heightUnit": "Height",
+  "heightUnitInfoTitle": "Height",
+  "heightUnitInfo": "The app will use centimeters or feet and inches as the unit to display height.",
   "foodUnit": "Food",
-  "distanceUnit": "Distance"
+  "foodUnitInfoTitle": "Food",
+  "foodUnitInfo": "The app will use grams or ounces as the unit to display food amounts and macros.",
+  "distanceUnit": "Distance",
+  "distanceUnitInfoTitle": "Distance",
+  "distanceUnitInfo": "The app will use kilometers or miles as the unit to display distance."
 }

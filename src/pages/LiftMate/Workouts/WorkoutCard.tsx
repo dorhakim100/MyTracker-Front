@@ -70,6 +70,7 @@ interface WorkoutCardProps {
   isReadOnly?: boolean
   onCopy?: (workout: Workout) => void
   onOpen?: (workout: Workout) => void
+  displayProgress?: boolean
 }
 
 export function WorkoutCard({
@@ -88,19 +89,20 @@ export function WorkoutCard({
   isReadOnly = false,
   onCopy,
   onOpen,
+  displayProgress = true,
 }: WorkoutCardProps) {
   const { t } = useTranslation()
   const { t: tSearch } = useTranslation(workoutSearchNs)
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
 
   const isLoading = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.isLoading
+    (stateSelector: RootState) => stateSelector.systemModule.isLoading,
   )
 
   const isDashboard = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.isDashboard
+    (stateSelector: RootState) => stateSelector.systemModule.isDashboard,
   )
   const [isDeleteOpen, setIsDeleteOpen] = useState<boolean>(false)
   const chatRole = useChatRole(false, forUserId || workout.forUserId)
@@ -196,7 +198,7 @@ export function WorkoutCard({
           } else {
             toggleActivateWorkout(workout)
             const newWorkouts = workouts.filter(
-              (w: Workout) => w._id !== workout._id
+              (w: Workout) => w._id !== workout._id,
             )
             onReorderWorkouts(newWorkouts)
           }
@@ -220,7 +222,7 @@ export function WorkoutCard({
       workouts,
       onReorderWorkouts,
       t,
-    ]
+    ],
   )
 
   const getSlideTitle = () => {
@@ -276,10 +278,7 @@ export function WorkoutCard({
           className='start-workout-button'
           icon={
             isLoading && selectedWorkoutId === workout._id ? (
-              <CircularProgress
-                size={20}
-                color='inherit'
-              />
+              <CircularProgress size={20} color='inherit' />
             ) : (
               <PlayArrow />
             )
@@ -331,6 +330,7 @@ export function WorkoutCard({
       <FillProgress
         value={weekFill}
         className='workout-card-fill'
+        display={displayProgress}
       >
         <Card
           className={`workout-card-container pointer ${className} ${
@@ -345,10 +345,7 @@ export function WorkoutCard({
           >
             <div className='workout-title'>
               {!isSearchLayout && (
-                <MarqueeText
-                  variant='h6'
-                  className='workout-name'
-                >
+                <MarqueeText variant='h6' className='workout-name'>
                   {workout.name}
                 </MarqueeText>
               )}
@@ -407,10 +404,7 @@ export function WorkoutCard({
           <Divider
             className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`}
           />
-          <MarqueeText
-            variant='body2'
-            className='exercises-list opacity-70'
-          >
+          <MarqueeText variant='body2' className='exercises-list opacity-70'>
             {workout.exercises
               .map((exercise) => capitalizeFirstLetter(exercise.name))
               .join(', ')}
@@ -438,13 +432,13 @@ export function WorkoutCard({
             isRenderStartButtons &&
             !isSearchLayout &&
             !isReadOnly && (
-            <>
-              <Divider
-                className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`}
-              />
-              {renderAvailableWorkoutButton()}
-            </>
-          )}
+              <>
+                <Divider
+                  className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`}
+                />
+                {renderAvailableWorkoutButton()}
+              </>
+            )}
           {isDashboard && !isSearchLayout && !isReadOnly && (
             <div className='dashboard-actions-container'>
               <CustomButton
