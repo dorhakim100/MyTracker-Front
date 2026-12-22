@@ -55,30 +55,30 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
   const { t } = useTranslation()
   const { heightUnit } = useUnitPrefs()
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
   const user = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule.user
+    (stateSelector: RootState) => stateSelector.userModule.user,
   )
   const isDashboard = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.isDashboard
+    (stateSelector: RootState) => stateSelector.systemModule.isDashboard,
   )
 
   // Local form model keeping only editable fields; merged on save
   const [fullname, setFullname] = useState<string>(
-    selectedUser?.details?.fullname || user?.details?.fullname || ''
+    selectedUser?.details?.fullname || user?.details?.fullname || '',
   )
   const [birthdate, setBirthdate] = useState<number>(
     selectedUser?.details?.birthdate ||
       user?.details?.birthdate ||
-      DEFAULT_BIRTHDATE
+      DEFAULT_BIRTHDATE,
   )
 
   const [height, setHeight] = useState<number>(
-    selectedUser?.details?.height || user?.details?.height || DEFAULT_HEIGHT
+    selectedUser?.details?.height || user?.details?.height || DEFAULT_HEIGHT,
   )
   const [gender, setGender] = useState<string>(
-    selectedUser?.details?.gender || user?.details?.gender || DEFAULT_GENDER
+    selectedUser?.details?.gender || user?.details?.gender || DEFAULT_GENDER,
   )
   const [imgUrl, setImgUrl] = useState<string>(() => {
     const current = selectedUser?.details?.imgUrl || user?.details?.imgUrl || ''
@@ -92,7 +92,7 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
   const [activity, setActivity] = useState(
     selectedUser?.details?.activity ||
       user?.details?.activity ||
-      DEFAULT_ACTIVITY_LEVEL
+      DEFAULT_ACTIVITY_LEVEL,
   )
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false)
   const [heightPickerOpen, setHeightPickerOpen] = useState(false)
@@ -263,10 +263,7 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
               )
             if (input.type === 'date')
               return (
-                <div
-                  className='date-container'
-                  key={`${input.key}-edit-user`}
-                >
+                <div className='date-container' key={`${input.key}-edit-user`}>
                   <Typography variant='body1'>
                     {input.label}: {isoDate}
                   </Typography>
@@ -363,6 +360,7 @@ export function EditUser({ selectedUser, onSave }: EditUserProps) {
             />
           )
         }
+        type='half'
       />
       <CustomAlertDialog
         open={isDeleteModalOpen}

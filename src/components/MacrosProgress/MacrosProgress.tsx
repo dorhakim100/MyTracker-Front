@@ -138,6 +138,7 @@ export function MacrosProgress({
           />
         }
         title={t('goal.editGoal')}
+        type='half'
         // onSave={onSave}
       />
     </>

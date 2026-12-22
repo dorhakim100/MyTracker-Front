@@ -174,7 +174,7 @@ function getPortionGrams(servingSize: number, numberOfServings: number) {
 }
 
 function hasMealItems(
-  item: Item | Meal | Log | MealItem | null | undefined
+  item: Item | Meal | Log | MealItem | null | undefined,
 ): boolean {
   if (!item) return false
   const items = (item as Item).items
@@ -189,13 +189,13 @@ function hasMeaningfulMacros(macros?: MacrosType | null) {
 function getEditAmounts(
   item: Item | Meal | Log | MealItem | null | undefined,
   editMealItem: Log | MealItem | null | undefined,
-  aiLine: AiLogLine | null
+  aiLine: AiLogLine | null,
 ) {
   if (aiLine) {
     return {
       servingSize: 100,
       numberOfServings: servingsFromGrams(
-        averageGrams(aiLine.gramsMin, aiLine.gramsMax)
+        averageGrams(aiLine.gramsMin, aiLine.gramsMax),
       ),
     }
   }
@@ -249,7 +249,7 @@ function resolvePer100g({
   if (isPortionTotals) {
     return toPer100gMacros(
       item.macros,
-      getPortionGrams(servingSize, numberOfServings)
+      getPortionGrams(servingSize, numberOfServings),
     )
   }
 
@@ -259,7 +259,7 @@ function resolvePer100g({
 // const MACROS_VIEW_VALUES: ItemMacrosView[] = ['per100g', 'dayProgress']
 
 function getItemCategories(
-  item: Item | Meal | Log | null | undefined
+  item: Item | Meal | Log | null | undefined,
 ): ItemCategoryId[] {
   if (!item) return []
   const raw = (item as Item).categories || (item as Log).categories || []
@@ -281,10 +281,10 @@ export function ItemDetails({
   const { t: tDetails } = useTranslation(itemDetailsNs)
   const { foodUnit } = useUnitPrefs()
   const searchedItem: Item = useSelector(
-    (stateSelector: RootState) => stateSelector.itemModule.item
+    (stateSelector: RootState) => stateSelector.itemModule.item,
   )
   const storedAiSuggestion = useSelector(
-    (stateSelector: RootState) => stateSelector.itemModule.aiSuggestion
+    (stateSelector: RootState) => stateSelector.itemModule.aiSuggestion,
   )
   const aiSuggestion = onAddToMealClick
     ? null
@@ -293,27 +293,27 @@ export function ItemDetails({
       : storedAiSuggestion
 
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
   const user = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule.user
+    (stateSelector: RootState) => stateSelector.userModule.user,
   )
 
   const editMealItem = useSelector(
-    (stateSelector: RootState) => stateSelector.itemModule.editMealItem
+    (stateSelector: RootState) => stateSelector.itemModule.editMealItem,
   )
 
   const selectedMeal = useSelector(
-    (stateSelector: RootState) => stateSelector.itemModule.selectedMeal
+    (stateSelector: RootState) => stateSelector.itemModule.selectedMeal,
   )
 
   const selectedDay = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule.selectedDay
+    (stateSelector: RootState) => stateSelector.userModule.selectedDay,
   )
 
   const item: Item | Meal | Log = useMemo(
     () => previewItem || (editMealItem ? editMealItem : searchedItem),
-    [previewItem, editMealItem, searchedItem]
+    [previewItem, editMealItem, searchedItem],
   )
 
   const stringifiedItem = useMemo(() => {
@@ -360,7 +360,7 @@ export function ItemDetails({
     totalMacros: toDisplayedMacros(
       initialPer100g,
       initialAmounts.servingSize,
-      initialAmounts.numberOfServings
+      initialAmounts.numberOfServings,
     ),
     servingSize: initialAmounts.servingSize,
     numberOfServings: initialAmounts.numberOfServings,
@@ -370,7 +370,7 @@ export function ItemDetails({
         ? ''
         : itemNameService.getItemDisplayName(
             editMealItem?.name || searchedItem?.name || item?.name,
-            i18n.language
+            i18n.language,
           ),
   })
 
@@ -381,30 +381,30 @@ export function ItemDetails({
 
   const [isImageModalOpen, setIsImageModalOpen] = useState(false)
   const [macrosView, setMacrosView] = useState<ItemMacrosView>(
-    shouldDefaultItemMacros ? 'per100g' : 'dayProgress'
+    shouldDefaultItemMacros ? 'per100g' : 'dayProgress',
   )
 
   const [customImage, setCustomImage] = useState(item?.image)
   const [customCategories, setCustomCategories] = useState<ItemCategoryId[]>(
-    () => getItemCategories(item)
+    () => getItemCategories(item),
   )
   const [shouldCreateItem, setShouldCreateItem] = useState(
-    canEditCustomChrome && !editMealItem && !item?.createdBy && !aiSuggestion
+    canEditCustomChrome && !editMealItem && !item?.createdBy && !aiSuggestion,
   )
   const [isUploadingImage, setIsUploadingImage] = useState(false)
   const [loadedHeroSrc, setLoadedHeroSrc] = useState<string | null>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
   const [customSearchId, setCustomSearchId] = useState(() =>
-    String((item as Item).searchId || '')
+    String((item as Item).searchId || ''),
   )
   const [customUnit, setCustomUnit] = useState<ItemUnit>(() =>
-    getItemUnit(item)
+    getItemUnit(item),
   )
   const [nestedPreviewIndex, setNestedPreviewIndex] = useState<number | null>(
-    null
+    null,
   )
   const [switchSearchIndex, setSwitchSearchIndex] = useState<number | null>(
-    null
+    null,
   )
   const [isEditMealOpen, setIsEditMealOpen] = useState(false)
   const [isScanSearchId, setIsScanSearchId] = useState(false)
@@ -443,7 +443,7 @@ export function ItemDetails({
       Dinner: t('meals.dinner'),
       Snacks: t('meals.snacks'),
     }),
-    [t]
+    [t],
   )
 
   const canShowDayProgress = !!(
@@ -546,8 +546,8 @@ export function ItemDetails({
                   150,
                 ].filter(
                   (value): value is number =>
-                    typeof value === 'number' && value > 0
-                )
+                    typeof value === 'number' && value > 0,
+                ),
               ),
             ].sort((a, b) => a - b),
           },
@@ -564,7 +564,7 @@ export function ItemDetails({
     const { servingSize, numberOfServings } = getEditAmounts(
       item,
       editMealItem,
-      aiLine
+      aiLine,
     )
     const per100g = resolvePer100g({
       item,
@@ -639,7 +639,7 @@ export function ItemDetails({
         totalMacros: toDisplayedMacros(
           macrosPer100g,
           servingSize,
-          numberOfServings
+          numberOfServings,
         ),
       }
     })
@@ -660,7 +660,7 @@ export function ItemDetails({
   }
 
   function _hasItems(
-    x: Item | Meal | Log | null | undefined
+    x: Item | Meal | Log | null | undefined,
   ): x is Meal | (Item & { items: MealItem[] }) {
     if (!x) return false
     return (
@@ -752,7 +752,7 @@ export function ItemDetails({
         const savedLogs = await Promise.all(logsToSave)
         const savedLogsCalories = savedLogs.reduce(
           (acc: number, log) => acc + log.macros.calories,
-          0
+          0,
         )
 
         const dayToSave = {
@@ -871,7 +871,7 @@ export function ItemDetails({
             ? editItem.name
             : itemNameService.getItemDisplayName(
                 editMealItem.name,
-                i18n.language
+                i18n.language,
               ),
       }
 
@@ -892,7 +892,7 @@ export function ItemDetails({
       if (!userLogs) return showErrorMsg(t('messages.error.editMeal'))
       const logIndex = userLogs.findIndex(
         (log) =>
-          log.time === editMealItem.time && log.itemId === editMealItem.itemId
+          log.time === editMealItem.time && log.itemId === editMealItem.itemId,
       )
       if (logIndex === -1) return showErrorMsg(t('messages.error.editMeal'))
 
@@ -901,7 +901,7 @@ export function ItemDetails({
 
       const newCalories = newLogs.reduce(
         (acc, log) => acc + log.macros.calories,
-        0
+        0,
       )
 
       if (selectedDay?._id === user?.loggedToday._id) {
@@ -1008,7 +1008,7 @@ export function ItemDetails({
         carbs: acc.carbs + (nested.macros?.carbs || 0),
         fat: acc.fat + (nested.macros?.fat || 0),
       }),
-      { calories: 0, protein: 0, carbs: 0, fat: 0 }
+      { calories: 0, protein: 0, carbs: 0, fat: 0 },
     )
     const draft: Item = {
       ...(item as Item),
@@ -1031,7 +1031,7 @@ export function ItemDetails({
     if (!current) return
 
     const nextItems = currentItems.map((nested, itemIndex) =>
-      itemIndex === index ? replaceItemKeepingPortion(nested, picked) : nested
+      itemIndex === index ? replaceItemKeepingPortion(nested, picked) : nested,
     )
     const nextMacros = nextItems.reduce(
       (acc, nested) => ({
@@ -1040,7 +1040,7 @@ export function ItemDetails({
         carbs: acc.carbs + (nested.macros?.carbs || 0),
         fat: acc.fat + (nested.macros?.fat || 0),
       }),
-      { calories: 0, protein: 0, carbs: 0, fat: 0 }
+      { calories: 0, protein: 0, carbs: 0, fat: 0 },
     )
     const draft: Item = {
       ...(item as Item),
@@ -1054,12 +1054,12 @@ export function ItemDetails({
     if (aiSuggestion?.mode === 'meal' && aiSuggestion.items[index]) {
       const name = itemNameService.getItemDisplayName(
         picked.name,
-        i18n.language
+        i18n.language,
       )
       setAiSuggestion({
         ...aiSuggestion,
         items: aiSuggestion.items.map((line, lineIndex) =>
-          lineIndex === index ? aiLineForPickedItem(line, picked, name) : line
+          lineIndex === index ? aiLineForPickedItem(line, picked, name) : line,
         ),
       })
     }
@@ -1094,7 +1094,7 @@ export function ItemDetails({
       const hasMeal = user.meals?.some((meal) => meal._id === savedMeal._id)
       const meals = hasMeal
         ? user.meals.map((meal) =>
-            meal._id === savedMeal._id ? savedMeal : meal
+            meal._id === savedMeal._id ? savedMeal : meal,
           )
         : [...(user.meals || []), savedMeal]
       const newUser = { ...user, meals }
@@ -1142,7 +1142,7 @@ export function ItemDetails({
     if (updateMenu) {
       return async () => {
         const itemIndex = editMenu?.menuLogs.findIndex(
-          (log) => log._id === item._id
+          (log) => log._id === item._id,
         )
 
         if (itemIndex === -1 || (!itemIndex && itemIndex !== 0)) return
@@ -1194,7 +1194,7 @@ export function ItemDetails({
       totalMacros: toDisplayedMacros(
         macros,
         prev.servingSize,
-        prev.numberOfServings
+        prev.numberOfServings,
       ),
     }))
   }
@@ -1228,7 +1228,7 @@ export function ItemDetails({
   }
 
   const onPickCustomImage = async (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     try {
       if (!event.target.files?.length) return
@@ -1294,7 +1294,7 @@ export function ItemDetails({
 
   const servingGrams = getPortionGrams(
     editItem.servingSize,
-    editItem.numberOfServings
+    editItem.numberOfServings,
   )
   const perGramsLabel = tDetails(isMeal ? 'meal' : 'per100g', {
     amount:
@@ -1385,7 +1385,7 @@ export function ItemDetails({
                         (option.values || []).map((value) => [
                           value.toString(),
                           String(displayFood(+value, foodUnit)),
-                        ])
+                        ]),
                       )
                     : undefined
               }
@@ -1408,6 +1408,7 @@ export function ItemDetails({
               <SlideDialog
                 open={clockOpen}
                 onClose={closeClock}
+                type='half'
                 component={
                   <ClockPicker
                     value={editItem.numberOfServings}
@@ -1429,6 +1430,7 @@ export function ItemDetails({
               />
               <SlideDialog
                 open={macrosOpen}
+                type='half'
                 onClose={closeMacros}
                 component={
                   macrosOpen ? (
@@ -1521,10 +1523,7 @@ export function ItemDetails({
               )
             )}
             {!noEdit && !isCustom && !_hasItems(item) && (
-              <div
-                className='favorite-on-media'
-                onClick={onFavoriteClick}
-              >
+              <div className='favorite-on-media' onClick={onFavoriteClick}>
                 <FavoriteButton
                   isFavorite={
                     searchService.isFavorite(searchedItem, user) || false
@@ -1565,10 +1564,7 @@ export function ItemDetails({
             }`}
             onClick={openMacros}
           >
-            <MacrosDonut
-              size={148}
-              {...getPrimaryDonutProps()}
-            />
+            <MacrosDonut size={148} {...getPrimaryDonutProps()} />
             <span className='macros-label'>{primaryLabel}</span>
             {canEditCustomChrome && (
               <CustomButton
@@ -1592,7 +1588,7 @@ export function ItemDetails({
                   onClick={(ev) => {
                     ev.stopPropagation()
                     onMacrosViewChange(
-                      macrosView === 'per100g' ? 'dayProgress' : 'per100g'
+                      macrosView === 'per100g' ? 'dayProgress' : 'per100g',
                     )
                   }}
                   icon={<AutorenewIcon />}
@@ -1677,10 +1673,7 @@ export function ItemDetails({
               </div>
             ) : (
               <>
-                <MarqueeText
-                  variant='body1'
-                  className='title'
-                >
+                <MarqueeText variant='body1' className='title'>
                   {heroName || ''}
                 </MarqueeText>
                 <div className='subtitle'>
@@ -1758,10 +1751,7 @@ export function ItemDetails({
         {aiSuggestion && <AiEstimateCaption estimate={aiSuggestion} />}
         {_hasItems(item) && (
           <div className='nested-items'>
-            <Typography
-              variant='h6'
-              className='nested-items-title'
-            >
+            <Typography variant='h6' className='nested-items-title'>
               {tDetails('nestedItems')}
             </Typography>
             <ul className='nested-items-list'>
@@ -1780,7 +1770,7 @@ export function ItemDetails({
                     src={nested.image || searchUrls.DEFAULT_IMAGE}
                     alt={itemNameService.getItemDisplayName(
                       nested.name,
-                      i18n.language
+                      i18n.language,
                     )}
                     referrerPolicy='no-referrer'
                     className='box-shadow white-outline nested-item-image'
@@ -1789,7 +1779,7 @@ export function ItemDetails({
                     <MarqueeText className='nested-item-name'>
                       {itemNameService.getItemDisplayName(
                         nested.name,
-                        i18n.language
+                        i18n.language,
                       )}
                     </MarqueeText>
                     <span className='nested-item-kcal'>
@@ -1850,15 +1840,9 @@ export function ItemDetails({
             </ul>
           </div>
         )}
-        <div
-          className='macros-container'
-          onClick={openMacros}
-        >
+        <div className='macros-container' onClick={openMacros}>
           <div className='macros-small'>
-            <MacrosDonut
-              size={108}
-              {...macrosContainerDonut}
-            />
+            <MacrosDonut size={108} {...macrosContainerDonut} />
             <span className='macros-label'>{macrosContainerLabel}</span>
           </div>
           <Macros
@@ -1972,7 +1956,7 @@ export function ItemDetails({
           nestedPreview
             ? itemNameService.getItemDisplayName(
                 nestedPreview.name,
-                i18n.language
+                i18n.language,
               )
             : ''
         }
@@ -2002,7 +1986,7 @@ export function ItemDetails({
                     _id: item._id || '',
                     name: itemNameService.getItemDisplayName(
                       item.name,
-                      i18n.language
+                      i18n.language,
                     ),
                     items: (item as Item).items || [],
                     macros: item.macros,

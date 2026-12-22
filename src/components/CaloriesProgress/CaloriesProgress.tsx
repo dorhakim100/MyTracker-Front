@@ -107,6 +107,7 @@ export function CaloriesProgress({
       <SlideDialog
         open={openModal}
         onClose={onClose}
+        type='half'
         component={
           <DayGoalEdit
             open={openModal}

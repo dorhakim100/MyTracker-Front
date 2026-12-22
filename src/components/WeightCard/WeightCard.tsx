@@ -220,6 +220,7 @@ export function WeightCard() {
         title={`${t('weight.updateWeight')} (${t(
           weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg',
         )})`}
+        type='half'
       />
       {user && (
         <SlideDialog

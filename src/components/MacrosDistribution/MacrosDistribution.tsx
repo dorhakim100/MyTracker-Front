@@ -63,9 +63,9 @@ export function MacrosDistribution({
         } ${className} ${prefs.favoriteColor}`}
       >
         {!hideEditAndHeader && (
-          <div className="title-row">
-            <CustomIcon name="distribution" size="m" padded={false} />
-            <Typography variant="h5" className="bold-header">
+          <div className='title-row'>
+            <CustomIcon name='distribution' size='m' padded={false} />
+            <Typography variant='h5' className='bold-header'>
               {t('macros.distribution')}
             </Typography>
           </div>
@@ -92,12 +92,13 @@ export function MacrosDistribution({
           <DayGoalEdit
             open={open}
             onClose={onClose}
-            field="distribution"
+            field='distribution'
             successMessage={t('messages.success.updateMacros')}
             errorMessage={t('messages.error.updateMacros')}
           />
         }
         title={t('goal.editGoal')}
+        type='half'
       />
     </>
   )
