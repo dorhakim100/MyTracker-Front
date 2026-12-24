@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { getExerciseSummary } from '../../services/exersice-search/exersice-search'
@@ -71,6 +71,7 @@ interface ExerciseDetailsProps {
   chatRole?: MessageRole
   disableAnimation?: boolean
   forUserId?: string
+  onOpenSimilar?: (exercise: Exercise) => void
 }
 
 export function ExerciseDetails({
@@ -80,6 +81,7 @@ export function ExerciseDetails({
   chatRole,
   disableAnimation = false,
   forUserId,
+  onOpenSimilar,
 }: ExerciseDetailsProps) {
   const { t } = useTranslation()
   const { t: tDetails } = useTranslation(exerciseDetailsNs)
@@ -112,7 +114,10 @@ export function ExerciseDetails({
     exercise?.image || ''
   )
   const [page, setPage] = useState<ExerciseDetailsPage>(initialDetailsPage)
-  const [similarExercise, setSimilarExercise] = useState<Exercise | null>(null)
+  const [similarDialogs, setSimilarDialogs] = useState<
+    { id: number; exercise: Exercise; open: boolean }[]
+  >([])
+  const nextSimilarDialogId = useRef(0)
   const onPageChange = useCallback((next: string) => {
     if (next !== 'details' && next !== 'progress' && next !== 'instructions')
       return
@@ -269,6 +274,52 @@ export function ExerciseDetails({
     setRange(val)
   }
 
+  function openSimilar(nextExercise: Exercise) {
+    setSimilarDialogs((prev) => {
+      const current = [...prev].reverse().find((dialog) => dialog.open)
+      if (current?.exercise.exerciseId === nextExercise.exerciseId) return prev
+      nextSimilarDialogId.current += 1
+      return [
+        ...prev,
+        {
+          id: nextSimilarDialogId.current,
+          exercise: nextExercise,
+          open: true,
+        },
+      ]
+    })
+  }
+
+  function onOpenExercise(nextExercise: Exercise) {
+    if (onOpenSimilar) {
+      onOpenSimilar(nextExercise)
+      return
+    }
+    openSimilar(nextExercise)
+  }
+
+  function onCloseSimilar(dialogId: number) {
+    setSimilarDialogs((prev) =>
+      prev.map((dialog) =>
+        dialog.id === dialogId ? { ...dialog, open: false } : dialog
+      )
+    )
+  }
+
+  function onSimilarClosed(dialogId: number) {
+    setSimilarDialogs((prev) => prev.filter((dialog) => dialog.id !== dialogId))
+  }
+
+  function onSimilarOpened(dialogId: number) {
+    setSimilarDialogs((prev) => {
+      const current = [...prev].reverse().find((dialog) => dialog.open)
+      if (current?.id !== dialogId) return prev
+      return prev.map((dialog) =>
+        dialog.id === dialogId ? dialog : { ...dialog, open: false }
+      )
+    })
+  }
+
   const exerciseTags = getExerciseBodyParts({
     mainMuscles: exercise?.mainMuscles,
     secondaryMuscles: exercise?.secondaryMuscles,
@@ -305,7 +356,7 @@ export function ExerciseDetails({
           muscleGroupsText={muscleGroupsText}
           isDarkMode={prefs.isDarkMode}
           onImageError={onImageError}
-          onOpenExercise={setSimilarExercise}
+          onOpenExercise={onOpenExercise}
         />
       )
     }
@@ -382,23 +433,26 @@ export function ExerciseDetails({
           {renderPage()}
         </div>
       </CustomTabPanel>
-      <SlideDialog
-        open={Boolean(similarExercise)}
-        onClose={() => setSimilarExercise(null)}
-        title={capitalizeFirstLetter(similarExercise?.name || '')}
-        type='full'
-        component={
-          similarExercise ? (
-            <ExerciseDetails
-              exercise={similarExercise}
-              disableAnimation={disableAnimation}
-              forUserId={progressUserId}
-            />
-          ) : (
-            <></>
-          )
-        }
-      />
+      {!onOpenSimilar &&
+        similarDialogs.map((dialog) => (
+          <SlideDialog
+            key={dialog.id}
+            open={dialog.open}
+            onClose={() => onCloseSimilar(dialog.id)}
+            onClosed={() => onSimilarClosed(dialog.id)}
+            onOpened={() => onSimilarOpened(dialog.id)}
+            title={capitalizeFirstLetter(dialog.exercise.name)}
+            type='full'
+            component={
+              <ExerciseDetails
+                exercise={dialog.exercise}
+                disableAnimation={disableAnimation}
+                forUserId={progressUserId}
+                onOpenSimilar={openSimilar}
+              />
+            }
+          />
+        ))}
     </>
   )
 }

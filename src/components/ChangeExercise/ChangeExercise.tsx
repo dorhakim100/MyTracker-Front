@@ -4,7 +4,7 @@ import { ExerciseInstructions } from '../../types/exercise/ExerciseInstructions'
 import { Divider, Typography } from '@mui/material'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { showErrorMsg } from '../../services/event-bus.service'
 
 import { filterExercises } from '../../services/exersice-search/exersice-search'
@@ -39,13 +39,6 @@ interface ChangeExerciseProps {
   ) => Promise<void> | void
 }
 
-interface SlideDialogOptions {
-  open: boolean
-  component: React.ReactElement
-  title: string
-  type: 'full' | 'half'
-}
-
 export function ChangeExercise({
   exerciseToChange,
   instructionExercises,
@@ -60,13 +53,10 @@ export function ChangeExercise({
     (stateSelector: RootState) => stateSelector.workoutModule.sessionDay
   )
 
-  const [dialogOptions, setDialogOptions] = useState<SlideDialogOptions>({
-    open: false,
-
-    component: <></>,
-    title: '',
-    type: 'full',
-  })
+  const [detailDialogs, setDetailDialogs] = useState<
+    { id: number; exercise: Exercise; open: boolean }[]
+  >([])
+  const nextDetailDialogId = useRef(0)
 
   const [exerciseFilter, setExerciseFilter] = useState<ExerciseFilter>({
     equipmentValue: 'All',
@@ -119,11 +109,40 @@ export function ChangeExercise({
   }, [isError, t])
 
   const onExerciseClick = (exercise: Exercise) => {
-    setDialogOptions({
-      open: true,
-      component: <ExerciseDetails exercise={exercise} />,
-      title: capitalizeFirstLetter(exercise.name),
-      type: 'full',
+    setDetailDialogs((prev) => {
+      const current = [...prev].reverse().find((dialog) => dialog.open)
+      if (current?.exercise.exerciseId === exercise.exerciseId) return prev
+      nextDetailDialogId.current += 1
+      return [
+        ...prev,
+        {
+          id: nextDetailDialogId.current,
+          exercise,
+          open: true,
+        },
+      ]
+    })
+  }
+
+  const onCloseExerciseDetails = (dialogId: number) => {
+    setDetailDialogs((prev) =>
+      prev.map((dialog) =>
+        dialog.id === dialogId ? { ...dialog, open: false } : dialog
+      )
+    )
+  }
+
+  const onExerciseDetailsClosed = (dialogId: number) => {
+    setDetailDialogs((prev) => prev.filter((dialog) => dialog.id !== dialogId))
+  }
+
+  const onExerciseDetailsOpened = (dialogId: number) => {
+    setDetailDialogs((prev) => {
+      const current = [...prev].reverse().find((dialog) => dialog.open)
+      if (current?.id !== dialogId) return prev
+      return prev.map((dialog) =>
+        dialog.id === dialogId ? dialog : { ...dialog, open: false }
+      )
     })
   }
 
@@ -319,13 +338,23 @@ export function ChangeExercise({
           </div>
         )}
       </div>
-      <SlideDialog
-        open={dialogOptions.open}
-        onClose={() => setDialogOptions({ ...dialogOptions, open: false })}
-        component={dialogOptions.component}
-        title={dialogOptions.title}
-        type={dialogOptions.type}
-      />
+      {detailDialogs.map((dialog) => (
+        <SlideDialog
+          key={dialog.id}
+          open={dialog.open}
+          onClose={() => onCloseExerciseDetails(dialog.id)}
+          onClosed={() => onExerciseDetailsClosed(dialog.id)}
+          onOpened={() => onExerciseDetailsOpened(dialog.id)}
+          title={capitalizeFirstLetter(dialog.exercise.name)}
+          type='full'
+          component={
+            <ExerciseDetails
+              exercise={dialog.exercise}
+              onOpenSimilar={onExerciseClick}
+            />
+          }
+        />
+      ))}
     </>
   )
 }

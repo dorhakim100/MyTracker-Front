@@ -37,6 +37,8 @@ export type { SlideDialogTabs }
 interface SlideDialogProps {
   open: boolean
   onClose: () => void
+  onClosed?: () => void
+  onOpened?: () => void
   component: React.ReactElement | React.ReactElement[]
   title?: string
   onSave?: () => void
@@ -451,6 +453,7 @@ function SlideDialogHeaderBar({
 function DashboardDrawer({
   open,
   onClose,
+  onEntered,
   onExited,
   component,
   title,
@@ -463,6 +466,7 @@ function DashboardDrawer({
 }: {
   open: boolean
   onClose: () => void
+  onEntered?: () => void
   onExited: () => void
   component: React.ReactElement
   title?: string
@@ -507,6 +511,7 @@ function DashboardDrawer({
           className: 'slide-dialog-drawer-backdrop',
         },
         transition: {
+          onEntered,
           onExited,
         },
       }}
@@ -634,13 +639,20 @@ export function SlideDialog(props: SlideDialogProps) {
   if (!props.open && !isMounted) return null
 
   return (
-    <SlideDialogContent {...props} onUnmounted={() => setIsMounted(false)} />
+    <SlideDialogContent
+      {...props}
+      onUnmounted={() => {
+        setIsMounted(false)
+        props.onClosed?.()
+      }}
+    />
   )
 }
 
 function SlideDialogContent({
   open,
   onClose,
+  onOpened,
   component,
   title,
   onSave,
@@ -761,6 +773,7 @@ function SlideDialogContent({
             <DashboardDrawer
               open={open}
               onClose={onClose}
+              onEntered={onOpened}
               onExited={() => {
                 setHasOpened(false)
                 onUnmounted()
@@ -790,7 +803,10 @@ function SlideDialogContent({
       avoidKeyboard={false}
       isOpen={open}
       onClose={onClose}
-      onOpenEnd={() => setHasOpened(true)}
+      onOpenEnd={() => {
+        setHasOpened(true)
+        onOpened?.()
+      }}
       onCloseEnd={() => {
         setHasOpened(false)
         if (!open) onUnmounted()
