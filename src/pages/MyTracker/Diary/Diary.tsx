@@ -22,6 +22,9 @@ import { GoalBanner } from '../../../components/GoalBanner/GoalBanner.tsx'
 import { FillProgress } from '../../../CustomMui/FillProgress/FillProgress'
 import { useUnitPrefs } from '../../../hooks/useUnitPrefs'
 import { displayFood } from '../../../services/units/units.service'
+import { ITEM_CATEGORY_ART } from '../../../assets/config/item-categories'
+import { SlideDialog } from '../../../components/SlideDialog/SlideDialog'
+import { HealthActivity } from '../../../components/HealthActivity/HealthActivity'
 
 export function Diary() {
   const { t } = useTranslation()
@@ -39,6 +42,7 @@ export function Diary() {
     date: selectedDay.toISOString(),
   })
   const [fakeLoading, setFakeLoading] = useState(true)
+  const [openHistory, setOpenHistory] = useState(false)
 
   const location = useLocation()
 
@@ -239,6 +243,7 @@ export function Diary() {
               macro={banner.macro}
               loading={fakeLoading}
               color={banner.color}
+              onCaloriesClick={() => setOpenHistory(true)}
             />
           ))}
         </div>
@@ -271,21 +276,31 @@ export function Diary() {
             })}
           </div>
         </SlideAnimation>
+        <SlideDialog
+          open={openHistory}
+          onClose={() => setOpenHistory(false)}
+          type='full'
+          title={t('macros.calories')}
+          component={<HealthActivity source='intake' />}
+        />
       </div>
     )
   }
 }
 
+const CATEGORY_MACRO_IMG: Record<string, string> = {
+  proteins: ITEM_CATEGORY_ART.proteins.still,
+  carbs: ITEM_CATEGORY_ART.carbs.still,
+  fats: ITEM_CATEGORY_ART.fatsOils.still,
+  sugars: ITEM_CATEGORY_ART.sweets.still,
+}
+
 function MacroIcon({ macro }: { macro: string }) {
-  let size = 'xs'
-  switch (macro) {
-    case 'carbs':
-      size = 's'
-      break
-  }
+  const size = 'xs'
+  const src = CATEGORY_MACRO_IMG[macro] || `/macros/${macro}.svg`
   return (
     <CustomIcon
-      icon={<img src={`/macros/${macro}.svg`} alt={macro} />}
+      icon={<img src={src} alt={macro} />}
       size={size as 'xs' | 's' | 'm' | 'l' | 'xl'}
       variant='flat'
     />
@@ -298,18 +313,20 @@ function MacrosProgress({
   macro,
   loading,
   color,
+  onCaloriesClick,
 }: {
   current: number
   goal: number
   macro: string
   loading: boolean
   color: string
+  onCaloriesClick: () => void
 }) {
   const { foodUnit } = useUnitPrefs()
   const isCalories = macro === 'calories'
   const shownCurrent = isCalories ? current : displayFood(current, foodUnit)
   const shownGoal = isCalories ? goal : displayFood(goal, foodUnit)
-  const unit = isCalories ? 'k' : foodUnit
+  const unit = isCalories ? 'kcal' : foodUnit
 
   return (
     <FillProgress
@@ -327,16 +344,13 @@ function MacrosProgress({
         loading={loading}
         iconPlacement='left'
         loadingColor={color}
-        // onClick={
-        //   macro === 'calories'
-        //     ? () => {
-        //         console.log('clicked')
-        //       }
-        //     : undefined
-        // }
-        // onClick={() => {
-        //   console.log('clicked')
-        // }}
+        onClick={
+          isCalories
+            ? () => {
+                onCaloriesClick()
+              }
+            : undefined
+        }
         afterValue={unit}
       />
     </FillProgress>
