@@ -20,6 +20,8 @@ import { DAY_IN_MS } from '../../../assets/config/times'
 import { useOnDayChange } from '../../../hooks/useOnDayChange.tsx'
 import { GoalBanner } from '../../../components/GoalBanner/GoalBanner.tsx'
 import { FillProgress } from '../../../CustomMui/FillProgress/FillProgress'
+import { useUnitPrefs } from '../../../hooks/useUnitPrefs'
+import { displayFood } from '../../../services/units/units.service'
 
 export function Diary() {
   const { t } = useTranslation()
@@ -303,6 +305,12 @@ function MacrosProgress({
   loading: boolean
   color: string
 }) {
+  const { foodUnit } = useUnitPrefs()
+  const isCalories = macro === 'calories'
+  const shownCurrent = isCalories ? current : displayFood(current, foodUnit)
+  const shownGoal = isCalories ? goal : displayFood(goal, foodUnit)
+  const unit = isCalories ? 'k' : foodUnit
+
   return (
     <FillProgress
       value={(current / goal) * 100}
@@ -312,8 +320,8 @@ function MacrosProgress({
       display={!loading}
     >
       <GoalBanner
-        current={current}
-        goal={goal || 0}
+        current={shownCurrent}
+        goal={shownGoal || 0}
         animateCurrent={true}
         icon={<MacroIcon macro={macro} />}
         loading={loading}
@@ -329,7 +337,7 @@ function MacrosProgress({
         // onClick={() => {
         //   console.log('clicked')
         // }}
-        afterValue={macro === 'calories' ? 'k' : 'g'}
+        afterValue={unit}
       />
     </FillProgress>
   )
