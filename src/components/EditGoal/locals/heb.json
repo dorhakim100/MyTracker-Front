@@ -19,5 +19,7 @@
   "preferences": "העדפות",
   "aboutYou": "קצת עליך",
   "stepsGoal": "יעד צעדים",
-  "defaultTitle": "היעד שלי"
+  "defaultTitle": "היעד שלי",
+  "stepperBody": "גוף",
+  "stepperMacros": "מאקרו"
 }

@@ -302,7 +302,12 @@ export function EquipmentDistribution({
         onClose={() => setExercise(null)}
         title={exercise?.name || ''}
         type='full'
-        component={<ExerciseDetails exercise={exercise} />}
+        component={
+          <ExerciseDetails
+            exercise={exercise}
+            forUserId={forUserId}
+          />
+        }
       />
     </div>
   )

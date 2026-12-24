@@ -51,6 +51,7 @@ export function EditMeal({ selectedMeal, saveMeal }: EditMealProps) {
   const { foodUnit } = useUnitPrefs()
   const { t: tMeal } = useTranslation(editMealNs)
   const stagesTitles = [t('meals.mealName'), t('meals.items')]
+  const stepperLabels = [tMeal('stepperName'), tMeal('stepperItems')]
   const user = useSelector(
     (stateSelector: RootState) => stateSelector.userModule.user
   )
@@ -498,6 +499,7 @@ export function EditMeal({ selectedMeal, saveMeal }: EditMealProps) {
         title={getStageTitle}
         getIsNextDisabled={getIsNextDisabled}
         stagesTitles={stagesTitles}
+        stepperLabels={stepperLabels}
       />
       <SlideDialog
         open={isOpenModal}

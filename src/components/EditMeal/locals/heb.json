@@ -1,3 +1,5 @@
 {
-  "switchItem": "החלפת פריט"
+  "switchItem": "החלפת פריט",
+  "stepperName": "שם",
+  "stepperItems": "פריטים"
 }

@@ -12,6 +12,11 @@
   gap: 0.5rem;
 }
 
+.trainee-workouts-statistics {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .trainee-workouts .workouts-list-container {
   display: grid;
   gap: 1rem;

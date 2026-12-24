@@ -141,6 +141,21 @@ export function EditGoal({
         tGoal('caloriesGoal'),
         t('goal.dates'),
       ]
+  const stepperLabels = firstTime
+    ? [
+        tGoal('profile'),
+        tGoal('preferences'),
+        tGoal('stepperBody'),
+        t('goal.weight'),
+        tGoal('stepperMacros'),
+        ...(showSteps ? [t('steps.steps')] : []),
+      ]
+    : [
+        t('goal.title'),
+        t('goal.weight'),
+        tGoal('stepperMacros'),
+        t('goal.dates'),
+      ]
   const user = useSelector(
     (stateSelector: RootState) => stateSelector.userModule.user
   )
@@ -784,6 +799,7 @@ export function EditGoal({
         onFinish={() => saveGoal(editGoal as Goal)}
         isFinishing={isSaving}
         stagesTitles={stagesTitles}
+        stepperLabels={stepperLabels}
         layout='fill'
         progress={firstTime ? 'compact' : 'steps'}
         titleEnd={

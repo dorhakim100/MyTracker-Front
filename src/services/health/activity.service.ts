@@ -17,6 +17,7 @@ import type {
 
 export const activityService = {
   getPage,
+  getGoalDates,
   saveRange,
   backfill,
 }
@@ -35,6 +36,20 @@ function getPage(
     vendor,
     end,
   }) as Promise<ActivityPage>
+}
+
+function getGoalDates(
+  userId: string,
+  metric: ActivityMetric,
+  vendor: ActivityVendor,
+  month: string
+) {
+  return httpService.get('health/activity/goal-dates', {
+    userId,
+    metric,
+    vendor,
+    month,
+  }) as Promise<{ dates: string[] }>
 }
 
 async function saveRange(

@@ -14,6 +14,7 @@ export const statsService = {
   finish,
   getRecap,
   getWeek,
+  getSessionDates,
   getDistribution,
 }
 
@@ -40,6 +41,13 @@ async function getWeek(forUserId: string, mode: WeekMode) {
     forUserId,
     mode,
   }) as Promise<WeekSummary>
+}
+
+async function getSessionDates(forUserId: string, month: string) {
+  return httpService.get(`${KEY}/session-dates`, {
+    forUserId,
+    month,
+  }) as Promise<{ dates: string[] }>
 }
 
 async function getDistribution(

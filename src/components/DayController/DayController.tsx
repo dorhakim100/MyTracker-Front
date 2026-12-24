@@ -17,6 +17,8 @@ interface DayControllerProps {
   onDateChange: (date: string) => void
   datePickerVariant?: 'flat' | 'medium'
   datePickerSize?: 'small' | 'medium'
+  marksKey?: string
+  loadMarks?: (month: string) => Promise<string[]>
 }
 
 export function DayController({
@@ -27,6 +29,8 @@ export function DayController({
   onDateChange,
   datePickerVariant = 'flat',
   datePickerSize = 'medium',
+  marksKey,
+  loadMarks,
 }: DayControllerProps) {
   const { t } = useTranslation()
   const prefs = useSelector(
@@ -63,6 +67,8 @@ export function DayController({
           onChange={onDateChange}
           variant={datePickerVariant}
           size={datePickerSize}
+          marksKey={marksKey}
+          loadMarks={loadMarks}
         />
       </div>
       <Tooltip

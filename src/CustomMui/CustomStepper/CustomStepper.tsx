@@ -32,6 +32,7 @@ interface CustomStepperProps<TStage extends string = string> {
   footerClassName?: string
   direction?: number
   stagesTitles?: string[]
+  stepperLabels?: string[]
   layout?: 'default' | 'fill'
   progress?: 'steps' | 'compact'
   titleEnd?: ReactNode
@@ -54,6 +55,7 @@ export function CustomStepper<TStage extends string = string>({
   footerClassName,
   direction = 1,
   stagesTitles,
+  stepperLabels,
   layout = 'default',
   progress = 'steps',
   titleEnd,
@@ -153,7 +155,9 @@ export function CustomStepper<TStage extends string = string>({
             {stages.map((stage, index) => (
               <Step key={stage}>
                 <StepLabel>
-                  {stagesTitles?.[index] || capitalizeFirstLetter(stage)}
+                  {stepperLabels?.[index] ||
+                    stagesTitles?.[index] ||
+                    capitalizeFirstLetter(stage)}
                 </StepLabel>
               </Step>
             ))}

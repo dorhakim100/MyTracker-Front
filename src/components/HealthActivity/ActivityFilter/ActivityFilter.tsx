@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import TodayIcon from '@mui/icons-material/Today'
 import { CustomButton } from '../../../CustomMui/CustomButton/CustomButton'
+import { CustomDatePicker } from '../../../CustomMui/CustomDatePicker/CustomDatePicker'
 import { Chevron } from '../../../CustomMui/Chevron/Chevron'
 import { GoalTag } from '../../../CustomMui/GoalTag/GoalTag'
 import { LiveStreak } from '../../LiveStreak/LiveStreak'
@@ -16,11 +16,13 @@ interface ActivityFilterProps {
   loading: boolean
   canGoPrevious: boolean
   canGoNext: boolean
-  canGoCurrent: boolean
   onFrame: (frame: ActivityFrame) => void
   onPrevious: () => void
   onNext: () => void
-  onToday: () => void
+  pickerDate: string
+  onDateChange: (date: string) => void
+  marksKey?: string
+  loadMarks?: (month: string) => Promise<string[]>
   period: string
   liveStreak?: number
   icon?: ReactNode
@@ -33,11 +35,13 @@ export function ActivityFilter({
   loading,
   canGoPrevious,
   canGoNext,
-  canGoCurrent,
   onFrame,
   onPrevious,
   onNext,
-  onToday,
+  pickerDate,
+  onDateChange,
+  marksKey,
+  loadMarks,
   period,
   liveStreak,
   icon,
@@ -94,13 +98,16 @@ export function ActivityFilter({
             ariaLabel={t('previous')}
             onClick={onPrevious}
           />
-          <CustomButton
-            isIcon
-            icon={<TodayIcon />}
+          <CustomDatePicker
+            value={pickerDate}
+            onChange={onDateChange}
             variant='flat'
-            disabled={!canGoCurrent || loading}
-            ariaLabel={t('today')}
-            onClick={onToday}
+            ariaLabel={t('calendar')}
+            disableFuture
+            marksKey={marksKey}
+            loadMarks={frame === 'year' ? undefined : loadMarks}
+            views={frame === 'year' ? ['year'] : undefined}
+            openTo={frame === 'year' ? 'year' : undefined}
           />
           <CustomButton
             isIcon

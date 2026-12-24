@@ -170,6 +170,29 @@ export function HealthActivity({
     setEnd(undefined)
   }
 
+  function onDateChange(date: string) {
+    const today = israelTodayKey()
+    const next = date > today ? today : date
+    if (next === today) {
+      onToday()
+      return
+    }
+    capacitorService.vibrate('Light')
+    setMotionMode('slide')
+    setDirection(next > (page?.end || today) ? 1 : -1)
+    setSelectedIndex(null)
+    setEnd(frame === 'year' ? next.slice(0, 4) : next)
+  }
+
+  async function loadGoalMarks(month: string) {
+    if (!userId) return []
+    const result =
+      source === 'intake'
+        ? await intakeService.getGoalDates(userId, month)
+        : await activityService.getGoalDates(userId, metric, vendor, month)
+    return result.dates || []
+  }
+
   async function loadPage(
     query: {
       userId?: string
@@ -247,11 +270,17 @@ export function HealthActivity({
         loading={loading}
         canGoPrevious={Boolean(page?.canGoPrevious)}
         canGoNext={Boolean(page?.canGoNext)}
-        canGoCurrent={Boolean(page?.canGoCurrent)}
         onFrame={onFrame}
         onPrevious={onPrevious}
         onNext={onNext}
-        onToday={onToday}
+        pickerDate={
+          page?.end && /^\d{4}-\d{2}-\d{2}$/.test(page.end)
+            ? page.end
+            : israelTodayKey()
+        }
+        onDateChange={onDateChange}
+        marksKey={`${userId || ''}-${source}-${metric}-${vendor}`}
+        loadMarks={userId ? loadGoalMarks : undefined}
         period={
           page
             ? periodLabel(page.start, page.end, page.frame, i18n.language)

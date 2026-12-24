@@ -478,6 +478,7 @@ export function RoutineDetails({
           workoutId={workout._id}
           workoutName={workout.name}
           exercises={displayWorkout.exercises}
+          forUserId={forUserId}
         />
       </CustomAlertDialog>
     </div>

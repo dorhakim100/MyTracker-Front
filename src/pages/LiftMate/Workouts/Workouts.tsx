@@ -37,6 +37,7 @@ import { Avatar, CircularProgress, Divider, Typography } from '@mui/material'
 import { Add, Delete, Edit } from '@mui/icons-material'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import { workoutService } from '../../../services/workout/workout.service'
+import { statsService } from '../../../services/stats/stats.service'
 import { DAY_IN_MS } from '../../../assets/config/times'
 import { WorkoutsList } from './WorkoutsList'
 import { ExercisesExplorer } from './ExercisesExplorer/ExercisesExplorer'
@@ -408,6 +409,17 @@ export function Workouts() {
       userId: traineeUser?._id || user?._id || '',
       date: date,
     })
+  }
+
+  const sessionMarksUserId = traineeUser?._id || user?._id || ''
+
+  async function loadSessionMarks(month: string) {
+    if (!sessionMarksUserId) return []
+    const result = await statsService.getSessionDates(
+      sessionMarksUserId,
+      month,
+    )
+    return result.dates || []
   }
 
   async function updateSessionDay() {
@@ -811,6 +823,8 @@ export function Workouts() {
           isToday={isToday}
           onDayChange={onDayChange}
           onDateChange={onDateChange}
+          marksKey={sessionMarksUserId}
+          loadMarks={loadSessionMarks}
         />
 
         {Array.from({ length: 7 }).map((_, index: number) => {
@@ -972,6 +986,8 @@ export function Workouts() {
             isToday={isToday}
             onDayChange={onDayChange}
             onDateChange={onDateChange}
+            marksKey={sessionMarksUserId}
+            loadMarks={loadSessionMarks}
           />
 
           <SlideAnimation motionKey={sessionDay._id} direction={direction}>

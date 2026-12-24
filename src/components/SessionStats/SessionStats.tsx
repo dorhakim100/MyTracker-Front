@@ -34,6 +34,7 @@ interface SessionStatsProps {
   workoutId?: string
   workoutName?: string
   exercises?: Exercise[]
+  forUserId?: string
 }
 
 const detDurationHours = (durationMs: number) => {
@@ -51,6 +52,7 @@ export function SessionStats({
   workoutId,
   workoutName = '',
   exercises = [],
+  forUserId,
 }: SessionStatsProps) {
   const { t } = useTranslation(sessionStatsNs)
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
@@ -372,6 +374,7 @@ export function SessionStats({
               exercise={selectedExercise}
               workoutId={workoutId}
               workoutName={workoutName}
+              forUserId={forUserId}
             />
           }
           title={capitalizeFirstLetter(selectedExercise.name)}

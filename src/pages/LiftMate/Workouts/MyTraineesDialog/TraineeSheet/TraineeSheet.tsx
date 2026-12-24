@@ -11,10 +11,14 @@ import { CustomAlertDialog } from '../../../../../CustomMui/CustomAlertDialog/Cu
 import { CustomIOSSwitch } from '../../../../../CustomMui/CustomIOSSwitch/CustomIOSSwitch'
 import { ChatUnreadBadge } from '../../../../../CustomMui/ChatUnreadBadge/ChatUnreadBadge'
 import { DirectChatDialog } from '../../../../../components/DirectChatDialog/DirectChatDialog'
+import { SlideDialog } from '../../../../../components/SlideDialog/SlideDialog'
 import { SaveCancel } from '../../../../../components/SaveCancel/SaveCancel'
 import { TraineeStatusChip } from '../TraineeStatusChip/TraineeStatusChip'
 import { TraineeWorkouts } from './TraineeWorkouts/TraineeWorkouts'
 import { TraineeDay } from './TraineeDay/TraineeDay'
+import { Statistics } from '../../Statistics/Statistics'
+import { statisticsNs } from '../../Statistics/locals'
+import '../../Statistics/locals'
 import { userService } from '../../../../../services/user/user.service'
 import { avatarSrc } from '../../../../../services/user/avatar.service'
 import { showErrorMsg } from '../../../../../services/event-bus.service'
@@ -47,20 +51,22 @@ export function TraineeSheet({
   isViewOnly = false,
 }: TraineeSheetProps) {
   const { t } = useTranslation(traineeSheetNs)
+  const { t: tStats } = useTranslation(statisticsNs)
   const { weightUnit, heightUnit } = useUnitPrefs()
   const { t: tList } = useTranslation('MyTraineesDialog')
   const { getUserCount, hasUserMessages } = useDirectUnread()
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
   const [isChatOpen, setIsChatOpen] = useState(false)
   const [isDisplayOpen, setIsDisplayOpen] = useState(false)
+  const [isStatsOpen, setIsStatsOpen] = useState(false)
   const [trainee, setTrainee] = useState<User | null>(null)
   const [isTraineeLoaded, setIsTraineeLoaded] = useState(false)
   const [isWorkoutsReady, setIsWorkoutsReady] = useState(false)
   const [showWorkouts, setShowWorkouts] = useState(
-    person.showWorkouts !== false
+    person.showWorkouts !== false,
   )
   const [showDailyMacros, setShowDailyMacros] = useState(
-    person.showDailyMacros !== false
+    person.showDailyMacros !== false,
   )
   const [showDiary, setShowDiary] = useState(person.showDiary !== false)
 
@@ -71,7 +77,12 @@ export function TraineeSheet({
     setShowWorkouts(person.showWorkouts !== false)
     setShowDailyMacros(person.showDailyMacros !== false)
     setShowDiary(person.showDiary !== false)
-  }, [person._id, person.showWorkouts, person.showDailyMacros, person.showDiary])
+  }, [
+    person._id,
+    person.showWorkouts,
+    person.showDailyMacros,
+    person.showDiary,
+  ])
 
   useEffect(() => {
     if (!isAccepted) {
@@ -125,16 +136,10 @@ export function TraineeSheet({
           </Typography>
           {!isAccepted && (
             <>
-              <Typography
-                variant='body2'
-                className='trainee-sheet-email'
-              >
+              <Typography variant='body2' className='trainee-sheet-email'>
                 {person.email}
               </Typography>
-              <Typography
-                variant='caption'
-                className='trainee-sheet-private'
-              >
+              <Typography variant='caption' className='trainee-sheet-private'>
                 {t('privateProfile')}
               </Typography>
             </>
@@ -190,10 +195,7 @@ export function TraineeSheet({
       {isAccepted &&
         (!isTraineeLoaded || (showWorkouts && trainee && !isWorkoutsReady)) && (
           <div className='trainee-sheet-loader'>
-            <CircularProgress
-              size={50}
-              className={prefs.favoriteColor}
-            />
+            <CircularProgress size={50} className={prefs.favoriteColor} />
           </div>
         )}
 
@@ -219,7 +221,7 @@ export function TraineeSheet({
             value={
               trainee.lastWeight?.kg != null
                 ? `${displayWeight(trainee.lastWeight.kg, weightUnit)} ${t(
-                    weightUnit === 'lbs' ? 'lbs' : 'kg'
+                    weightUnit === 'lbs' ? 'lbs' : 'kg',
                   )}`
                 : t('dash')
             }
@@ -229,11 +231,7 @@ export function TraineeSheet({
       )}
 
       {!isAccepted && (
-        <EmptyState
-          type='workout'
-          text={emptyText}
-          animatedText={true}
-        />
+        <EmptyState type='workout' text={emptyText} animatedText={true} />
       )}
 
       {isAccepted && trainee && showWorkouts && (
@@ -242,6 +240,7 @@ export function TraineeSheet({
             trainee={trainee}
             isViewOnly={isViewOnly}
             onReady={() => setIsWorkoutsReady(true)}
+            onStatistics={() => setIsStatsOpen(true)}
           />
         </div>
       )}
@@ -257,6 +256,16 @@ export function TraineeSheet({
           />
         )}
 
+      {trainee && (
+        <SlideDialog
+          open={isStatsOpen}
+          onClose={() => setIsStatsOpen(false)}
+          type='full'
+          title={tStats('title')}
+          component={<Statistics forUserId={trainee._id} />}
+        />
+      )}
+
       <DirectChatDialog
         open={isChatOpen}
         onClose={() => setIsChatOpen(false)}
@@ -268,33 +277,33 @@ export function TraineeSheet({
       />
 
       {!isViewOnly && (
-      <CustomAlertDialog
-        open={isDisplayOpen}
-        onClose={() => setIsDisplayOpen(false)}
-        title={t('displayTitle')}
-      >
-        <DisplayRow
-          label={t('showWorkouts')}
-          checked={showWorkouts}
-          onChange={setShowWorkouts}
-        />
-        <DisplayRow
-          label={t('showDailyMacros')}
-          checked={showDailyMacros}
-          onChange={setShowDailyMacros}
-        />
-        <DisplayRow
-          label={t('showDiary')}
-          checked={showDiary}
-          onChange={setShowDiary}
-        />
-        <SaveCancel
-          onCancel={() => setIsDisplayOpen(false)}
-          onSave={onSaveDisplay}
-          cancelText={t('cancel')}
-          saveText={t('save')}
-        />
-      </CustomAlertDialog>
+        <CustomAlertDialog
+          open={isDisplayOpen}
+          onClose={() => setIsDisplayOpen(false)}
+          title={t('displayTitle')}
+        >
+          <DisplayRow
+            label={t('showWorkouts')}
+            checked={showWorkouts}
+            onChange={setShowWorkouts}
+          />
+          <DisplayRow
+            label={t('showDailyMacros')}
+            checked={showDailyMacros}
+            onChange={setShowDailyMacros}
+          />
+          <DisplayRow
+            label={t('showDiary')}
+            checked={showDiary}
+            onChange={setShowDiary}
+          />
+          <SaveCancel
+            onCancel={() => setIsDisplayOpen(false)}
+            onSave={onSaveDisplay}
+            cancelText={t('cancel')}
+            saveText={t('save')}
+          />
+        </CustomAlertDialog>
       )}
     </div>
   )
@@ -311,18 +320,12 @@ function Stat({
 }) {
   return (
     <div className='trainee-sheet-stat'>
-      <Typography
-        variant='caption'
-        className='trainee-sheet-stat-caption'
-      >
+      <Typography variant='caption' className='trainee-sheet-stat-caption'>
         {label}
       </Typography>
       <Typography className='trainee-sheet-stat-value'>{value}</Typography>
       {caption && (
-        <Typography
-          variant='caption'
-          className='trainee-sheet-stat-caption'
-        >
+        <Typography variant='caption' className='trainee-sheet-stat-caption'>
           {caption}
         </Typography>
       )}

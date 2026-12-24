@@ -8,7 +8,10 @@ import { MacrosDistribution } from '../../../../../../components/MacrosDistribut
 import { MealCard } from '../../../../../../components/MealCard/MealCard'
 import { dayService } from '../../../../../../services/day/day.service'
 import { standingDayGoal } from '../../../../../../services/day/day-goal.service'
-import { getDateFromISO, getPercentage } from '../../../../../../services/util.service'
+import {
+  getDateFromISO,
+  getPercentage,
+} from '../../../../../../services/util.service'
 import { getMeals } from '../../../../../../assets/config/meals'
 import { DAY_IN_MS } from '../../../../../../assets/config/times'
 import { showErrorMsg } from '../../../../../../services/event-bus.service'
@@ -44,7 +47,7 @@ export function TraineeDay({
           date: selectedDate,
           logs: [],
           calories: 0,
-        }
+        },
       )
     } catch {
       showErrorMsg(t('messages.error.getDiary'))
@@ -142,11 +145,11 @@ export function TraineeDay({
           {meals.map((meal) => {
             const mealLogs =
               day?.logs?.filter(
-                (log) => log.meal.toLowerCase() === meal.period
+                (log) => log.meal.toLowerCase() === meal.period,
               ) || []
             const caloriesToSet = mealLogs.reduce(
               (sum, log) => sum + log.macros.calories,
-              0
+              0,
             )
             return (
               <MealCard

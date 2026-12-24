@@ -1,3 +1,5 @@
 {
-  "switchItem": "Switch item"
+  "switchItem": "Switch item",
+  "stepperName": "Name",
+  "stepperItems": "Items"
 }

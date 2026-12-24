@@ -354,7 +354,12 @@ export function Statistics({ forUserId }: StatisticsProps) {
         onClose={() => setRecord(null)}
         title={record?.name || ''}
         type='full'
-        component={<ExerciseDetails exercise={recordExercise} />}
+        component={
+          <ExerciseDetails
+            exercise={recordExercise}
+            forUserId={forUserId}
+          />
+        }
       />
     </div>
   )

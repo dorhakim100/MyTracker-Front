@@ -16,6 +16,7 @@ import Lottie from 'lottie-react'
 import { EditWorkout } from '../../../../EditWorkout/EditWorkout'
 import { WorkoutsList } from '../../../WorkoutsList'
 import { workoutService } from '../../../../../../services/workout/workout.service'
+import { statsService } from '../../../../../../services/stats/stats.service'
 import { sessionService } from '../../../../../../services/session/session.service'
 import { duplicateWorkout } from '../../../../../../store/actions/workout.action'
 import {
@@ -35,17 +36,20 @@ import { SessionDay } from '../../../../../../types/workout/SessionDay'
 import { traineeSheetNs } from '../locals'
 import '../locals'
 import SearchIcon from '@mui/icons-material/Search'
+import QueryStatsIcon from '@mui/icons-material/QueryStats'
 
 interface TraineeWorkoutsProps {
   trainee: User
   isViewOnly?: boolean
   onReady?: () => void
+  onStatistics?: () => void
 }
 
 export function TraineeWorkouts({
   trainee,
   isViewOnly = false,
   onReady,
+  onStatistics,
 }: TraineeWorkoutsProps) {
   const { t } = useTranslation(traineeSheetNs)
   const { t: tApp } = useTranslation()
@@ -189,6 +193,11 @@ export function TraineeWorkouts({
     setSelectedDay(new Date(selectedDay.getTime() + diff * DAY_IN_MS))
   }
 
+  async function loadSessionMarks(month: string) {
+    const result = await statsService.getSessionDates(trainee._id, month)
+    return result.dates || []
+  }
+
   return (
     <div className="trainee-workouts">
       <div className="trainee-workouts-header">
@@ -203,6 +212,17 @@ export function TraineeWorkouts({
           />
         )}
       </div>
+
+      {onStatistics && (
+        <div className="trainee-workouts-statistics">
+          <CustomButton
+            text={tApp("workout.statistics")}
+            onClick={onStatistics}
+            icon={<QueryStatsIcon />}
+            variant="thin"
+          />
+        </div>
+      )}
 
       {isLoading ? (
         <div className="workouts-list-container skeleton">
@@ -267,6 +287,8 @@ export function TraineeWorkouts({
         onDayChange={onDayChange}
         onDateChange={(date) => setSelectedDay(new Date(date))}
         datePickerVariant="flat"
+        marksKey={trainee._id}
+        loadMarks={loadSessionMarks}
       />
       {!sessionDay?.instructions && (
         <div

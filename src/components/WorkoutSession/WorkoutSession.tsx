@@ -1141,6 +1141,7 @@ export function WorkoutSession({
           workoutId={sessionDay.instructions.workoutId}
           workoutName={getWorkoutName() || sessionDay.workout.name}
           exercises={sessionDay.workout.exercises}
+          forUserId={sessionDay.workout.forUserId}
         />
       )
     }

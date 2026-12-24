@@ -19,5 +19,7 @@
   "preferences": "Preferences",
   "aboutYou": "About you",
   "stepsGoal": "Daily steps",
-  "defaultTitle": "My goal"
+  "defaultTitle": "My goal",
+  "stepperBody": "Body",
+  "stepperMacros": "Macros"
 }
