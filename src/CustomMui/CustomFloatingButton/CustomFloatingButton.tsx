@@ -64,9 +64,7 @@ export function CustomFloatingButton({
     >
       <Tooltip
         title={tooltipTitle || label}
-        disableHoverListener={
-          tooltipTitle && isDashboard ? false : !tooltipTitle
-        }
+        disableHoverListener={tooltipTitle && isDashboard ? false : true}
         disableTouchListener={tooltipTitle && isDashboard ? false : true}
         disableFocusListener={tooltipTitle && isDashboard ? false : true}
       >

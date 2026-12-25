@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type AnimationEvent,
+  type CSSProperties,
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -13,6 +14,8 @@ import { CustomFloatingButton } from '../../CustomMui/CustomFloatingButton/Custo
 import type { CustomButtonVariant } from '../../CustomMui/CustomButton/CustomButton'
 import { scrollHintNs } from './locals'
 import './locals'
+import { useSelector } from 'react-redux'
+import { RootState } from '../../store/store'
 
 const SCROLL_GAP = 8
 
@@ -128,6 +131,9 @@ export function ScrollHint({
   justify = 'end',
 }: ScrollHintProps) {
   const { t } = useTranslation(scrollHintNs)
+  const isNative = useSelector(
+    (stateSelector: RootState) => stateSelector.systemModule.isNative,
+  )
   const rootRef = useRef<HTMLDivElement>(null)
   const hintRef = useRef<HTMLDivElement>(null)
   const [scroller, setScroller] = useState<HTMLElement | null>(null)
@@ -146,7 +152,9 @@ export function ScrollHint({
 
     function update() {
       setEdgeInset(
-        isTop ? contentTopInset(nextScroller) : contentBottomInset(nextScroller),
+        isTop
+          ? contentTopInset(nextScroller)
+          : contentBottomInset(nextScroller),
       )
       const nextVisible = isTop
         ? canScrollUp(nextScroller)
@@ -180,6 +188,7 @@ export function ScrollHint({
 
     return () => {
       nextScroller.removeEventListener('scroll', update)
+
       resizeObserver.disconnect()
       mutationObserver.disconnect()
     }
@@ -206,24 +215,20 @@ export function ScrollHint({
 
   const isHidden = !isVisible && !isLeaving
   const label = isTop ? t('moreAbove') : t('moreBelow')
-  const edgeStyle = isTop
-    ? { top: `calc(0.75rem + ${edgeInset}px)` }
-    : { bottom: `calc(0.75rem + ${edgeInset}px)` }
+  const edgeStyle = {
+    '--scroll-hint-inset': `${edgeInset}px`,
+  } as CSSProperties
 
   return (
     <>
-      <div
-        ref={rootRef}
-        className='scroll-hint-anchor'
-        aria-hidden='true'
-      />
+      <div ref={rootRef} className='scroll-hint-anchor' aria-hidden='true' />
       {scroller &&
         createPortal(
           <div
             ref={hintRef}
             className={`scroll-hint-container ${
               isTop ? 'is-top' : 'is-bottom'
-            } justify-${justify}`}
+            } justify-${justify} ${isNative ? 'capacitor' : ''}`}
             style={edgeStyle}
             aria-hidden={isHidden}
           >

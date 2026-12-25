@@ -2,10 +2,50 @@
   height: 0;
   overflow: hidden;
 }
+.scroll-hint-container {
+  &.capacitor {
+    &.is-bottom {
+      bottom: calc(100px + 1rem);
+    }
+  }
+}
 
+// Regular pages already pad the scroller above the bottom nav.
+// The 100px lift is only for pull-to-refresh scrollers, which do not.
+.page-container:not(.ptr) .scroll-hint-container.capacitor.is-bottom {
+  bottom: calc(0.75rem + var(--scroll-hint-inset, 0px));
+}
 .slide-dialog-content {
   .scroll-hint-container {
     margin-inline: 1rem;
+    &.is-bottom {
+      bottom: 40px;
+    }
+
+    &.capacitor {
+      &.is-bottom {
+        .scroll-hint-button {
+          // margin-bottom: -2rem;
+        }
+      }
+
+      &.is-top {
+        .scroll-hint-button {
+          // margin-top: 1rem;
+        }
+      }
+
+      &.justify-end {
+        .scroll-hint-button {
+          margin-inline-end: 1rem;
+        }
+      }
+      &.justify-start {
+        .scroll-hint-button {
+          margin-inline-start: 1rem;
+        }
+      }
+    }
   }
 }
 
@@ -31,7 +71,7 @@
   }
 
   &.is-bottom {
-    bottom: 0.75rem;
+    bottom: calc(0.75rem + var(--scroll-hint-inset, 0px));
 
     .scroll-hint-button {
       transform: translateY(-100%);
@@ -44,7 +84,7 @@
   }
 
   &.is-top {
-    top: 0.75rem;
+    top: calc(0.75rem + var(--scroll-hint-inset, 0px));
 
     .scroll-hint-button {
       transform: none;
@@ -52,6 +92,31 @@
 
       &.is-leaving {
         animation: scroll-hint-out-top 220ms ease-in both;
+      }
+    }
+  }
+
+  &.capacitor {
+    &.is-bottom {
+      .scroll-hint-button {
+        margin-bottom: -1rem;
+      }
+    }
+
+    &.is-top {
+      .scroll-hint-button {
+        margin-top: 1rem;
+      }
+    }
+
+    &.justify-end {
+      .scroll-hint-button {
+        margin-inline-end: 1rem;
+      }
+    }
+    &.justify-start {
+      .scroll-hint-button {
+        margin-inline-start: 1rem;
       }
     }
   }

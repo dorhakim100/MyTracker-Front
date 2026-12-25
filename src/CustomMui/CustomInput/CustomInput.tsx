@@ -44,6 +44,9 @@ export function CustomInput({
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
   )
+  const isDashboard = useSelector(
+    (stateSelector: RootState) => stateSelector.systemModule.isDashboard
+  )
   const { t } = useTranslation()
   return (
     <TextField
@@ -70,7 +73,12 @@ export function CustomInput({
         endAdornment: endIconFn ? (
           <InputAdornment position='end'>{endIconFn()}</InputAdornment>
         ) : isRemoveIcon ? (
-          <Tooltip title={t('common.clear')}>
+          <Tooltip
+            title={t('common.clear')}
+            disableHoverListener={!isDashboard}
+            disableTouchListener={!isDashboard}
+            disableFocusListener={!isDashboard}
+          >
             <InputAdornment position='end'>
               <IconButton onClick={() => {
                 onChange('')
