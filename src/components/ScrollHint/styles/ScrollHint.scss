@@ -15,6 +15,10 @@
 .page-container:not(.ptr) .scroll-hint-container.capacitor.is-bottom {
   bottom: calc(0.75rem + var(--scroll-hint-inset, 0px));
 }
+
+.alert-dialog-paper .scroll-hint-container.capacitor.is-bottom {
+  bottom: calc(0.75rem + var(--scroll-hint-inset, 0px));
+}
 .slide-dialog-content {
   .scroll-hint-container {
     margin-inline: 1rem;

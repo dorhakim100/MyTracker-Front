@@ -28,6 +28,7 @@ import { RollingNumber } from '../RollingNumber/RollingNumber'
 import { PrBadge } from '../PrBadge/PrBadge'
 import { ActivityMedal } from '../ActivityMedal/ActivityMedal.tsx'
 import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded'
+import { ScrollHint } from '../ScrollHint/ScrollHint'
 
 interface SessionStatsProps {
   recap: SessionStatsRecap | null
@@ -132,6 +133,16 @@ export function SessionStats({
   return (
     <>
       <div className='session-stats-container'>
+        <ScrollHint
+          position='top'
+          justify='center'
+          variant='strong'
+        />
+        <ScrollHint
+          position='bottom'
+          justify='center'
+          variant='strong'
+        />
         <div className='hero-container'>
           {isAllExercisesDone && (
             <ActivityMedal
