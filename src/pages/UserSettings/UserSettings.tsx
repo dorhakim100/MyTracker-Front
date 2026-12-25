@@ -16,6 +16,7 @@ import {
 import { showErrorMsg, showSuccessMsg } from '../../services/event-bus.service'
 import { userSettingsNs } from './locals'
 import './locals'
+import { ScrollHint } from '../../components/ScrollHint/ScrollHint'
 
 type SettingsTab = 'system' | 'user' | 'preferences'
 
@@ -95,18 +96,19 @@ export function UserSettings({ person }: UserSettingsProps) {
     }
   }
   return (
-    <div className="user-settings-container">
+    <div className='user-settings-container'>
+      <ScrollHint position='bottom' justify='end' variant='strong' />
       <CustomTabPanel
         value={tab}
         options={tabOptions}
-        className="slide-dialog-tab-panel"
+        className='slide-dialog-tab-panel'
       >
-        {tab === 'system' && <Settings person={person} section="system" />}
+        {tab === 'system' && <Settings person={person} section='system' />}
         {tab === 'user' && (
           <EditUser onSave={onSaveEditUser} selectedUser={person} />
         )}
         {tab === 'preferences' && (
-          <Settings person={person} section="preferences" />
+          <Settings person={person} section='preferences' />
         )}
       </CustomTabPanel>
     </div>

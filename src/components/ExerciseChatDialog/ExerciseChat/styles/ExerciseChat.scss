@@ -386,6 +386,11 @@ body.dark-mode .exercise-chat-edit-dialog {
 
 .slide-dialog-content:has(.exercise-chat-container) {
   overflow: hidden;
+
+  .slide-dialog-body-inner {
+    height: 100%;
+    min-height: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -33,6 +33,7 @@ import {
   convertSeries,
   displayWeight,
 } from '../../services/units/units.service'
+import { ScrollHint } from '../ScrollHint/ScrollHint'
 
 const VIEW_BY_VALUES: ExerciseViewBy[] = [
   'weight',
@@ -90,20 +91,20 @@ export function ExerciseDetails({
   const role = chatRole ?? watchedRole
 
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
 
   const user = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule.user
+    (stateSelector: RootState) => stateSelector.userModule.user,
   )
   const traineeUser = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule.traineeUser
+    (stateSelector: RootState) => stateSelector.userModule.traineeUser,
   )
   const displayUser = traineeUser || user
   const progressUserId = forUserId || traineeUser?._id || user?._id
 
   const isDashboard = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.isDashboard
+    (stateSelector: RootState) => stateSelector.systemModule.isDashboard,
   )
 
   const [exerciseInstructions, setExerciseInstructions] = useState<
@@ -111,7 +112,7 @@ export function ExerciseDetails({
   >(null)
 
   const [exerciseImage, setExerciseImage] = useState<string>(
-    exercise?.image || ''
+    exercise?.image || '',
   )
   const [page, setPage] = useState<ExerciseDetailsPage>(initialDetailsPage)
   const [similarDialogs, setSimilarDialogs] = useState<
@@ -136,7 +137,7 @@ export function ExerciseDetails({
       onChange: onPageChange,
       disableAnimation,
     }),
-    [disableAnimation, onPageChange, page, tDetails]
+    [disableAnimation, onPageChange, page, tDetails],
   )
 
   useSlideDialogTabs(dialogTabs)
@@ -158,7 +159,7 @@ export function ExerciseDetails({
 
   const groupedSetsForTable = useMemo(
     () => groupSetsByDate([...setsQuery.items]),
-    [setsQuery.items]
+    [setsQuery.items],
   )
   const chart = useMemo(() => {
     const borderColor =
@@ -176,7 +177,7 @@ export function ExerciseDetails({
             viewBy === 'reps'
               ? chartSeries.data
               : convertSeries(chartSeries.data, (kg) =>
-                  displayWeight(kg, weightUnit)
+                  displayWeight(kg, weightUnit),
                 ),
           borderColor,
           tension: 0.3,
@@ -187,7 +188,7 @@ export function ExerciseDetails({
     const secondaryData =
       viewBy === 'reps'
         ? convertSeries(chartSeries.secondary, (kg) =>
-            displayWeight(kg, weightUnit)
+            displayWeight(kg, weightUnit),
           )
         : chartSeries.secondary
 
@@ -216,13 +217,7 @@ export function ExerciseDetails({
     return () => {
       cancelled = true
     }
-  }, [
-    exercise?.exerciseId,
-    exercise?.isNew,
-    progressUserId,
-    range,
-    viewBy,
-  ])
+  }, [exercise?.exerciseId, exercise?.isNew, progressUserId, range, viewBy])
 
   useEffect(() => {
     const getWorkoutInstructions = async () => {
@@ -249,7 +244,7 @@ export function ExerciseDetails({
       .sort(
         (a, b) =>
           new Date(b.createdAt || '').getTime() -
-          new Date(a.createdAt || '').getTime()
+          new Date(a.createdAt || '').getTime(),
       )
       .reduce(
         (acc: Record<string, Set[]>, set: Set) => {
@@ -261,7 +256,7 @@ export function ExerciseDetails({
           acc[date].push(set)
           return acc
         },
-        {} as Record<string, Set[]>
+        {} as Record<string, Set[]>,
       )
   }
 
@@ -301,8 +296,8 @@ export function ExerciseDetails({
   function onCloseSimilar(dialogId: number) {
     setSimilarDialogs((prev) =>
       prev.map((dialog) =>
-        dialog.id === dialogId ? { ...dialog, open: false } : dialog
-      )
+        dialog.id === dialogId ? { ...dialog, open: false } : dialog,
+      ),
     )
   }
 
@@ -315,7 +310,7 @@ export function ExerciseDetails({
       const current = [...prev].reverse().find((dialog) => dialog.open)
       if (current?.id !== dialogId) return prev
       return prev.map((dialog) =>
-        dialog.id === dialogId ? dialog : { ...dialog, open: false }
+        dialog.id === dialogId ? dialog : { ...dialog, open: false },
       )
     })
   }
@@ -332,10 +327,10 @@ export function ExerciseDetails({
       .filter(
         (tag) =>
           tag.replace(/ /g, '').toLowerCase() !==
-          exerciseTag.replace(/ /g, '').toLowerCase()
+          exerciseTag.replace(/ /g, '').toLowerCase(),
       )
       .filter(Boolean)
-      .join(', ') || ''
+      .join(', ') || '',
   )
 
   const instructionsText =
@@ -425,6 +420,8 @@ export function ExerciseDetails({
         disableAnimation={disableAnimation}
         className='slide-dialog-tab-panel'
       >
+        <ScrollHint position='top' justify='start' variant='strong' />
+        <ScrollHint position='bottom' justify='end' variant='strong' />
         <div
           className={`exercise-details-container ${
             prefs.isDarkMode ? 'dark-mode' : ''

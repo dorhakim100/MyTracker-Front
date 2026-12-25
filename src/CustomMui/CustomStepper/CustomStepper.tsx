@@ -66,12 +66,12 @@ export function CustomStepper<TStage extends string = string>({
   nextText = t('common.next')
 
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
 
   const activeIndex = useMemo(
     () => stages.findIndex((s) => s === activeStage),
-    [stages, activeStage]
+    [stages, activeStage],
   )
 
   const isAtStart = activeIndex <= 0
@@ -132,10 +132,7 @@ export function CustomStepper<TStage extends string = string>({
       <div className={`custom-stepper-footer ${footerClassName || ''}`}>
         {progress === 'compact' ? (
           <div className='stepper-compact'>
-            <span
-              className='stepper-count'
-              dir='ltr'
-            >
+            <span className='stepper-count' dir='ltr'>
               {activeIndex + 1} / {stages.length}
             </span>
             <LinearProgress
@@ -169,7 +166,7 @@ export function CustomStepper<TStage extends string = string>({
             text={previousText}
             onClick={() => onChange(-1)}
             fullWidth
-            disabled={isPrevDisabled}
+            disabled={isPrevDisabled || isFinishing}
           />
           {isAtEnd ? (
             <CustomButton
@@ -178,10 +175,7 @@ export function CustomStepper<TStage extends string = string>({
               fullWidth
               icon={
                 isFinishing ? (
-                  <CircularProgress
-                    size={16}
-                    color='inherit'
-                  />
+                  <CircularProgress size={16} color='inherit' />
                 ) : (
                   <ArrowRightAltIcon />
                 )
@@ -196,7 +190,7 @@ export function CustomStepper<TStage extends string = string>({
               text={nextText}
               onClick={() => onChange(1)}
               fullWidth
-              disabled={isNextDisabled}
+              disabled={isNextDisabled || isFinishing}
             />
           )}
         </div>

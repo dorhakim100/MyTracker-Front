@@ -16,6 +16,7 @@ import { useState } from 'react'
 import { CircularProgress } from '@mui/material'
 import { exerciseImage } from '../../assets/config/exercise-image'
 import { EmptyState } from '../ItemSearch/EmptyState/EmptyState'
+import { ScrollHint } from '../ScrollHint/ScrollHint'
 
 interface ExercisesSearchProps {
   workout?: Workout | null
@@ -46,10 +47,10 @@ export function ExercisesSearch({
 }: ExercisesSearchProps) {
   const { t } = useTranslation()
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
   const isDashboard = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.isDashboard
+    (stateSelector: RootState) => stateSelector.systemModule.isDashboard,
   )
 
   const [openModal, setOpenModal] = useState(false)
@@ -73,6 +74,7 @@ export function ExercisesSearch({
   return (
     <>
       <div className={`exercise-search-container ${className}`}>
+        <ScrollHint position='bottom' justify='end' variant='strong' />
         <ExercisesFilter
           exerciseFilter={exerciseFilter}
           onExerciseFilterChange={onExerciseFilterChange}
@@ -82,16 +84,10 @@ export function ExercisesSearch({
 
         {isInitialLoading ? (
           <div className='most-popular-exercises-loading'>
-            <CircularProgress
-              className={`${prefs.favoriteColor}`}
-              size={50}
-            />
+            <CircularProgress className={`${prefs.favoriteColor}`} size={50} />
           </div>
         ) : results.length === 0 ? (
-          <EmptyState
-            type='workout'
-            text={t('exercise.noExercisesFound')}
-          />
+          <EmptyState type='workout' text={t('exercise.noExercisesFound')} />
         ) : (
           <CustomList
             virtualized
@@ -147,7 +143,7 @@ export function ExercisesSearch({
         onClose={onCloseModal}
         component={<ExerciseDetails exercise={exercise} />}
         title={capitalizeFirstLetter(
-          exercise?.name || t('exercise.exerciseDetails')
+          exercise?.name || t('exercise.exerciseDetails'),
         )}
         type='full'
       />

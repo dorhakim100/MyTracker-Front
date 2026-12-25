@@ -25,6 +25,7 @@ import { displayFood } from '../../../services/units/units.service'
 import { ITEM_CATEGORY_ART } from '../../../assets/config/item-categories'
 import { SlideDialog } from '../../../components/SlideDialog/SlideDialog'
 import { HealthActivity } from '../../../components/HealthActivity/HealthActivity'
+import { ScrollHint } from '../../../components/ScrollHint/ScrollHint'
 
 export function Diary() {
   const { t } = useTranslation()
@@ -225,6 +226,8 @@ export function Diary() {
           prefs.isDarkMode ? 'dark-mode' : ''
         } ${timer ? 'has-timer' : ''}`}
       >
+        {/* <ScrollHint position='top' justify='start' variant='strong' /> */}
+        <ScrollHint position='bottom' justify='end' variant='strong' />
         <DayController
           selectedDay={selectedDay}
           selectedDayDate={selectedDayDiary.date}

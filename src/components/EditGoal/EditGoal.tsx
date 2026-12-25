@@ -45,7 +45,6 @@ import { israelLocaleStringObject } from '../../assets/config/times'
 
 import { WeightEdit } from '../WeightCard/WeightEdit'
 import { InfoHint } from '../InfoHint/InfoHint'
-import { CustomToggle } from '../../CustomMui/CustomToggle/CustomToggle'
 
 import { Macros as MacrosType } from '../../types/macros/Macros'
 import { Settings, type SettingsDraft } from '../Settings/Settings'
@@ -157,12 +156,12 @@ export function EditGoal({
         t('goal.dates'),
       ]
   const user = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule.user
+    (stateSelector: RootState) => stateSelector.userModule.user,
   )
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
-  const { weightUnit, foodUnit } = useUnitPrefs()
+  const { weightUnit } = useUnitPrefs()
 
   const [editGoal, setEditGoal] = useState<Goal | Partial<Goal>>(
     selectedGoal ||
@@ -170,21 +169,22 @@ export function EditGoal({
         ...goalService.getEmptyGoal(),
         dailyCalories: bmrService.getBmrByUser(user) || DEFAULT_CALORIES,
         targetWeight: user?.lastWeight?.kg || 80,
-      } as Goal)
+      } as Goal),
   )
 
   const [activeStage, setActiveStage] = useState<string>(
-    initialStage || stages[0]
+    initialStage || stages[0],
   )
   const [macrosTouched, setMacrosTouched] = useState(false)
-  const [macroUnit, setMacroUnit] = useState<'grams' | 'percent'>('grams')
+  const [macroUnit] = useState<'grams' | 'percent'>('grams')
   const [direction, setDirection] = useState(1)
   const [selectedTarget, setSelectedTarget] = useState<
     'lose' | 'maintain' | 'gain'
   >(editGoal.target || 'maintain')
 
   const [editGoalOpen, setEditGoalOpen] = useState(false)
-  const [editModalType, setEditModalType] = useState<GoalMacrosField>('calories')
+  const [editModalType, setEditModalType] =
+    useState<GoalMacrosField>('calories')
 
   const prevTarget = useRef<string>(selectedTarget)
 
@@ -278,7 +278,7 @@ export function EditGoal({
     const macros = suggestMacros(
       caloriesForTarget(maintainUserBmr, selectedTarget),
       currentWeight || 0,
-      selectedTarget
+      selectedTarget,
     )
     setEditGoal((prev) => {
       if (
@@ -308,7 +308,7 @@ export function EditGoal({
     const macros = suggestMacros(
       caloriesForTarget(maintainUserBmr, target),
       currentWeight || 0,
-      target
+      target,
     )
     setEditGoal((prev) => ({
       ...prev,
@@ -346,7 +346,7 @@ export function EditGoal({
     setEditGoal((prev) =>
       prev.targetWeight === currentWeight
         ? prev
-        : { ...prev, targetWeight: currentWeight }
+        : { ...prev, targetWeight: currentWeight },
     )
   }, [selectedTarget, currentWeight])
 
@@ -404,10 +404,7 @@ export function EditGoal({
 
   function _renderBodyStage() {
     return (
-      <AboutYou
-        body={body || {}}
-        onChange={(next) => onBodyChange?.(next)}
-      />
+      <AboutYou body={body || {}} onChange={(next) => onBodyChange?.(next)} />
     )
   }
 
@@ -419,10 +416,7 @@ export function EditGoal({
           onChange={(value) => onStepsGoalChange?.(value)}
         />
         <div className='animation-container'>
-          <Lottie
-            animationData={stepsAnimation}
-            loop={true}
-          />
+          <Lottie animationData={stepsAnimation} loop={true} />
         </div>
       </div>
     )
@@ -506,10 +500,7 @@ export function EditGoal({
           isRemoveIcon={!!editGoal.title}
         />
         <div className='animation-container'>
-          <Lottie
-            animationData={goalAnimation}
-            loop={false}
-          />
+          <Lottie animationData={goalAnimation} loop={false} />
         </div>
       </div>
     )
@@ -530,7 +521,7 @@ export function EditGoal({
     const macros = suggestMacros(
       caloriesForTarget(maintainUserBmr, selectedTarget),
       currentWeight || 0,
-      selectedTarget
+      selectedTarget,
     )
     setMacrosTouched(false)
     setEditGoal((prev) => ({
@@ -545,10 +536,7 @@ export function EditGoal({
       <div className='stage-container target-stage'>
         <div className='targets-container'>
           {targets.map((target) => (
-            <div
-              className='target-choice'
-              key={target.key}
-            >
+            <div className='target-choice' key={target.key}>
               <CustomButton
                 text={target.label}
                 onClick={target.onClick}
@@ -572,21 +560,12 @@ export function EditGoal({
               title={targetInfo(selectedTarget).title}
               description={targetInfo(selectedTarget).description}
             />
-            <Lottie
-              animationData={targetAnimation}
-              loop={true}
-            />
+            <Lottie animationData={targetAnimation} loop={true} />
           </SlideAnimation>
         </div>
 
-        <div
-          className='weight-edit-container'
-          style={{ direction: 'ltr' }}
-        >
-          <Typography
-            variant='body2'
-            sx={{ textAlign: 'center' }}
-          >
+        <div className='weight-edit-container' style={{ direction: 'ltr' }}>
+          <Typography variant='body2' sx={{ textAlign: 'center' }}>
             {weightUnit === 'lbs'
               ? tGoal('targetWeightLbs')
               : tGoal('targetWeight')}
@@ -627,7 +606,7 @@ export function EditGoal({
           </div>
 
           <div className='macros-edit-tools'>
-            <CustomToggle
+            {/* <CustomToggle
               value={macroUnit}
               variant='segment'
               tone='natural'
@@ -642,19 +621,13 @@ export function EditGoal({
               onChange={(value) =>
                 setMacroUnit(value === 'percent' ? 'percent' : 'grams')
               }
-            />
-            <Typography
-              variant='caption'
-              className='macros-unit-caption'
-            >
+            /> */}
+            {/* <Typography variant='caption' className='macros-unit-caption'>
               {foodUnit === 'oz'
                 ? tGoal('macrosUnitCaptionOz')
                 : tGoal('macrosUnitCaption')}
-            </Typography>
-            <Typography
-              variant='body2'
-              className='suggested-basis'
-            >
+            </Typography> */}
+            <Typography variant='body2' className='suggested-basis'>
               {tGoal('suggestedBasis')}
             </Typography>
             <div className='suggested-reset-row'>
@@ -672,6 +645,7 @@ export function EditGoal({
         <SlideDialog
           open={editGoalOpen}
           onClose={onCloseEditGoal}
+          type='half'
           component={
             <GoalMacrosEdit
               key={editGoalOpen ? 'open' : 'closed'}
@@ -696,7 +670,7 @@ export function EditGoal({
 
     const startDateToShow = newDateStart.toLocaleString(
       dateLocale,
-      israelLocaleStringObject
+      israelLocaleStringObject,
     )
     let endDateToShow
     const startDate = getDateFromISO(newDateStart.toISOString())
@@ -706,7 +680,7 @@ export function EditGoal({
     if (editGoal.endDate !== undefined) {
       endDateToShow = newDateEnd.toLocaleString(
         dateLocale,
-        israelLocaleStringObject
+        israelLocaleStringObject,
       )
       endDate = getDateFromISO(newDateEnd.toISOString())
     }
@@ -715,10 +689,7 @@ export function EditGoal({
       <div className='stage-container'>
         <div className='edit-header-container'>
           <div className='date-picker-container'>
-            <label
-              htmlFor='start-date'
-              className='start-date-label'
-            >
+            <label htmlFor='start-date' className='start-date-label'>
               {t('goal.startDate')}
             </label>
 
@@ -752,10 +723,7 @@ export function EditGoal({
               }
               id='end-date'
             />
-            <label
-              htmlFor='end-date'
-              className='end-date-label'
-            >
+            <label htmlFor='end-date' className='end-date-label'>
               {t('goal.endDate')}
             </label>
             {/* <Typography variant='h6'  >
@@ -778,10 +746,7 @@ export function EditGoal({
           </div>
         </div>
         <div className='animation-container date'>
-          <Lottie
-            animationData={dateAnimation}
-            loop={true}
-          />
+          <Lottie animationData={dateAnimation} loop={true} />
         </div>
       </div>
     )

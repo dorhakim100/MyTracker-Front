@@ -85,7 +85,7 @@ export function AboutYou({ body, onChange }: AboutYouProps) {
   const heights = useMemo(() => pickerNumbers(HEIGHT_MIN, HEIGHT_MAX), [])
   const weights = useMemo(
     () => pickerNumbers(weightRange.min, weightRange.max),
-    [weightRange.min, weightRange.max]
+    [weightRange.min, weightRange.max],
   )
   const shownHeight =
     body.height == null
@@ -100,7 +100,7 @@ export function AboutYou({ body, onChange }: AboutYouProps) {
   const birthLabel = body.birthdate
     ? new Date(body.birthdate).toLocaleDateString(
         prefs.lang === 'he' ? 'he-IL' : 'en-US',
-        { day: 'numeric', month: 'short', year: 'numeric' }
+        { day: 'numeric', month: 'short', year: 'numeric' },
       )
     : undefined
 
@@ -175,6 +175,7 @@ export function AboutYou({ body, onChange }: AboutYouProps) {
               ? t('ft')
               : t('cm')
         })`}
+        type='half'
         component={
           measure === 'height' && heightUnit === 'ft' ? (
             <ClockPicker
@@ -213,7 +214,7 @@ export function AboutYou({ body, onChange }: AboutYouProps) {
                 onChange(
                   measure === 'weight'
                     ? { weightKg: storeWeight(rounded, weightUnit) }
-                    : { height: rounded }
+                    : { height: rounded },
                 )
               }}
               onClose={() => setPicker(null)}

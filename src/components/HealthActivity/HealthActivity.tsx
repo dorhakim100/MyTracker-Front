@@ -30,6 +30,7 @@ import { healthActivityNs } from './locals'
 import './locals'
 
 import { SlideAnimation } from '../SlideAnimation/SlideAnimation'
+import { ScrollHint } from '../ScrollHint/ScrollHint'
 
 interface HealthActivityProps {
   metric?: ActivityMetric
@@ -47,13 +48,13 @@ export function HealthActivity({
   const isRtl = prefs.lang === 'he'
   const userId = useSelector((state: RootState) => state.userModule.user?._id)
   const streaks = useSelector(
-    (state: RootState) => state.userModule.user?.streaks
+    (state: RootState) => state.userModule.user?.streaks,
   )
   const googleHealthConnected = useSelector(
-    (state: RootState) => state.healthModule.googleHealthConnected
+    (state: RootState) => state.healthModule.googleHealthConnected,
   )
   const isNative = useSelector(
-    (state: RootState) => state.systemModule.isNative
+    (state: RootState) => state.systemModule.isNative,
   )
   const vendor: ActivityVendor = activityVendorFrom({
     isNative,
@@ -202,7 +203,7 @@ export function HealthActivity({
       end?: string
       source: 'activity' | 'intake'
     },
-    showLoading: boolean
+    showLoading: boolean,
   ) {
     if (!query.userId) return
     const requestId = requestRef.current + 1
@@ -217,7 +218,7 @@ export function HealthActivity({
               query.metric,
               query.frame,
               query.vendor,
-              query.end
+              query.end,
             )
       if (requestId !== requestRef.current) return
       setPage(next)
@@ -237,17 +238,17 @@ export function HealthActivity({
   const selected = selectedIndex == null ? null : page?.bars[selectedIndex]
   const displayValue = selected?.value ?? page?.average ?? 0
   const anchorGoal = selected
-    ? selected.goal ?? page?.goal ?? 0
-    : page?.goal ?? 0
+    ? (selected.goal ?? page?.goal ?? 0)
+    : (page?.goal ?? 0)
   const metricTag = metric === 'steps' ? 'steps' : 'burned'
   const anchorTarget =
     source === 'intake'
       ? selected
-        ? selected.target ?? null
-        : page?.target ?? null
+        ? (selected.target ?? null)
+        : (page?.target ?? null)
       : anchorGoal > 0
-      ? metricTag
-      : null
+        ? metricTag
+        : null
   const goalLabel =
     anchorTarget === 'steps' || anchorTarget === 'burned'
       ? compactGoal(anchorGoal)
@@ -261,10 +262,9 @@ export function HealthActivity({
       })
 
   return (
-    <div
-      className='health-activity-container'
-      dir={isRtl ? 'rtl' : 'ltr'}
-    >
+    <div className='health-activity-container' dir={isRtl ? 'rtl' : 'ltr'}>
+      <ScrollHint position='top' justify='start' variant='strong' />
+      <ScrollHint position='bottom' justify='end' variant='strong' />
       <ActivityFilter
         frame={frame}
         loading={loading}
@@ -303,16 +303,12 @@ export function HealthActivity({
             value={percent}
             text={String(displayValue)}
             afterText={
-              anchorGoal > 0 ? goalLabel ?? String(anchorGoal) : undefined
+              anchorGoal > 0 ? (goalLabel ?? String(anchorGoal)) : undefined
             }
             isLoading={loading && !page}
           />
           {loading && !page ? (
-            <CustomSkeleton
-              variant='text'
-              width='80%'
-              height={28}
-            />
+            <CustomSkeleton variant='text' width='80%' height={28} />
           ) : (
             <div className='activity-summary'>
               <p className={selected ? `` : `avg-text`}>{summary}</p>
@@ -332,10 +328,7 @@ export function HealthActivity({
 
         {loading && !page ? (
           <div className='activity-chart-loading'>
-            <ChartSpinner
-              className={prefs.favoriteColor}
-              size={100}
-            />
+            <ChartSpinner className={prefs.favoriteColor} size={100} />
           </div>
         ) : (
           <ActivityBarChart
@@ -363,11 +356,7 @@ export function HealthActivity({
         )}
 
         {loading && !page ? (
-          <CustomSkeleton
-            variant='rounded'
-            height={88}
-            width='100%'
-          />
+          <CustomSkeleton variant='rounded' height={88} width='100%' />
         ) : (
           <div className='activity-streak'>
             <p className='streak-count'>
@@ -415,7 +404,7 @@ async function saveOrFallback(
   userId: string,
   vendor: ActivityVendor,
   start: string,
-  end: string
+  end: string,
 ) {
   try {
     const result = await activityService.saveRange(userId, vendor, start, end)
@@ -453,7 +442,7 @@ function barAxisLabel(
   index: number,
   bars: { start: string }[],
   frame: ActivityFrame,
-  language: string
+  language: string,
 ) {
   if (frame === 'quarter') {
     const month = bar.start.slice(0, 7)
@@ -466,7 +455,7 @@ function barLabel(
   start: string,
   end: string,
   frame: ActivityFrame,
-  language: string
+  language: string,
 ) {
   const date = keyToDate(start)
   if (frame === 'week') {
@@ -490,7 +479,7 @@ function periodLabel(
   start: string,
   end: string,
   frame: ActivityFrame,
-  language: string
+  language: string,
 ) {
   if (frame === 'year') return start.slice(0, 4)
   const startDate = keyToDate(start)
@@ -501,11 +490,11 @@ function periodLabel(
   })
   if (start.slice(0, 7) === end.slice(0, 7)) {
     return `${startDate.getUTCDate()}-${endDate.getUTCDate()} ${month.format(
-      endDate
+      endDate,
     )}`
   }
   return `${startDate.getUTCDate()} ${month.format(
-    startDate
+    startDate,
   )} - ${endDate.getUTCDate()} ${month.format(endDate)}`
 }
 

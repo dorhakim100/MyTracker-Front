@@ -46,6 +46,7 @@ import {
 } from './utils'
 import { Divider } from '@mui/material'
 import CustomSkeleton from '../../CustomMui/CustomSkeleton/CustomSkeleton'
+import { ScrollHint } from '../ScrollHint/ScrollHint'
 
 interface RoutineDetailsProps {
   workout: Workout
@@ -64,13 +65,13 @@ export function RoutineDetails({
   const { t: tApp } = useTranslation()
   const { t: tStats } = useTranslation(sessionStatsNs)
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
   const user = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule.user
+    (stateSelector: RootState) => stateSelector.userModule.user,
   )
   const traineeUser = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule.traineeUser
+    (stateSelector: RootState) => stateSelector.userModule.traineeUser,
   )
   const forUserId =
     ownerUserId || workout.forUserId || traineeUser?._id || user?._id || ''
@@ -91,7 +92,7 @@ export function RoutineDetails({
   const [isWeekLoading, setIsWeekLoading] = useState(false)
   const [hasLoaded, setHasLoaded] = useState(false)
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(
-    null
+    null,
   )
   const [isExerciseOpen, setIsExerciseOpen] = useState(false)
   const [chatExercise, setChatExercise] = useState<Exercise | null>(null)
@@ -100,7 +101,7 @@ export function RoutineDetails({
   const [isStatsOpen, setIsStatsOpen] = useState(false)
   const [loadingSessions, setLoadingSessions] = useState(true)
   const [loadingStatisticsId, setLoadingStatisticsId] = useState<string | null>(
-    null
+    null,
   )
   const editOpenRef = useRef(false)
   const weekNumberRef = useRef<number | null>(null)
@@ -128,7 +129,7 @@ export function RoutineDetails({
         if (requestId === requestRef.current) setIsWeekLoading(false)
       }
     },
-    [workout._id, forUserId, tApp]
+    [workout._id, forUserId, tApp],
   )
 
   const loadWeeks = useCallback(
@@ -141,18 +142,18 @@ export function RoutineDetails({
       setIsWeekLoading(true)
       try {
         const statuses = await instructionsService.getWeekNumberDone(
-          workout._id
+          workout._id,
         )
         if (requestId !== requestRef.current) return
         const sorted = (Array.isArray(statuses) ? statuses : [])
           .slice()
           .sort(
             (a: WeekNumberStatus, b: WeekNumberStatus) =>
-              a.weekNumber - b.weekNumber
+              a.weekNumber - b.weekNumber,
           )
         setWeeksStatus(sorted)
         const canKeep = sorted.some(
-          (status) => status.weekNumber === preferredWeek
+          (status) => status.weekNumber === preferredWeek,
         )
         const weekToOpen = canKeep
           ? preferredWeek
@@ -180,7 +181,7 @@ export function RoutineDetails({
         }
       }
     },
-    [workout._id, forUserId, tApp]
+    [workout._id, forUserId, tApp],
   )
 
   useEffect(() => {
@@ -202,7 +203,7 @@ export function RoutineDetails({
         const res = await sessionService.listByWorkoutWeek(
           forUserId,
           workoutId,
-          instructions.weekNumber
+          instructions.weekNumber,
         )
         if (cancelled) return
         setSessions(finishedSessions(res, workoutId, instructions.weekNumber))
@@ -239,14 +240,14 @@ export function RoutineDetails({
         onClick={openEdit}
       />
     ),
-    [openEdit, t]
+    [openEdit, t],
   )
 
   useSlideDialogHeaderAction(canEdit ? editAction : null)
 
   const displayWorkout = useMemo(
     () => withInstructionExercises(workout),
-    [workout]
+    [workout],
   )
 
   const { doneTimes, timesPerWeek } = weekTimes(instructions)
@@ -294,6 +295,8 @@ export function RoutineDetails({
 
   return (
     <div className='routine-details-container'>
+      <ScrollHint position='top' justify='start' variant='strong' />
+      <ScrollHint position='bottom' justify='end' variant='strong' />
       {weeksStatus.length > 0 && weekNumber != null && (
         <div className='week-toggle'>
           <CustomTabs
@@ -317,20 +320,14 @@ export function RoutineDetails({
       )}
       {isWeekLoading && (
         <div className='routine-loading'>
-          <CircularProgress
-            size={50}
-            className={`${prefs.favoriteColor}`}
-          />
+          <CircularProgress size={50} className={`${prefs.favoriteColor}`} />
         </div>
       )}
       {!isWeekLoading && hasLoaded && weeksStatus.length === 0 && (
         <span>{t('noWeeks')}</span>
       )}
       {!isWeekLoading && instructions && (
-        <div
-          className='week-body'
-          key={instructions.weekNumber}
-        >
+        <div className='week-body' key={instructions.weekNumber}>
           <div
             className={`week-status ${status === 'finished' ? 'finished' : ''}`}
           >
@@ -378,7 +375,7 @@ export function RoutineDetails({
                           <ListItemText
                             primary={formatSessionDate(
                               session.date,
-                              prefs.lang
+                              prefs.lang,
                             )}
                           />
                         </ListItemButton>

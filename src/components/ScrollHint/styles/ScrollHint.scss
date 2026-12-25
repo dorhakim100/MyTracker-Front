@@ -1,0 +1,144 @@
+.scroll-hint-anchor {
+  height: 0;
+  overflow: hidden;
+}
+
+.slide-dialog-content {
+  .scroll-hint-container {
+    margin-inline: 1rem;
+  }
+}
+
+.scroll-hint-container {
+  position: sticky;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  height: 0;
+  overflow-anchor: none;
+  pointer-events: none;
+
+  &.justify-start {
+    justify-content: start;
+  }
+
+  &.justify-center {
+    justify-content: center;
+  }
+
+  &.justify-end {
+    justify-content: end;
+  }
+
+  &.is-bottom {
+    bottom: 0.75rem;
+
+    .scroll-hint-button {
+      transform: translateY(-100%);
+      animation: scroll-hint-in 220ms ease-out both;
+
+      &.is-leaving {
+        animation: scroll-hint-out 220ms ease-in both;
+      }
+    }
+  }
+
+  &.is-top {
+    top: 0.75rem;
+
+    .scroll-hint-button {
+      transform: none;
+      animation: scroll-hint-in-top 220ms ease-out both;
+
+      &.is-leaving {
+        animation: scroll-hint-out-top 220ms ease-in both;
+      }
+    }
+  }
+
+  .scroll-hint-button {
+    position: absolute;
+    pointer-events: auto;
+
+    &.is-leaving {
+      pointer-events: none;
+    }
+
+    &.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      animation: none;
+    }
+  }
+
+  .custom-floating-button.MuiFab-root {
+    width: 2.25rem;
+    height: 2.25rem;
+    min-height: 2.25rem;
+    margin-bottom: 0rem !important;
+  }
+}
+
+@keyframes scroll-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-100% + 50px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes scroll-hint-out {
+  from {
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(-100% + 6px));
+  }
+}
+
+@keyframes scroll-hint-in-top {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes scroll-hint-out-top {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint-container .scroll-hint-button,
+  .scroll-hint-container .scroll-hint-button.is-leaving,
+  .scroll-hint-container .scroll-hint-button.is-hidden {
+    animation: none;
+  }
+
+  .scroll-hint-container.is-bottom .scroll-hint-button,
+  .scroll-hint-container.is-bottom .scroll-hint-button.is-leaving,
+  .scroll-hint-container.is-bottom .scroll-hint-button.is-hidden {
+    transform: translateY(-100%);
+  }
+
+  .scroll-hint-container.is-top .scroll-hint-button,
+  .scroll-hint-container.is-top .scroll-hint-button.is-leaving,
+  .scroll-hint-container.is-top .scroll-hint-button.is-hidden {
+    transform: none;
+  }
+}

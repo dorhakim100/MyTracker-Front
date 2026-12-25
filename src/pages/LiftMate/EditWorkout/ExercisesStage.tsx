@@ -29,10 +29,10 @@ export function ExercisesStage({
 }: ExercisesStageProps) {
   const { t } = useTranslation()
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
   return (
-    <div className="exercises-stage">
+    <div className='exercises-stage'>
       <ExercisesSearch
         exerciseFilter={exerciseFilter}
         onExerciseFilterChange={onExerciseFilterChange}

@@ -26,6 +26,7 @@ export interface WorkoutFilter {
   to?: string
   isActive?: boolean
   limit?: number
+  skip?: number
   all?: boolean
   txt?: string
   isPastOnly?: boolean

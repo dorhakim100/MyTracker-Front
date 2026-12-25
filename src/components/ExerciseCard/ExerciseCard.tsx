@@ -542,21 +542,21 @@ export function ExerciseCard({
   if (!exerciseInstructions || !exercise) return null
 
   const exerciseInfo = (
-    <div className="exercise-card-info">
-      <div className="texts-container">
-        <Typography variant="h6" component="div" className="exercise-card-name">
-          <MarqueeText variant="h6">
+    <div className='exercise-card-info'>
+      <div className='texts-container'>
+        <Typography variant='h6' component='div' className='exercise-card-name'>
+          <MarqueeText variant='h6'>
             {capitalizeFirstLetter(exercise.name)}
           </MarqueeText>
         </Typography>
 
         {exercise.muscleGroups && exercise.muscleGroups.length > 0 && (
           <Typography
-            variant="body2"
-            component="div"
-            className="exercise-card-muscle-groups"
+            variant='body2'
+            component='div'
+            className='exercise-card-muscle-groups'
           >
-            <MarqueeText variant="body2">
+            <MarqueeText variant='body2'>
               {capitalizeFirstLetter(
                 exercise?.mainMuscles
                   ?.concat(exercise?.secondaryMuscles || [])
@@ -566,14 +566,14 @@ export function ExerciseCard({
           </Typography>
         )}
       </div>
-      <EquipmentBadges equipments={exercise.equipments} size="s" />
+      <EquipmentBadges equipments={exercise.equipments} size='s' />
     </div>
   )
 
   return (
     <>
-      <AnimatedWrapper disabled={isOpen} animationType="grow">
-        <FillProgress value={percentageDone} className="exercise-card-fill">
+      <AnimatedWrapper disabled={isOpen} animationType='grow'>
+        <FillProgress value={percentageDone} className='exercise-card-fill'>
           <Card
             className={`exercise-card-container ${className} ${
               prefs.isDarkMode ? 'dark-mode' : ''
@@ -582,9 +582,9 @@ export function ExerciseCard({
             } ${windowWidth < 900 ? 'mobile' : 'desktop'}`}
             onClick={handleClick}
           >
-            <div className="exercise-card-actions">
+            <div className='exercise-card-actions'>
               <CustomOptionsMenu
-                className="more-options-container"
+                className='more-options-container'
                 options={menuOptions}
                 triggerElement={
                   <CustomButton
@@ -593,7 +593,7 @@ export function ExerciseCard({
                     className={`more-options ${prefs.favoriteColor} ${
                       prefs.isDarkMode ? 'dark-mode' : ''
                     }`}
-                    variant="flat"
+                    variant='flat'
                   />
                 }
               />
@@ -625,7 +625,7 @@ export function ExerciseCard({
                       setIsChatOpen(true)
                     }}
                     tooltipTitle={tChat('openChat')}
-                    variant="flat"
+                    variant='flat'
                   />
                 </ChatUnreadBadge>
               )}
@@ -641,12 +641,12 @@ export function ExerciseCard({
                   tooltipTitle={
                     isOpen ? t('exercise.collapse') : t('exercise.expand')
                   }
-                  variant="flat"
+                  variant='flat'
                 />
               )}
             </div>
             <div
-              className="exercise-card-content"
+              className='exercise-card-content'
               onClick={() => {
                 if (!isOpen && onOpenChange) {
                   onOpenChange()
@@ -659,7 +659,7 @@ export function ExerciseCard({
                 <img
                   src={exercise.image}
                   alt={exercise.name}
-                  className="exercise-card-image"
+                  className='exercise-card-image'
                   onError={(e) => {
                     e.currentTarget.style.display = 'none'
                   }}
@@ -667,7 +667,7 @@ export function ExerciseCard({
               )}
 
               {isExpected ? (
-                <div className="exercise-card-heading">
+                <div className='exercise-card-heading'>
                   {exerciseInfo}
                   {isExpected && (
                     <>
@@ -676,9 +676,9 @@ export function ExerciseCard({
                           prefs.isDarkMode ? 'dark-mode' : ''
                         }`}
                       />
-                      <div className="resting-time-container">
+                      <div className='resting-time-container'>
                         <AccessAlarmIcon />
-                        <span className="resting-time-copy">
+                        <span className='resting-time-copy'>
                           <span>
                             {t('exercise.restingTime')}{' '}
                             {formatTime(
@@ -686,20 +686,20 @@ export function ExerciseCard({
                                 DEFAULT_RESTING_TIME,
                             )}
                           </span>
-                          <span className="resting-time-scope">
+                          <span className='resting-time-scope'>
                             {tTimer('allSets')}
                           </span>
                         </span>
                       </div>
                     </>
                   )}
-                  <div className="exercise-intensity">
+                  <div className='exercise-intensity'>
                     <HardnessGauge
-                      size="small"
+                      size='small'
                       actualRpe={plannedIntensity}
                       accuracy={null}
                     />
-                    <Typography variant="caption" className="bold-header">
+                    <Typography variant='caption' className='bold-header'>
                       {plannedIntensity?.toFixed(1)}
                     </Typography>
                   </div>

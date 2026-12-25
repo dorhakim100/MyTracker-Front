@@ -36,14 +36,14 @@ export function WorkoutDetails({ workout }: WorkoutDetailsProps) {
   const { t } = useTranslation()
   const { t: tChat } = useTranslation(exerciseChatNs)
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
 
   const isDashboard = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.isDashboard
+    (stateSelector: RootState) => stateSelector.systemModule.isDashboard,
   )
   const { user, traineeUser } = useSelector(
-    (stateSelector: RootState) => stateSelector.userModule
+    (stateSelector: RootState) => stateSelector.userModule,
   )
   const displayUser = traineeUser || user
   const chatRole = useChatRole(false, workout?.forUserId)
@@ -75,10 +75,7 @@ export function WorkoutDetails({ workout }: WorkoutDetailsProps) {
     <>
       <div className='workout-details-container'>
         <div className='header-container'>
-          <Typography
-            variant='h4'
-            className='name-container bold-header'
-          >
+          <Typography variant='h4' className='name-container bold-header'>
             {workout.name}
           </Typography>
           <BodyPartBadges
@@ -100,7 +97,7 @@ export function WorkoutDetails({ workout }: WorkoutDetailsProps) {
               {capitalizeFirstLetter(
                 exercise?.mainMuscles
                   ?.concat(exercise?.secondaryMuscles || [])
-                  .join(', ') || ''
+                  .join(', ') || '',
               )}
             </MarqueeText>
           )}
@@ -108,10 +105,7 @@ export function WorkoutDetails({ workout }: WorkoutDetailsProps) {
             isDashboard ? 'dashboard' : ''
           }`}
           renderLeft={(exercise) => (
-            <img
-              src={exercise.image}
-              alt={exercise.name}
-            />
+            <img src={exercise.image} alt={exercise.name} />
           )}
           getKey={(exercise) => exercise.exerciseId}
           onItemClick={(exercise) => onOpenExerciseDetails(exercise)}
@@ -121,7 +115,7 @@ export function WorkoutDetails({ workout }: WorkoutDetailsProps) {
                 count={getExerciseCount(workout._id, exercise.exerciseId)}
                 hasMessages={hasExerciseMessages(
                   workout._id,
-                  exercise.exerciseId
+                  exercise.exerciseId,
                 )}
                 className={prefs.favoriteColor}
               >
@@ -160,7 +154,7 @@ export function WorkoutDetails({ workout }: WorkoutDetailsProps) {
           />
         }
         title={capitalizeFirstLetter(
-          exersiceDialogOptions.exercise?.name || ''
+          exersiceDialogOptions.exercise?.name || '',
         )}
         type='full'
       />

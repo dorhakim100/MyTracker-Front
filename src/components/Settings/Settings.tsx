@@ -36,6 +36,7 @@ import FormatColorFillIcon from '@mui/icons-material/FormatColorFill'
 import LanguageIcon from '@mui/icons-material/Language'
 import MonitorHeartIcon from '@mui/icons-material/MonitorHeart'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
+import { ScrollHint } from '../ScrollHint/ScrollHint'
 
 const FONT_LABELS: Record<AppFont, string> = {
   'font-rubik': 'Rubik',
@@ -175,6 +176,8 @@ export function Settings({
 
   return (
     <div className={`settings-container ${dense ? 'dense' : ''}`}>
+      <ScrollHint position='top' justify='start' variant='strong' />
+      <ScrollHint position='bottom' justify='end' variant='strong' />
       {showPreferences && (
         <>
           <div className='health-settings-container'>

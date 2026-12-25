@@ -27,7 +27,9 @@ export function useInfiniteScrollTrigger({
 
     const sentinel = sentinelRef.current
     if (!sentinel) return
-    const observedRoot = root && root.contains(sentinel) ? root : null
+    const fallbackRoot = nearestVerticalScroller(sentinel)
+    const observedRoot =
+      root && root.contains(sentinel) ? root : fallbackRoot
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -51,5 +53,17 @@ export function useInfiniteScrollTrigger({
   }, [enabled, hasMore, isLoading, onLoadMore, root, rootMargin, threshold])
 
   return { sentinelRef }
+}
+
+function nearestVerticalScroller(element: HTMLElement) {
+  let node = element.parentElement
+  while (node && node !== document.body) {
+    const overflowY = getComputedStyle(node).overflowY
+    if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') {
+      return node
+    }
+    node = node.parentElement
+  }
+  return null
 }
 

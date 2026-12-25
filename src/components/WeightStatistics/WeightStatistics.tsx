@@ -22,6 +22,7 @@ import './locals'
 import { PressRipple } from '../../CustomMui/PressRipple/PressRipple'
 import { useUnitPrefs } from '../../hooks/useUnitPrefs'
 import { displayWeight } from '../../services/units/units.service'
+import { ScrollHint } from '../ScrollHint/ScrollHint'
 
 const DASH = '-'
 const DAY_MODES: WeightDaysMode[] = ['logged', 'all']
@@ -35,7 +36,7 @@ export function WeightStatistics({ user }: { user: User }) {
   const { t: tStats } = useTranslation(weightStatisticsNs)
   const { weightUnit } = useUnitPrefs()
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
   const [mode, setMode] = useState<WeightDaysMode>('logged')
   const {
@@ -51,13 +52,12 @@ export function WeightStatistics({ user }: { user: User }) {
 
   return (
     <div className='weight-statistics-container'>
+      <ScrollHint position='top' justify='start' variant='strong' />
+      <ScrollHint position='bottom' justify='end' variant='strong' />
       <WeightChart sentUser={user} />
 
       <div className='days-header-row'>
-        <Typography
-          variant='h5'
-          className='days-title bold-header'
-        >
+        <Typography variant='h5' className='days-title bold-header'>
           {t('weight.weightHistory')}
         </Typography>
         <CustomSelect
@@ -95,10 +95,7 @@ export function WeightStatistics({ user }: { user: User }) {
           />
         </div>
       ) : isError || days.length === 0 ? (
-        <Typography
-          variant='body2'
-          className='days-empty'
-        >
+        <Typography variant='body2' className='days-empty'>
           {isError ? tStats('loadError') : tStats('empty')}
         </Typography>
       ) : (
@@ -123,25 +120,21 @@ export function WeightStatistics({ user }: { user: User }) {
                   style={{ cursor: 'none' }}
                 >
                   <TableCell align='left'>
-                    <Typography
-                      variant='body2'
-                      className='day-value'
-                    >
+                    <Typography variant='body2' className='day-value'>
                       {day.weight
                         ? formatDay(day.weight.createdAt)
                         : formatDay(dayStartMs(day.date))}
                     </Typography>
                   </TableCell>
                   <TableCell align='center'>
-                    <Typography
-                      variant='body2'
-                      className='day-value'
-                    >
+                    <Typography variant='body2' className='day-value'>
                       {typeof day.weight?.kg === 'number' ? (
                         <>
                           {displayWeight(day.weight.kg, weightUnit)}
                           <span className='day-unit'>
-                            {t(weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg')}
+                            {t(
+                              weightUnit === 'lbs' ? 'weight.lbs' : 'weight.kg',
+                            )}
                           </span>
                         </>
                       ) : (
@@ -150,10 +143,7 @@ export function WeightStatistics({ user }: { user: User }) {
                     </Typography>
                   </TableCell>
                   <TableCell align='center'>
-                    <Typography
-                      variant='body2'
-                      className='day-value'
-                    >
+                    <Typography variant='body2' className='day-value'>
                       {typeof day.weight?.bodyFat === 'number' ? (
                         <>
                           {day.weight?.bodyFat}
@@ -165,10 +155,7 @@ export function WeightStatistics({ user }: { user: User }) {
                     </Typography>
                   </TableCell>
                   <TableCell align='center'>
-                    <Chevron
-                      className='day-chevron'
-                      fontSize='small'
-                    />
+                    <Chevron className='day-chevron' fontSize='small' />
                   </TableCell>
                 </TableRow>
               </PressRipple>

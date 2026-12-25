@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import AddIcon from '@mui/icons-material/Add'
@@ -11,17 +11,24 @@ import { CustomInput } from '../../CustomMui/CustomInput/CustomInput'
 import { ChatUnreadBadge } from '../../CustomMui/ChatUnreadBadge/ChatUnreadBadge'
 import { EmptyState } from '../ItemSearch/EmptyState/EmptyState'
 import { DirectChatDialog } from '../DirectChatDialog/DirectChatDialog'
+import { BottomReachIndicator } from '../BottomReachIndicator/BottomReachIndicator'
 import { directChatService } from '../../services/directChat/direct-chat.service'
 import {
   isDirectInboxLoaded,
   loadDirectInbox,
 } from '../../services/directChat/direct-inbox.store'
 import { useDirectInbox } from '../../hooks/useDirectInbox'
-import { DirectChatPerson } from '../../types/directChat/DirectChat'
+import {
+  DirectChatInboxRow,
+  DirectChatPerson,
+} from '../../types/directChat/DirectChat'
 import { avatarSrc } from '../../services/user/avatar.service'
 import { showErrorMsg } from '../../services/event-bus.service'
+import { ScrollHint } from '../ScrollHint/ScrollHint'
 import { chatInboxNs } from './locals'
 import './locals'
+
+const PAGE_SIZE = 20
 
 interface ChatInboxDialogProps {
   open: boolean
@@ -76,6 +83,13 @@ export function ChatInboxDialog({ open, onClose }: ChatInboxDialogProps) {
   )
 }
 
+function matchesInboxRow(row: DirectChatInboxRow, txt: string) {
+  const name = row.otherUser.details.fullname.toLowerCase()
+  const email = row.otherUser.email.toLowerCase()
+  const lastMessage = (row.lastMessageText || '').toLowerCase()
+  return name.includes(txt) || email.includes(txt) || lastMessage.includes(txt)
+}
+
 function ChatInboxContent({
   open,
   onOpenSearch,
@@ -88,6 +102,8 @@ function ChatInboxContent({
   const { t } = useTranslation(chatInboxNs)
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
   const rows = useDirectInbox()
+  const [draft, setDraft] = useState('')
+  const [query, setQuery] = useState('')
 
   const headerAction = useMemo(
     () => (
@@ -105,24 +121,61 @@ function ChatInboxContent({
   useSlideDialogHeaderAction(headerAction)
 
   useEffect(() => {
+    if (!open) return
+    setDraft('')
+    setQuery('')
+  }, [open])
+
+  useEffect(() => {
+    if (!draft) {
+      setQuery('')
+      return
+    }
+    const timer = window.setTimeout(() => setQuery(draft), 300)
+    return () => window.clearTimeout(timer)
+  }, [draft])
+
+  useEffect(() => {
     if (!open || isDirectInboxLoaded()) return
     loadDirectInbox().catch(() => {
       showErrorMsg(t('empty'))
     })
   }, [open, t])
 
+  const filteredRows = useMemo(() => {
+    const txt = query.trim().toLowerCase()
+    if (!txt) return rows
+    return rows.filter((row) => matchesInboxRow(row, txt))
+  }, [rows, query])
+
   return (
     <div className='chat-inbox-dialog'>
-      {rows.length === 0 ? (
+      <ScrollHint
+        position='top'
+        justify='start'
+        variant='strong'
+      />
+      <ScrollHint
+        position='bottom'
+        justify='end'
+        variant='strong'
+      />
+      <CustomInput
+        value={draft}
+        onChange={setDraft}
+        placeholder={t('searchInbox')}
+        isRemoveIcon={true}
+      />
+      {filteredRows.length === 0 ? (
         isDirectInboxLoaded() ? (
           <EmptyState
             type='workout'
-            text={t('empty')}
+            text={query.trim() ? t('noResults') : t('empty')}
           />
         ) : null
       ) : (
         <CustomList
-          items={rows}
+          items={filteredRows}
           getKey={(row) => row.roomId}
           renderPrimaryText={(row) => row.otherUser.details.fullname}
           renderSecondaryText={(row) => row.lastMessageText}
@@ -158,6 +211,11 @@ function ChatPeopleSearch({
   const [query, setQuery] = useState('')
   const [people, setPeople] = useState<DirectChatPerson[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const [hasMore, setHasMore] = useState(false)
+  const peopleRef = useRef(people)
+  const seqRef = useRef(0)
+  peopleRef.current = people
 
   useEffect(() => {
     if (!draft) {
@@ -170,22 +228,49 @@ function ChatPeopleSearch({
 
   useEffect(() => {
     if (!open) return
-    loadPeople()
+    loadPage(true)
   }, [open, query])
 
-  async function loadPeople() {
-    setIsLoading(true)
+  async function loadPage(reset: boolean) {
+    const seq = ++seqRef.current
+    if (reset) {
+      setIsLoading(true)
+      setHasMore(false)
+    } else {
+      setIsLoadingMore(true)
+    }
     try {
-      setPeople(await directChatService.people(query))
+      const nextPeople = await directChatService.people(
+        query,
+        reset ? 0 : peopleRef.current.length,
+        PAGE_SIZE
+      )
+      if (seq !== seqRef.current) return
+      setPeople((current) => (reset ? nextPeople : [...current, ...nextPeople]))
+      setHasMore(nextPeople.length === PAGE_SIZE)
     } catch {
+      if (seq !== seqRef.current) return
       showErrorMsg(t('noPeople'))
     } finally {
-      setIsLoading(false)
+      if (seq === seqRef.current) {
+        setIsLoading(false)
+        setIsLoadingMore(false)
+      }
     }
   }
 
   return (
     <div className='chat-people-search'>
+      <ScrollHint
+        position='top'
+        justify='start'
+        variant='strong'
+      />
+      <ScrollHint
+        position='bottom'
+        justify='end'
+        variant='strong'
+      />
       <CustomInput
         value={draft}
         onChange={setDraft}
@@ -205,20 +290,29 @@ function ChatPeopleSearch({
           text={t('noPeople')}
         />
       ) : (
-        <CustomList
-          items={people}
-          getKey={(person) => person._id}
-          renderPrimaryText={(person) => person.details.fullname}
-          renderSecondaryText={(person) => person.email}
-          renderLeft={(person) => (
-            <img
-              src={avatarSrc(person.details)}
-              alt={person.details.fullname}
-              className='chat-inbox-avatar'
+        <>
+          <CustomList
+            items={people}
+            getKey={(person) => person._id}
+            renderPrimaryText={(person) => person.details.fullname}
+            renderSecondaryText={(person) => person.email}
+            renderLeft={(person) => (
+              <img
+                src={avatarSrc(person.details)}
+                alt={person.details.fullname}
+                className='chat-inbox-avatar'
+              />
+            )}
+            onItemClick={onPick}
+          />
+          {hasMore && (
+            <BottomReachIndicator
+              hasMore={hasMore}
+              isLoading={isLoadingMore}
+              onReachBottom={() => loadPage(false)}
             />
           )}
-          onItemClick={onPick}
-        />
+        </>
       )}
     </div>
   )

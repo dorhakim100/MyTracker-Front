@@ -22,6 +22,7 @@ import { SlideDialog } from '../../components/SlideDialog/SlideDialog'
 // import { StatsCarousel } from '../../components/StatsCarousel/StatsCarousel'
 import { StepsGoalCard } from '../../components/StepsGoalCard/StepsGoalCard'
 import { LegalLinks } from '../../components/LegalLinks/LegalLinks'
+import { ScrollHint } from '../../components/ScrollHint/ScrollHint'
 
 export function UserDetails() {
   const { t } = useTranslation()
@@ -49,31 +50,31 @@ export function UserDetails() {
     {
       title: t('user.accordionGoals'),
       cmp: <GoalsCard />,
-      icon: <CustomIcon name="goals" size="m" variant="subtle" />,
+      icon: <CustomIcon name='goals' size='m' variant='subtle' />,
       key: 'goals',
     },
     {
       title: t('user.accordionMeals'),
       cmp: <MealsCard />,
-      icon: <CustomIcon name="meals" size="m" variant="subtle" />,
+      icon: <CustomIcon name='meals' size='m' variant='subtle' />,
       key: 'meals',
     },
     {
       title: t('user.accordionFavoriteItems'),
       cmp: <FavoriteItemsCard />,
-      icon: <CustomIcon name="favorites" size="m" variant="subtle" />,
+      icon: <CustomIcon name='favorites' size='m' variant='subtle' />,
       key: 'favorite-items',
     },
     {
       title: t('user.accordionBmrCalculator'),
       cmp: <BmrCard sentUser={traineeUser || user || undefined} />,
-      icon: <CustomIcon name="bmr" size="m" variant="subtle" />,
+      icon: <CustomIcon name='bmr' size='m' variant='subtle' />,
       key: 'bmr-calculator',
     },
     {
       title: t('user.accordionHealth'),
       cmp: <StepsGoalCard />,
-      icon: <CustomIcon name="health" size="m" variant="subtle" />,
+      icon: <CustomIcon name='health' size='m' variant='subtle' />,
       key: 'health',
     },
   ].filter(Boolean) as {
@@ -98,10 +99,11 @@ export function UserDetails() {
         prefs.isDarkMode ? 'dark-mode' : ''
       } ${timer ? 'has-timer' : ''} ${isDashboard ? 'dashboard' : ''}`}
     >
+      <ScrollHint position='bottom' justify='end' variant='strong' />
       <UserPageBar userToDisplay={traineeUser || user || undefined} />
 
       {isDashboard && (
-        <div className="weight-chart-container">
+        <div className='weight-chart-container'>
           <WeightChart
             sentUser={viewedUser || undefined}
             onOpenStatistics={
@@ -113,7 +115,7 @@ export function UserDetails() {
       {isDashboard && <BmrCard sentUser={traineeUser || user || undefined} />}
 
       {!isDashboard && (
-        <div className="content-container">
+        <div className='content-container'>
           {/* <StatsCarousel
             items={statsCarouselItems}
             showSkeleton={!user}
@@ -144,7 +146,7 @@ export function UserDetails() {
         <SlideDialog
           open={statisticsOpen}
           onClose={() => setStatisticsOpen(false)}
-          type="full"
+          type='full'
           title={t('weight.statistics')}
           component={<WeightStatistics user={viewedUser} />}
         />

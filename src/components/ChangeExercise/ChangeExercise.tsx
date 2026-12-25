@@ -30,12 +30,13 @@ import { CustomInput } from '../../CustomMui/CustomInput/CustomInput'
 import CloseIcon from '@mui/icons-material/Close'
 import { matchesExerciseSearch } from '../../services/search/search.utils'
 import { NoResults } from '../NoResults/NoResults'
+import { ScrollHint } from '../ScrollHint/ScrollHint'
 interface ChangeExerciseProps {
   exerciseToChange: Exercise
   instructionExercises?: ExerciseInstructions[]
   onRoutineChange?: (
     oldExercise: Exercise,
-    newExercise: Exercise
+    newExercise: Exercise,
   ) => Promise<void> | void
 }
 
@@ -46,11 +47,11 @@ export function ChangeExercise({
 }: ChangeExerciseProps) {
   const { t } = useTranslation()
   const prefs = useSelector(
-    (stateSelector: RootState) => stateSelector.systemModule.prefs
+    (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
 
   const sessionDay = useSelector(
-    (stateSelector: RootState) => stateSelector.workoutModule.sessionDay
+    (stateSelector: RootState) => stateSelector.workoutModule.sessionDay,
   )
 
   const [detailDialogs, setDetailDialogs] = useState<
@@ -86,7 +87,7 @@ export function ChangeExercise({
     return filterExercises(exerciseFilter, suggestedExercises)
       .filter((exercise) => !isInInstructions(exercise))
       .filter((exercise) =>
-        matchesExerciseSearch(exercise.name, exerciseFilter.searchValue)
+        matchesExerciseSearch(exercise.name, exerciseFilter.searchValue),
       )
   }, [suggestedExercises, exerciseFilter, currentInstructionExercises])
 
@@ -127,8 +128,8 @@ export function ChangeExercise({
   const onCloseExerciseDetails = (dialogId: number) => {
     setDetailDialogs((prev) =>
       prev.map((dialog) =>
-        dialog.id === dialogId ? { ...dialog, open: false } : dialog
-      )
+        dialog.id === dialogId ? { ...dialog, open: false } : dialog,
+      ),
     )
   }
 
@@ -141,7 +142,7 @@ export function ChangeExercise({
       const current = [...prev].reverse().find((dialog) => dialog.open)
       if (current?.id !== dialogId) return prev
       return prev.map((dialog) =>
-        dialog.id === dialogId ? dialog : { ...dialog, open: false }
+        dialog.id === dialogId ? dialog : { ...dialog, open: false },
       )
     })
   }
@@ -166,7 +167,7 @@ export function ChangeExercise({
     if (!sessionDay || !sessionDay.instructions._id)
       return showErrorMsg(t('messages.error.getSessionDay'))
     const oldExerciseInstructions = sessionDay.instructions.exercises.find(
-      (exercise) => exercise.exerciseId === exerciseToChange.exerciseId
+      (exercise) => exercise.exerciseId === exerciseToChange.exerciseId,
     )
     if (!oldExerciseInstructions)
       return showErrorMsg(t('messages.error.changeExercise'))
@@ -236,12 +237,14 @@ export function ChangeExercise({
 
   function isInInstructions(exercise: Exercise) {
     return currentInstructionExercises?.find(
-      (e) => e.exerciseId === exercise.exerciseId
+      (e) => e.exerciseId === exercise.exerciseId,
     )
   }
   return (
     <>
       <div className='change-exercise-container'>
+        <ScrollHint position='top' justify='start' variant='strong' />
+        <ScrollHint position='bottom' justify='end' variant='strong' />
         <CustomInput
           placeholder='Search'
           value={exerciseFilter.searchValue}
@@ -261,10 +264,7 @@ export function ChangeExercise({
           )}
         />
         <div className='filters-container'>
-          <Typography
-            variant='h6'
-            className='bold-header'
-          >
+          <Typography variant='h6' className='bold-header'>
             Equipment:
           </Typography>
           <EquipmentSelect
@@ -273,10 +273,7 @@ export function ChangeExercise({
           />
         </div>
         <Divider className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`} />
-        <Typography
-          variant='h6'
-          className='bold-header'
-        >
+        <Typography variant='h6' className='bold-header'>
           Change to:
         </Typography>
         {showLoading ? (
@@ -327,16 +324,16 @@ export function ChangeExercise({
         {!showLoading &&
           ((hasNextPage && listSearch === exerciseFilter.searchValue) ||
             isFetchingNextPage) && (
-          <div className='alternate-exercises-more'>
-            <BottomReachIndicator
-              hasMore={Boolean(hasNextPage)}
-              isLoading={isFetchingNextPage}
-              onReachBottom={async () => {
-                await fetchNextPage()
-              }}
-            />
-          </div>
-        )}
+            <div className='alternate-exercises-more'>
+              <BottomReachIndicator
+                hasMore={Boolean(hasNextPage)}
+                isLoading={isFetchingNextPage}
+                onReachBottom={async () => {
+                  await fetchNextPage()
+                }}
+              />
+            </div>
+          )}
       </div>
       {detailDialogs.map((dialog) => (
         <SlideDialog

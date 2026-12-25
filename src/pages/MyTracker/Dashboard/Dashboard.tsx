@@ -65,6 +65,8 @@ import { BurnedCaloriesGlyph } from '../../../CustomMui/CustomIcon/glyphs'
 import { LiveStreak } from '../../../components/LiveStreak/LiveStreak.tsx'
 import { streakTypes } from '../../../types/user/User'
 import { allExercisesAreDone } from '../../../services/set/set-type'
+import { ScrollHint } from '../../../components/ScrollHint/ScrollHint'
+
 const WorkoutSession = lazy(() =>
   import('../../../components/WorkoutSession/WorkoutSession').then(
     (module) => ({
@@ -88,7 +90,7 @@ const DashboardNutrition = memo(function DashboardNutrition() {
   const calories = userToCheck?.loggedToday?.calories ?? 0
   const targets = useMemo(
     () => effectiveTodayTargets(userToCheck),
-    [userToCheck]
+    [userToCheck],
   )
 
   const macros = useMemo(() => {
@@ -143,7 +145,7 @@ const DashboardNutrition = memo(function DashboardNutrition() {
       if (!meal)
         return [
           <MacrosDistribution
-            key="macros-distribution"
+            key='macros-distribution'
             protein={macros.protein.gram}
             carbs={macros.carbs.gram}
             fats={macros.fats.gram}
@@ -156,18 +158,18 @@ const DashboardNutrition = memo(function DashboardNutrition() {
         ]
       return [
         <MealCard
-          key="meal-card"
+          key='meal-card'
           meal={meal}
           caloriesToSet={caloriesToSet}
           showEmptyCardAddButton={false}
           isAddButton={false}
           logsToShow={[]}
-          logsSource="menu"
+          logsSource='menu'
           noEdit={true}
-          className="card"
+          className='card'
         />,
         <MacrosDistribution
-          key="macros-distribution"
+          key='macros-distribution'
           protein={macros.protein.gram}
           carbs={macros.carbs.gram}
           fats={macros.fats.gram}
@@ -182,20 +184,20 @@ const DashboardNutrition = memo(function DashboardNutrition() {
 
     return [
       <CaloriesProgress
-        key="calories"
+        key='calories'
         percentageValue={calories / targets.calories}
         current={calories}
         goal={targets.calories}
         enableHistory
       />,
       <MacrosProgress
-        key="macros-progress"
+        key='macros-progress'
         protein={macros.protein}
         carbs={macros.carbs}
         fats={macros.fats}
       />,
       <MacrosDistribution
-        key="macros-distribution"
+        key='macros-distribution'
         protein={macros.protein.gram}
         carbs={macros.carbs.gram}
         fats={macros.fats.gram}
@@ -212,11 +214,11 @@ const DashboardNutrition = memo(function DashboardNutrition() {
     <StatsCarousel
       items={statsCarouselItems}
       showSkeleton={!user}
-      storageKey="dashboard"
+      storageKey='dashboard'
       // deferInactiveSlides
     />
   ) : (
-    <div className="dashboard-items-container">
+    <div className='dashboard-items-container'>
       {statsCarouselItems.map((item) => item)}
     </div>
   )
@@ -474,13 +476,13 @@ export function Dashboard() {
           className={`no-session-panel subtle-bg ${
             prefs.isDarkMode ? 'dark-mode' : ''
           } ${isDashboard ? 'dashboard' : ''}`}
-          role="status"
+          role='status'
         >
-          <CustomIcon name="workout" size="xl" variant="medium" />
-          <Typography variant="h6" className="bold-header">
+          <CustomIcon name='workout' size='xl' variant='medium' />
+          <Typography variant='h6' className='bold-header'>
             {t('dashboard.noWorkoutToday')}
           </Typography>
-          <Typography variant="body2" className="no-session-hint">
+          <Typography variant='body2' className='no-session-hint'>
             {t('dashboard.noWorkoutTodayHint')}
           </Typography>
           {/* <div
@@ -518,8 +520,8 @@ export function Dashboard() {
 
     if (hasUsableSession && sessionDay) {
       return (
-        <div className="dashboard-session-container">
-          <div className="header-container">
+        <div className='dashboard-session-container'>
+          <div className='header-container'>
             <div
               className={`icon-container ${
                 justChangedIcon && !allExercisesDone ? 'just-done' : ''
@@ -533,16 +535,16 @@ export function Dashboard() {
                 <ActivityMedal
                   yellow={prefs.favoriteColor === 'yellow'}
                   icon={<FitnessCenterRoundedIcon />}
-                  className="workout-medal"
+                  className='workout-medal'
                 />
               ) : (
-                <CustomIcon name="workout" size="m" variant="medium" />
+                <CustomIcon name='workout' size='m' variant='medium' />
               )}
             </div>
 
             <Typography
-              variant="h5"
-              className="bold-header dashboard-session-title"
+              variant='h5'
+              className='bold-header dashboard-session-title'
             >
               {t('dashboard.workoutSession')}
             </Typography>
@@ -559,7 +561,7 @@ export function Dashboard() {
 
     if (isSessionLoading && !showRetry) {
       return (
-        <div className="dashboard-session-container">
+        <div className='dashboard-session-container'>
           <SessionSpinner />
         </div>
       )
@@ -568,25 +570,25 @@ export function Dashboard() {
     if (!showRetry) return
 
     return (
-      <div className="dashboard-session-container">
+      <div className='dashboard-session-container'>
         <div
           className={`session-retry-container subtle-bg ${
             prefs.isDarkMode ? 'dark-mode' : ''
           } ${prefs.favoriteColor}`}
-          role="status"
-          aria-live="polite"
+          role='status'
+          aria-live='polite'
         >
-          <div className="session-retry-indicator" aria-hidden="true">
+          <div className='session-retry-indicator' aria-hidden='true'>
             <ReplayIcon />
           </div>
-          <Typography variant="body1" className="session-retry-message">
+          <Typography variant='body1' className='session-retry-message'>
             {t('dashboard.sessionLoadFailed')}
           </Typography>
           <CustomButton
             text={t('common.tryAgain')}
             icon={
               isSessionLoading ? (
-                <CircularProgress size={20} color="inherit" />
+                <CircularProgress size={20} color='inherit' />
               ) : (
                 <ReplayIcon />
               )
@@ -633,7 +635,7 @@ export function Dashboard() {
               key={`${streak.type}-${date.toISOString()}`}
               count={streak.count}
               icon={icon}
-              size="large"
+              size='large'
             />
           )
         })}
@@ -662,7 +664,7 @@ export function Dashboard() {
           />
         )}
         {isDashboard && (
-          <Typography variant="h4" className="bold-header">
+          <Typography variant='h4' className='bold-header'>
             {t('dashboard.title')}
           </Typography>
         )}
@@ -672,6 +674,8 @@ export function Dashboard() {
         {renderNoSession()}
         {renderSession()}
       </div>
+      <ScrollHint position='top' justify='start' variant='strong' />
+      <ScrollHint position='bottom' justify='end' variant='strong' />
     </PullToRefreshWrapper>
   )
 }

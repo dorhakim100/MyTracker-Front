@@ -15,15 +15,16 @@ import {
 import { showErrorMsg } from '../../../../services/event-bus.service'
 import { setIsLoading } from '../../../../store/actions/system.actions'
 import { useTranslation } from 'react-i18next'
+import { ScrollHint } from '../../../../components/ScrollHint/ScrollHint'
 
 export function ExercisesExplorer() {
   const { t } = useTranslation()
   const prefs = useSelector(
-    (storeState: RootState) => storeState.systemModule.prefs
+    (storeState: RootState) => storeState.systemModule.prefs,
   )
 
   const [exerciseFilter, setExerciseFilter] = useState<ExerciseFilter>(
-    workoutService.getEmptyExerciseFilter()
+    workoutService.getEmptyExerciseFilter(),
   )
   const [exerciseResults, setExerciseResults] = useState<Exercise[]>([])
   const [isMostPopularLoading, setIsMostPopularLoading] = useState(true)
@@ -72,7 +73,7 @@ export function ExercisesExplorer() {
       debounce(() => {
         latestHandleSearchRef.current()
       }, 300),
-    []
+    [],
   )
 
   useEffect(() => {
@@ -94,6 +95,7 @@ export function ExercisesExplorer() {
 
   return (
     <div className={`exercises-explorer-container ${prefs.favoriteColor}`}>
+      <ScrollHint position='bottom' justify='end' variant='strong' />
       <ExercisesSearch
         exerciseFilter={exerciseFilter}
         onExerciseFilterChange={onExerciseFilterChange}

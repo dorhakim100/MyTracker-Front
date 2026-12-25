@@ -26,8 +26,12 @@ async function inbox(): Promise<DirectChatInboxRow[]> {
   return Array.isArray(rows) ? rows : []
 }
 
-async function people(txt: string): Promise<DirectChatPerson[]> {
-  const rows = await httpService.get(`${KEY}/people`, { txt })
+async function people(
+  txt: string,
+  skip = 0,
+  limit = 20
+): Promise<DirectChatPerson[]> {
+  const rows = await httpService.get(`${KEY}/people`, { txt, skip, limit })
   return Array.isArray(rows) ? rows : []
 }
 

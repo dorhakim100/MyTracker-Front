@@ -1,7 +1,9 @@
 {
   "title": "Messages",
   "search": "Search people",
+  "searchInbox": "Search messages",
   "empty": "No messages yet",
+  "noResults": "No messages found",
   "noPeople": "No people found",
   "openSearch": "New message"
 }

@@ -1,13 +1,14 @@
 .weight-statistics-container {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+  // display: flex;
+  // flex-direction: column;
+  // gap: 1.25rem;
   padding: 1rem;
   padding-bottom: 1.5rem;
   color: var(--ink-on-surface);
 
   .weight-chart {
     width: 100%;
+    margin-bottom: 1.25rem;
   }
 
   .days-header-row {
@@ -15,7 +16,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    margin-top: 0.5rem;
+    margin-block: 2rem 1.2rem;
 
     .days-title {
       margin: 0;

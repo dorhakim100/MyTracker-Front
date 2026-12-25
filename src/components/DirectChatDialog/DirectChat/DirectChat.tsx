@@ -21,6 +21,7 @@ import { directChatNs } from '../locals'
 import type { ChatMessage } from '@mui/x-chat-headless'
 import { setIsLoading } from '../../../store/actions/system.actions'
 import { showErrorMsg } from '../../../services/event-bus.service'
+import { ChatMessageScroller } from '../../ChatMessageScroller/ChatMessageScroller'
 import '../locals'
 
 interface DirectChatProps {
@@ -148,6 +149,9 @@ function DirectChatThread({
           features={{
             dateDivider: true,
             streamingIndicator: false,
+          }}
+          slots={{
+            messageListScroller: ChatMessageScroller,
           }}
           slotProps={{
             messageActions: (context) => {

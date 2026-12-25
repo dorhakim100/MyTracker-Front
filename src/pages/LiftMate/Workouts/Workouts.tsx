@@ -95,6 +95,7 @@ import QueryStatsIcon from '@mui/icons-material/QueryStats'
 import ManageSearchIcon from '@mui/icons-material/ManageSearch'
 import { Statistics } from './Statistics/Statistics'
 import { statisticsNs } from './Statistics/locals'
+import { ScrollHint } from '../../../components/ScrollHint/ScrollHint'
 const EDIT = 'edit'
 const DETAILS = 'details'
 const ROUTINES = 'routines'
@@ -191,7 +192,7 @@ export function Workouts() {
   const inboxRows = useDirectInbox()
   const relatedDirectUnread = inboxRows.reduce(
     (sum, row) => sum + (row.related ? row.unreadCount : 0),
-    0
+    0,
   )
 
   const [areWorkoutsLoading, setAreWorkoutsLoading] = useState(false)
@@ -415,10 +416,7 @@ export function Workouts() {
 
   async function loadSessionMarks(month: string) {
     if (!sessionMarksUserId) return []
-    const result = await statsService.getSessionDates(
-      sessionMarksUserId,
-      month,
-    )
+    const result = await statsService.getSessionDates(sessionMarksUserId, month)
     return result.dates || []
   }
 
@@ -592,7 +590,7 @@ export function Workouts() {
         else return <WorkoutDetails workout={selectedWorkout} />
       case ROUTINES:
         return (
-          <div className="dialog-routines-container">
+          <div className='dialog-routines-container'>
             {renderWorkoutLists(false)}
           </div>
         )
@@ -626,8 +624,8 @@ export function Workouts() {
   }
 
   const renderPastRoutinesController = () => (
-    <div className="past-controller">
-      <span className="bold-header">{t('workout.pastRoutines')}</span>
+    <div className='past-controller'>
+      <span className='bold-header'>{t('workout.pastRoutines')}</span>
       <CustomSelect
         label={t('workout.pastRoutinesRange')}
         values={[...PAST_ROUTINES_RANGE_VALUES]}
@@ -658,17 +656,17 @@ export function Workouts() {
     const showPastListSkeleton = areWorkoutsLoading || arePastWorkoutsLoading
 
     return (
-      <div className="workouts-lists-container">
-        <div className="active-routines-container">
+      <div className='workouts-lists-container'>
+        <div className='active-routines-container'>
           {showActiveHeader && (
-            <span className="bold-header">{t('workout.activeRoutines')}</span>
+            <span className='bold-header'>{t('workout.activeRoutines')}</span>
           )}
           <CustomButton
             text={t('workout.statistics')}
             onClick={() => setDialogOptions({ open: true, type: STATISTICS })}
             icon={<QueryStatsIcon />}
             fullWidth={true}
-            variant="thin"
+            variant='thin'
           />
         </div>
 
@@ -681,9 +679,9 @@ export function Workouts() {
             {Array.from({ length: activeSkeletonCount }).map((_, index) => (
               <CustomSkeleton
                 key={`active-workout-skeleton-${index}`}
-                height="140px"
-                width="100%"
-                variant="rounded"
+                height='140px'
+                width='100%'
+                variant='rounded'
                 isDarkMode={prefs.isDarkMode}
               />
             ))}
@@ -711,7 +709,7 @@ export function Workouts() {
         {!areWorkoutsLoading &&
           activeWorkouts.length === 0 &&
           inactiveWorkouts.length === 0 && (
-            <Typography variant="body1">
+            <Typography variant='body1'>
               {t('workout.noWorkoutsFound')}
             </Typography>
           )}
@@ -724,7 +722,7 @@ export function Workouts() {
 
         {!isMobile &&
           (showPastListSkeleton ? (
-            <div className="past-routines-skeleton">
+            <div className='past-routines-skeleton'>
               <SkeletonList SKELETON_NUMBER={6} />
             </div>
           ) : inactiveWorkouts.length > 0 ? (
@@ -741,7 +739,7 @@ export function Workouts() {
 
                 return (
                   <Avatar
-                    className="workout-avatar"
+                    className='workout-avatar'
                     style={
                       fill
                         ? {
@@ -767,7 +765,7 @@ export function Workouts() {
                     <CustomButton
                       isIcon={true}
                       icon={<MoreHorizIcon />}
-                      variant="flat"
+                      variant='flat'
                     />
                   }
                   onClick={() => {
@@ -781,7 +779,7 @@ export function Workouts() {
               )}
             />
           ) : (
-            <Typography variant="body1" className="no-past-workouts-message">
+            <Typography variant='body1' className='no-past-workouts-message'>
               {t('workout.noPastRoutinesFound')}
             </Typography>
           ))}
@@ -792,7 +790,7 @@ export function Workouts() {
             <Divider
               className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`}
             />
-            <div className="action-buttons-section">
+            <div className='action-buttons-section'>
               <CustomButton
                 text={t('workout.exercises')}
                 onClick={() =>
@@ -816,7 +814,7 @@ export function Workouts() {
 
   function renderSkeleton() {
     return (
-      <div className="page-container workouts-container skeleton">
+      <div className='page-container workouts-container skeleton'>
         <DayController
           selectedDay={selectedDay}
           selectedDayDate={sessionFilter.date}
@@ -832,7 +830,7 @@ export function Workouts() {
             <CustomSkeleton
               key={index}
               height={'300px'}
-              width="100%"
+              width='100%'
               isDarkMode={prefs.isDarkMode}
             />
           )
@@ -877,7 +875,7 @@ export function Workouts() {
   return (
     <>
       <PullToRefreshWrapper
-        className="page-container"
+        className='page-container'
         onRefresh={handleRefreshWorkouts}
       >
         <div
@@ -885,18 +883,20 @@ export function Workouts() {
             isDashboard ? 'dashboard' : ''
           }`}
         >
+          <ScrollHint position='bottom' justify='end' variant='strong' />
+          <ScrollHint position='top' justify='start' variant='strong' />
           {isDashboard && (
             <Typography
-              variant="h4"
-              className="bold-header"
+              variant='h4'
+              className='bold-header'
               style={{ textAlign: 'center' }}
             >
               {t('workout.workouts')}
             </Typography>
           )}
           <>
-            <div className="workouts-header routines">
-              <Typography variant="h5" className="bold-header">
+            <div className='workouts-header routines'>
+              <Typography variant='h5' className='bold-header'>
                 {t('workout.workouts')}
               </Typography>
 
@@ -943,7 +943,7 @@ export function Workouts() {
             ))}
           {user?.isTrainer && !isDashboard && (
             <TrainerRequestCard
-              variant="trainer"
+              variant='trainer'
               unreadCount={traineesUnreadTotal + relatedDirectUnread}
               onOpenTrainees={() => setIsTraineesOpen(true)}
             />
@@ -960,8 +960,8 @@ export function Workouts() {
           <Divider
             className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`}
           />
-          <div className="workouts-header">
-            <Typography variant="h5" className="bold-header">
+          <div className='workouts-header'>
+            <Typography variant='h5' className='bold-header'>
               {t('workout.workoutByDate')}
             </Typography>
             {!sessionDay.instructions && !isDashboard && (
@@ -970,7 +970,7 @@ export function Workouts() {
                 onClick={onPlayEmptyWorkout}
                 icon={
                   emptyWorkoutLoading ? (
-                    <CircularProgress size={20} color="inherit" />
+                    <CircularProgress size={20} color='inherit' />
                   ) : (
                     <Add />
                   )
@@ -996,16 +996,16 @@ export function Workouts() {
                 className={`no-session-panel subtle-bg ${
                   prefs.isDarkMode ? 'dark-mode' : ''
                 }`}
-                role="status"
+                role='status'
               >
-                <CustomIcon name="workout" size="xl" variant="medium" />
-                <Typography variant="h6" className="bold-header">
+                <CustomIcon name='workout' size='xl' variant='medium' />
+                <Typography variant='h6' className='bold-header'>
                   {t('workout.noWorkoutSessionThisDay')}
                 </Typography>
-                <Typography variant="body2" className="no-session-hint">
+                <Typography variant='body2' className='no-session-hint'>
                   {t('workout.noWorkoutSessionThisDayHint')}
                 </Typography>
-                <div className="animation-container">
+                <div className='animation-container'>
                   <Lottie animationData={workoutAnimation} loop={true} />
                 </div>
               </div>
@@ -1026,13 +1026,13 @@ export function Workouts() {
         onClose={closeEdit}
         component={getDialogComponent()}
         title={getDialogTitle()}
-        type="full"
+        type='full'
       />
       {trainerPerson && (
         <SlideDialog
           open={Boolean(trainerPerson)}
           onClose={() => setTrainerPerson(null)}
-          type="full"
+          type='full'
           title={trainerPerson?.details.fullname || ''}
           component={
             <TraineeSheet

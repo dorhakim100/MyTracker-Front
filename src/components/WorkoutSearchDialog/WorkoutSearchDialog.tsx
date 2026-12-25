@@ -23,6 +23,13 @@ import {
 } from '../../types/workoutFilter/WorkoutFilter'
 import { workoutSearchNs } from './locals'
 import './locals'
+import { ScrollHint } from '../ScrollHint/ScrollHint'
+import { BottomReachIndicator } from '../BottomReachIndicator/BottomReachIndicator'
+import LanguageIcon from '@mui/icons-material/Language'
+import RemoveDoneIcon from '@mui/icons-material/RemoveDone'
+import { Stack } from '@mui/system'
+
+const SEARCH_PAGE_SIZE = 10
 
 interface WorkoutSearchDialogProps {
   open: boolean
@@ -60,7 +67,11 @@ export function WorkoutSearchDialog({
   const [workouts, setWorkouts] = useState<Workout[]>([])
   const [selectedWorkout, setSelectedWorkout] = useState<Workout | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const [hasMore, setHasMore] = useState(false)
   const searchSeqRef = useRef(0)
+  const workoutsRef = useRef(workouts)
+  workoutsRef.current = workouts
 
   useEffect(() => {
     if (!open) return
@@ -84,12 +95,18 @@ export function WorkoutSearchDialog({
 
   useEffect(() => {
     if (!open || !forUserId) return
-    loadWorkouts()
+    loadPage(true)
   }, [open, forUserId, query, isPastOnly, isPublic, range])
 
-  async function loadWorkouts() {
+  async function loadPage(reset: boolean) {
     const seq = ++searchSeqRef.current
-    setIsLoading(true)
+    const isLast6 = !query && range === PAST_ROUTINES_RANGES.LAST_6
+    if (reset) {
+      setIsLoading(true)
+      setHasMore(false)
+    } else {
+      setIsLoadingMore(true)
+    }
     try {
       const pastFilter = workoutService.getPastRoutinesFilter(forUserId, range)
       const rows = await workoutService.search({
@@ -100,16 +117,21 @@ export function WorkoutSearchDialog({
         isPublic,
         from: !query ? pastFilter.from : undefined,
         to: !query ? pastFilter.to : undefined,
-        limit: !query ? pastFilter.limit : undefined,
+        limit: isLast6 ? pastFilter.limit : SEARCH_PAGE_SIZE,
         all: !query ? pastFilter.all : undefined,
+        skip: isLast6 ? undefined : reset ? 0 : workoutsRef.current.length,
       })
       if (seq !== searchSeqRef.current) return
-      setWorkouts(rows)
+      setWorkouts((current) => (reset ? rows : [...current, ...rows]))
+      setHasMore(!isLast6 && rows.length === SEARCH_PAGE_SIZE)
     } catch {
       if (seq !== searchSeqRef.current) return
       showErrorMsg(tApp('messages.error.getWorkouts'))
     } finally {
-      if (seq === searchSeqRef.current) setIsLoading(false)
+      if (seq === searchSeqRef.current) {
+        setIsLoading(false)
+        setIsLoadingMore(false)
+      }
     }
   }
 
@@ -144,6 +166,8 @@ export function WorkoutSearchDialog({
         title={t('title')}
         component={
           <div className='workout-search-dialog'>
+            <ScrollHint position='top' justify='start' variant='strong' />
+            <ScrollHint position='bottom' justify='end' variant='strong' />
             <div className='workout-search-filters'>
               <CustomInput
                 value={draft}
@@ -151,18 +175,50 @@ export function WorkoutSearchDialog({
                 placeholder={t('search')}
                 isRemoveIcon={true}
               />
-              <FormControlLabel
-                className='workout-search-check workout-search-past'
-                control={
-                  <Checkbox
-                    className={prefs.favoriteColor}
-                    checked={isPastOnly}
-                    disabled={isPublic}
-                    onChange={(event) => setIsPastOnly(event.target.checked)}
+
+              <div className='workout-search-checks'>
+                <FormControlLabel
+                  className='workout-search-check workout-search-past'
+                  control={
+                    <Checkbox
+                      className={prefs.favoriteColor}
+                      checked={isPastOnly}
+                      disabled={isPublic}
+                      onChange={(event) => setIsPastOnly(event.target.checked)}
+                    />
+                  }
+                  label={
+                    <Stack direction='row' alignItems='center' gap={0.8}>
+                      {t('pastOnly')}
+                      <RemoveDoneIcon />
+                    </Stack>
+                  }
+                />
+                <div className='workout-search-public'>
+                  <FormControlLabel
+                    className='workout-search-check'
+                    control={
+                      <Checkbox
+                        className={prefs.favoriteColor}
+                        checked={isPublic}
+                        onChange={(event) =>
+                          onPublicChange(event.target.checked)
+                        }
+                      />
+                    }
+                    label={
+                      <Stack direction='row' alignItems='center' gap={0.8}>
+                        {t('publicSearch')}
+                        <LanguageIcon />
+                      </Stack>
+                    }
                   />
-                }
-                label={t('pastOnly')}
-              />
+                  <InfoHint
+                    title={t('publicHintTitle')}
+                    description={t('publicHint')}
+                  />
+                </div>
+              </div>
               <CustomSelect
                 label={tApp('workout.pastRoutinesRange')}
                 values={[...PAST_ROUTINES_RANGE_VALUES]}
@@ -185,23 +241,6 @@ export function WorkoutSearchDialog({
                 }}
                 className={`${prefs.favoriteColor} workout-search-range`}
               />
-              <div className='workout-search-public'>
-                <FormControlLabel
-                  className='workout-search-check'
-                  control={
-                    <Checkbox
-                      className={prefs.favoriteColor}
-                      checked={isPublic}
-                      onChange={(event) => onPublicChange(event.target.checked)}
-                    />
-                  }
-                  label={t('publicSearch')}
-                />
-                <InfoHint
-                  title={t('publicHintTitle')}
-                  description={t('publicHint')}
-                />
-              </div>
             </div>
 
             {isLoading ? (
@@ -239,6 +278,13 @@ export function WorkoutSearchDialog({
                     }
                   />
                 ))}
+                {hasMore && (
+                  <BottomReachIndicator
+                    hasMore={hasMore}
+                    isLoading={isLoadingMore}
+                    onReachBottom={() => loadPage(false)}
+                  />
+                )}
               </div>
             )}
           </div>

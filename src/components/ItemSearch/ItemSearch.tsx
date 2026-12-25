@@ -71,6 +71,8 @@ import {
 import { itemSearchCategoriesNs } from './locals'
 import { scrollSheetToTop } from './search-sheet-scroll'
 
+import { ScrollHint } from '../ScrollHint/ScrollHint'
+
 interface ItemSearchProps {
   onAddToMealClick?: (item: MealItem, shouldCreateItem: boolean) => void
   onPickItem?: (item: Item) => void
@@ -637,6 +639,7 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
           prefs.favoriteColor
         }`}
       >
+        <ScrollHint position='bottom' justify='end' variant='strong' />
         <ItemFilter
           filter={filter}
           onFilterChange={onFilterChange}
