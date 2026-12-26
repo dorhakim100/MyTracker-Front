@@ -26,6 +26,8 @@ import { CustomAlertDialog } from '../../CustomMui/CustomAlertDialog/CustomAlert
 import { SlideDialog } from '../SlideDialog/SlideDialog'
 import { useSlideDialogHeaderAction } from '../SlideDialog/slide-dialog-header-action'
 import { ExerciseDetails } from '../ExerciseDetails/ExerciseDetails'
+import { InstructionsTypeBadge } from '../InstructionsTypeBadge/InstructionsTypeBadge'
+import { instructionsTypeBadgeNs } from '../InstructionsTypeBadge/locals'
 import { SessionStats } from '../SessionStats/SessionStats'
 import { sessionStatsNs } from '../SessionStats/locals'
 import { EditWorkout } from '../../pages/LiftMate/EditWorkout/EditWorkout'
@@ -64,6 +66,7 @@ export function RoutineDetails({
   const { t } = useTranslation(routineDetailsNs)
   const { t: tApp } = useTranslation()
   const { t: tStats } = useTranslation(sessionStatsNs)
+  const { t: tType } = useTranslation(instructionsTypeBadgeNs)
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs,
   )
@@ -259,6 +262,25 @@ export function RoutineDetails({
     return statusWeek.weekNumber === weekNumber && status === 'finished'
   }
 
+  const weekTabOption = (statusWeek: WeekNumberStatus) => {
+    const label = `${tApp('workout.week')} ${statusWeek.weekNumber}`
+    const isDone = isWeekMarkedDone(statusWeek)
+    const hasType = Boolean(statusWeek.type) && statusWeek.type !== 'regular'
+
+    return {
+      label,
+      value: String(statusWeek.weekNumber),
+      ariaLabel: hasType ? `${label}, ${tType(`${statusWeek.type}`)}` : label,
+      renderTabsIndicator:
+        isDone || hasType ? (
+          <>
+            <InstructionsTypeBadge type={statusWeek.type} />
+            {isDone && <CheckIcon className='week-done-icon' />}
+          </>
+        ) : null,
+    }
+  }
+
   const onCloseEdit = () => {
     if (!editOpenRef.current) return
     editOpenRef.current = false
@@ -308,13 +330,7 @@ export function RoutineDetails({
             size='slim'
             ariaLabel={tApp('workout.week')}
             className='week-number-toggle'
-            options={weeksStatus.map((statusWeek) => ({
-              label: `${tApp('workout.week')} ${statusWeek.weekNumber}`,
-              value: String(statusWeek.weekNumber),
-              renderTabsIndicator: isWeekMarkedDone(statusWeek) ? (
-                <CheckIcon className='week-done-icon' />
-              ) : null,
-            }))}
+            options={weeksStatus.map(weekTabOption)}
           />
         </div>
       )}
@@ -472,6 +488,7 @@ export function RoutineDetails({
       >
         <SessionStats
           recap={recap}
+          instructionsType={instructions?.type}
           workoutId={workout._id}
           workoutName={workout.name}
           exercises={displayWorkout.exercises}

@@ -84,6 +84,10 @@
   --set-type-drop: #7c3aed;
   --set-type-myo: #0284c7;
 
+  --instructions-type-peak: #b42318;
+  --instructions-type-deload: #3b5bdb;
+  --instructions-type-tint: 12%;
+
   --success-color-dark-mode: #6fd38c;
   --error-color-dark-mode: #f28b82;
 
@@ -152,6 +156,10 @@
 }
 
 body.dark-mode {
+  --instructions-type-peak: #ff7373;
+  --instructions-type-deload: #9db2ff;
+  --instructions-type-tint: 16%;
+
   --goal-lose: #86d6ea;
   --goal-maintain: #93c5fd;
   --goal-gain: #c4b5fd;

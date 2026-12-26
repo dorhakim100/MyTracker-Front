@@ -31,6 +31,12 @@
     align-items: center;
     position: relative;
 
+    .instructions-type-badge-container {
+      position: absolute;
+      top: 0;
+      inset-inline-start: 15px;
+    }
+
     .workout-medal {
       position: absolute;
       top: 0;

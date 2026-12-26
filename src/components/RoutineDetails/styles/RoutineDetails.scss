@@ -25,6 +25,10 @@
     width: 100%;
     max-width: 100%;
     min-width: 0;
+
+    .tabs-indicator {
+      gap: 0.25rem;
+    }
   }
 
   .week-status {

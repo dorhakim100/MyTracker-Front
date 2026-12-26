@@ -9,6 +9,7 @@ import {
   SessionStatsRecap,
 } from '../../types/stats/Stats'
 import { Exercise } from '../../types/exercise/Exercise'
+import { InstructionsType } from '../../types/instructions/InstructionsType'
 import { CachedImage } from '../CachedImage/CachedImage'
 import { MarqueeText } from '../MarqueeText/MarqueeText'
 import { exerciseImage } from '../../assets/config/exercise-image'
@@ -26,12 +27,14 @@ import {
 import { CustomAnimatedText } from '../../CustomMui/CustomAnimatedText/CustomAnimatedText'
 import { RollingNumber } from '../RollingNumber/RollingNumber'
 import { PrBadge } from '../PrBadge/PrBadge'
+import { InstructionsTypeBadge } from '../InstructionsTypeBadge/InstructionsTypeBadge'
 import { ActivityMedal } from '../ActivityMedal/ActivityMedal.tsx'
 import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded'
 import { ScrollHint } from '../ScrollHint/ScrollHint'
 
 interface SessionStatsProps {
   recap: SessionStatsRecap | null
+  instructionsType?: InstructionsType
   workoutId?: string
   workoutName?: string
   exercises?: Exercise[]
@@ -50,6 +53,7 @@ const detDurationSeconds = (durationMs: number) => {
 
 export function SessionStats({
   recap,
+  instructionsType,
   workoutId,
   workoutName = '',
   exercises = [],
@@ -151,6 +155,7 @@ export function SessionStats({
               className='workout-medal'
             />
           )}
+          <InstructionsTypeBadge type={instructionsType} />
           <div className='duration-block'>
             <Typography
               variant='body2'

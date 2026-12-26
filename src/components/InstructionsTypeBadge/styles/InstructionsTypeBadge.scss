@@ -1,0 +1,45 @@
+.instructions-type-badge-container.MuiChip-root {
+  --instructions-type: var(--ink-on-canvas);
+
+  flex-shrink: 0;
+  height: 1.6rem;
+  border: none;
+  border-radius: 0.4rem;
+  color: var(--instructions-type);
+  background-color: color-mix(
+    in srgb,
+    var(--instructions-type) var(--instructions-type-tint),
+    transparent
+  );
+
+  &.deload {
+    --instructions-type: var(--instructions-type-deload);
+  }
+
+  &.peak {
+    --instructions-type: var(--instructions-type-peak);
+  }
+
+  .MuiChip-label {
+    color: inherit;
+    font-weight: 600;
+  }
+
+  &.MuiChip-clickable:hover,
+  &.MuiChip-clickable:focus-visible {
+    background-color: color-mix(
+      in srgb,
+      var(--instructions-type) calc(var(--instructions-type-tint) + 10%),
+      transparent
+    );
+  }
+
+  .tabs-indicator & {
+    height: 1.1rem;
+    font-size: 0.7rem;
+
+    .MuiChip-label {
+      padding-inline: 0.35rem;
+    }
+  }
+}

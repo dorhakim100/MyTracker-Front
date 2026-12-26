@@ -32,6 +32,7 @@ import { SaveCancel } from '../../../components/SaveCancel/SaveCancel'
 import { showErrorMsg } from '../../../services/event-bus.service'
 import { SessionChatButton } from '../../../components/SessionChatButton/SessionChatButton'
 import { useChatRole } from '../../../hooks/useChatRole'
+import { InstructionsTypeEdit } from './InstructionsTypeEdit/InstructionsTypeEdit'
 
 type DialogType = 'add' | 'reorder' | 'alert' | null
 
@@ -436,6 +437,11 @@ export function NameExercises({
               ownerUserId={instructionsFilter.forUserId || workout.forUserId}
             />
           </div>
+
+          <InstructionsTypeEdit
+            type={instructions.type}
+            onChange={(type) => setInstructions({ ...instructions, type })}
+          />
 
           <Divider
             className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`}

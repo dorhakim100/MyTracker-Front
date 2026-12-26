@@ -361,7 +361,6 @@ export function EditWorkout({
       const newSets = exercise.sets.map((set) => {
         const nextSet = {
           ...set,
-          isDone: false,
           reps: {
             ...set.reps,
             expected: set.reps.actual,

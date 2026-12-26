@@ -74,6 +74,7 @@ import { FillProgress } from '../../CustomMui/FillProgress/FillProgress'
 import { RoutineDetails } from '../RoutineDetails/RoutineDetails'
 import { SessionChatButton } from '../SessionChatButton/SessionChatButton'
 import { useChatRole } from '../../hooks/useChatRole'
+import { InstructionsTypeBadge } from '../InstructionsTypeBadge/InstructionsTypeBadge'
 
 interface WorkoutSessionProps {
   sessionDay: SessionDay
@@ -1108,7 +1109,12 @@ export function WorkoutSession({
           />
         )
       case 'details':
-        return <RoutineDetails workout={sessionDay.workout} />
+        return (
+          <RoutineDetails
+            workout={sessionDay.workout}
+            onChanged={updateSessionDay}
+          />
+        )
 
       default:
         return null
@@ -1138,6 +1144,7 @@ export function WorkoutSession({
       return (
         <SessionStats
           recap={sessionRecap}
+          instructionsType={sessionDay.instructions.type}
           workoutId={sessionDay.instructions.workoutId}
           workoutName={getWorkoutName() || sessionDay.workout.name}
           exercises={sessionDay.workout.exercises}
@@ -1249,6 +1256,7 @@ export function WorkoutSession({
               >
                 {getWorkoutName()}{' '}
               </Typography>
+              <InstructionsTypeBadge type={sessionDay.instructions.type} />
             </div>
             <div
               className='actions-container'

@@ -1,0 +1,26 @@
+.instructions-type-edit-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+}
+
+.instructions-type-list {
+  padding: 0.25rem 0.75rem 1rem;
+
+  .MuiList-root {
+    padding: 0;
+  }
+
+  .instructions-type-icon {
+    display: inline-flex;
+
+    &.deload {
+      color: var(--instructions-type-deload);
+    }
+
+    &.peak {
+      color: var(--instructions-type-peak);
+    }
+  }
+}

@@ -906,7 +906,9 @@ select {
     .google-sign-in-button
   ):not(.custom-date-picker-button):not(.custom-button):not(.MuiTab-root):not(
     .MuiTabs-scrollButtons
-  ):not(.request-status-chip):not(.accepted-chip):not(.train-chip) {
+  ):not(.request-status-chip):not(.accepted-chip):not(.train-chip):not(
+    .instructions-type-badge-container
+  ) {
   @include favorite-accent;
   color: var(--accent);
   @include tinted-fill(var(--chrome-tint-primary));
