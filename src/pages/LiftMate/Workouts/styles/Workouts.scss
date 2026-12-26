@@ -129,6 +129,10 @@
   gap: 0.5rem;
   // padding-top: 1rem;
   position: relative;
+  .active-routines-container {
+    width: 100%;
+    justify-self: end;
+  }
 
   .workouts-list-container.skeleton {
     display: grid;

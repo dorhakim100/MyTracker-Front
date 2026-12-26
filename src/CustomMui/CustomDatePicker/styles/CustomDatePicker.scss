@@ -54,8 +54,9 @@
 
 .custom-date-picker-marks-loader {
   position: absolute;
-  inset-inline: 0;
-  bottom: 3.4rem;
+  top: 1.5rem;
+  inset-inline-end: 1.5rem;
+
   display: flex;
   justify-content: center;
   pointer-events: none;

@@ -72,6 +72,15 @@
 
     .workout-times {
       white-space: nowrap;
+
+      .week-done {
+        color: $success-color;
+
+        html.dark-mode &,
+        body.dark-mode & {
+          color: $success-color-dark-mode;
+        }
+      }
     }
   }
 

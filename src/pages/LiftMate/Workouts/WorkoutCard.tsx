@@ -316,7 +316,11 @@ export function WorkoutCard({
     }
 
     if (!workout.isNewInstructions)
-      return <DoneAllIcon className={weekPop ? 'week-complete-pop' : ''} />
+      return (
+        <DoneAllIcon
+          className={`week-done ${weekPop ? 'week-complete-pop' : ''}`}
+        />
+      )
 
     return (
       <span>

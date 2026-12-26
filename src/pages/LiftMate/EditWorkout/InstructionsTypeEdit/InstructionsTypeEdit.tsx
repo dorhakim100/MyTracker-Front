@@ -41,7 +41,10 @@ export function InstructionsTypeEdit({
   return (
     <div
       className="instructions-type-edit-container"
-      onClick={() => setIsOpen(true)}
+      onClick={() => {
+        if (isOpen) return
+        setIsOpen(true)
+      }}
     >
       <span className="bold-header">{t('weekType')}</span>
       <InstructionsTypeBadge type={type} onClick={() => setIsOpen(true)} />

@@ -95,6 +95,7 @@ import QueryStatsIcon from '@mui/icons-material/QueryStats'
 import ManageSearchIcon from '@mui/icons-material/ManageSearch'
 import { Statistics } from './Statistics/Statistics'
 import { statisticsNs } from './Statistics/locals'
+import { NoResults } from '../../../components/NoResults/NoResults'
 import { ScrollHint } from '../../../components/ScrollHint/ScrollHint'
 const EDIT = 'edit'
 const DETAILS = 'details'
@@ -706,13 +707,9 @@ export function Workouts() {
           )
         )}
 
-        {!areWorkoutsLoading &&
-          activeWorkouts.length === 0 &&
-          inactiveWorkouts.length === 0 && (
-            <Typography variant='body1'>
-              {t('workout.noWorkoutsFound')}
-            </Typography>
-          )}
+        {!areWorkoutsLoading && activeWorkouts.length === 0 && (
+          <NoResults text={t('workout.noActiveWorkouts')} />
+        )}
 
         {/* <Divider className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`} /> */}
 

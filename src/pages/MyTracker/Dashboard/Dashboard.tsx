@@ -56,6 +56,7 @@ import { HealthStats } from '../../../components/HealthStats/HealthStats'
 import { NativeOnly } from '../../../components/NativeOnly/NativeOnly'
 import { HealthConnect } from '../../../components/HealthConnect/HealthConnect'
 import { AllowPhoneHealth } from './AllowPhoneHealth/AllowPhoneHealth'
+import { WorkoutsWeek } from './WorkoutsWeek/WorkoutsWeek'
 import { healthService } from '../../../services/health/health.service'
 import { setHealthData } from '../../../store/actions/health.actions'
 import { PullToRefreshWrapper } from '../../../components/PullToRefreshWrapper/PullToRefreshWrapper'
@@ -229,16 +230,23 @@ const DashboardNutrition = memo(function DashboardNutrition() {
     ]
   }, [userToCheck, calories, macros, targets, currMealPeriod, menu, t])
 
+  const items = userToCheck?._id
+    ? [
+        ...statsCarouselItems,
+        <WorkoutsWeek key={userToCheck._id} forUserId={userToCheck._id} />,
+      ]
+    : statsCarouselItems
+
   return showStatsCarousel ? (
     <StatsCarousel
-      items={statsCarouselItems}
+      items={items}
       showSkeleton={!user}
       storageKey='dashboard'
       // deferInactiveSlides
     />
   ) : (
     <div className='dashboard-items-container'>
-      {statsCarouselItems.map((item) => item)}
+      {items.map((item) => item)}
     </div>
   )
 })

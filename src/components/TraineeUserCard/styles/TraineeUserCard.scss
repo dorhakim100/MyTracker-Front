@@ -16,7 +16,7 @@
   }
 
   &.pwa {
-    top: 30px;
+    top: max(30px, var(--status-bar-height));
   }
 
   // @media (display-mode: standalone) {

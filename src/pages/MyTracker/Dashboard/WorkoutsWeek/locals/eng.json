@@ -1,0 +1,10 @@
+{
+  "title": "Workouts",
+  "openWorkouts": "Open workouts",
+  "outOf": "of {{total}} done",
+  "left": "{{count}} left",
+  "allDone": "All done",
+  "week": "Week {{number}}",
+  "weekFinished": "Week finished",
+  "error": "Could not load your workouts"
+}

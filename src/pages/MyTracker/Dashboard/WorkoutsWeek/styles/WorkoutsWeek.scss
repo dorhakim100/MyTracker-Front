@@ -1,0 +1,104 @@
+.workouts-week-container {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5rem;
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: start;
+
+    .custom-icon-bare {
+      margin-bottom: 3px;
+    }
+
+    .custom-button-wrapper {
+      margin-inline-start: auto;
+    }
+  }
+
+  .workouts-week-content {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+    min-height: 0;
+  }
+
+  .workouts-week-summary {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+
+    .circular-progress {
+      width: 90px;
+      margin-bottom: 0.4rem;
+
+      .circular-progress-value {
+        font-size: 1.7rem;
+      }
+    }
+  }
+
+  .workouts-week-total {
+    font-size: 0.8rem;
+    opacity: 0.72;
+  }
+
+  .workouts-week-left {
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .workouts-week-list {
+    align-self: stretch;
+    display: grid;
+    align-content: safe center;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    animation: workouts-week-enter 280ms ease-out;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .workouts-week-message {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.75rem;
+    text-align: center;
+
+    .item-search-empty {
+      padding: 0;
+    }
+
+    // The carousel crops every image, so the art needs its own size back
+    .item-search-empty-art {
+      width: 9rem;
+      height: auto;
+      max-width: none;
+      object-fit: contain;
+    }
+  }
+}
+
+@keyframes workouts-week-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workouts-week-container .workouts-week-list {
+    animation: none;
+  }
+}

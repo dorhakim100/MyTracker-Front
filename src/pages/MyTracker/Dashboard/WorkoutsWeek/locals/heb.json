@@ -1,0 +1,12 @@
+{
+  "title": "אימונים",
+  "openWorkouts": "מעבר לאימונים",
+  "outOf": "מתוך {{total}} בוצעו",
+  "left_one": "נותר 1",
+  "left_two": "נותרו 2",
+  "left_other": "נותרו {{count}}",
+  "allDone": "הכול בוצע",
+  "week": "שבוע {{number}}",
+  "weekFinished": "השבוע הושלם",
+  "error": "לא ניתן לטעון את האימונים"
+}

@@ -5,11 +5,13 @@ import { instructionsTypeBadgeNs } from './locals'
 
 interface InstructionsTypeBadgeProps {
   type?: InstructionsType
+  size?: 'small' | 'medium'
   onClick?: () => void
 }
 
 export function InstructionsTypeBadge({
   type = 'regular',
+  size = 'medium',
   onClick,
 }: InstructionsTypeBadgeProps) {
   const { t } = useTranslation(instructionsTypeBadgeNs)
@@ -19,7 +21,7 @@ export function InstructionsTypeBadge({
 
   return (
     <Chip
-      className={`instructions-type-badge-container ${type}`}
+      className={`instructions-type-badge-container ${type} ${size}`}
       label={t(type)}
       size='small'
       onClick={onClick}

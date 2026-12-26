@@ -447,13 +447,60 @@ p {
   }
 }
 
+// Glass behind the system status bar. The height is 0 in a browser tab.
+body {
+  --status-bar-height: 0px;
+
+  @media (display-mode: standalone) {
+    --status-bar-height: env(safe-area-inset-top, 0px);
+  }
+
+  &.native {
+    --status-bar-height: max(
+      52px,
+      var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+    );
+  }
+
+  &::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    inset-inline: 0;
+    z-index: 400;
+    height: var(--status-bar-height);
+    pointer-events: none;
+    background-color: color-mix(in srgb, var(--canvas-color) 55%, transparent);
+    backdrop-filter: blur(17px) saturate(180%);
+    -webkit-backdrop-filter: blur(17px) saturate(180%);
+    transition: background-color 0.3s;
+  }
+}
+
+// The space sits inside the scroll area, so content starts below the status
+// bar and scrolls behind the glass.
+.main-animation-container {
+  .page-container:not(.ptr),
+  .ptr__children {
+    padding-top: var(--status-bar-height);
+  }
+  .page-container.fixed-menu {
+    padding-top: calc(var(--status-bar-height) + 2rem);
+  }
+  .page-container.workouts-container {
+    padding-top: calc(var(--status-bar-height) + 1rem);
+  }
+  .ptr__pull-down {
+    top: var(--status-bar-height);
+  }
+}
+
 body.native {
   .user-msg-container {
     top: 50pt !important;
   }
 
   .main {
-    padding-top: 52px !important;
     padding-bottom: 45px !important;
     height: calc(
       100vh - 100px - 120px

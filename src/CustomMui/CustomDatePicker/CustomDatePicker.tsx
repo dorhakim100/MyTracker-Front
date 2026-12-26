@@ -86,17 +86,11 @@ function MarksLayout(props: PickersLayoutProps<Date | null>) {
   const prefs = useSelector((state: RootState) => state.systemModule.prefs)
 
   return (
-    <div className='custom-date-picker-layout'>
+    <div className="custom-date-picker-layout">
       <PickersLayout {...props} />
       {isMarksLoading && (
-        <div
-          className='custom-date-picker-marks-loader'
-          role='status'
-        >
-          <CircularProgress
-            size={22}
-            className={prefs.favoriteColor}
-          />
+        <div className="custom-date-picker-marks-loader" role="status">
+          <CircularProgress size={22} className={prefs.favoriteColor} />
         </div>
       )}
     </div>
