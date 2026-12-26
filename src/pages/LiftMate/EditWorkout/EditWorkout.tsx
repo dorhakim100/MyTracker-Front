@@ -25,6 +25,7 @@ import { setTypeOf } from '../../../services/set/set-type'
 import { WeekNumberStatus } from '../../../types/weekNumberStatus/WeekNumberStatus'
 
 import { NameExercises } from './NameExercises'
+import { ScrollHint } from '../../../components/ScrollHint/ScrollHint'
 
 import { ExerciseInstructions } from '../../../types/exercise/ExerciseInstructions'
 import { ExerciseFilter } from '../../../types/exerciseFilter/ExerciseFilter'
@@ -457,6 +458,8 @@ export function EditWorkout({
         prefs.isDarkMode ? 'dark-mode' : ''
       }`}
     >
+      <ScrollHint position='top' justify='start' variant='strong' />
+      <ScrollHint position='bottom' justify='end' variant='strong' />
       <NameExercises
         workout={workout}
         onNameChange={onNameChange}

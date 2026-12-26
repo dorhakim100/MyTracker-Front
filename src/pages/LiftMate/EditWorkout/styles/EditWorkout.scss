@@ -198,7 +198,7 @@
     }
   }
   .times-per-week-container {
-    margin-top: 1rem;
+    margin-top: 0.5rem;
     display: grid;
     grid-template-columns: 1fr auto auto;
     align-items: center;
@@ -213,6 +213,17 @@
   .no-results-container {
     margin-top: 0;
   }
+}
+
+// The settings controls have z-index 1000, so the scroll hint must sit above them.
+.slide-dialog-content:has(.edit-workout-container) .scroll-hint-container {
+  z-index: 1001;
+}
+
+// The fixed buttons cover the bottom of the sheet, so the scroll hint sits above them.
+.slide-dialog-content:has(.end-buttons-container.has-exercises)
+  .scroll-hint-container.is-bottom {
+  bottom: calc(6rem - env(safe-area-inset-bottom, 0px));
 }
 
 .reorder-exercise-list {

@@ -39,19 +39,19 @@ export function InstructionsTypeEdit({
   }
 
   return (
-    <div className='instructions-type-edit-container'>
-      <span className='bold-header'>{t('weekType')}</span>
-      <InstructionsTypeBadge
-        type={type}
-        onClick={() => setIsOpen(true)}
-      />
+    <div
+      className="instructions-type-edit-container"
+      onClick={() => setIsOpen(true)}
+    >
+      <span className="bold-header">{t('weekType')}</span>
+      <InstructionsTypeBadge type={type} onClick={() => setIsOpen(true)} />
       <SlideDialog
         open={isOpen}
         onClose={() => setIsOpen(false)}
         title={t('title')}
-        type='half'
+        type="half"
         component={
-          <div className='instructions-type-list'>
+          <div className="instructions-type-list">
             <CustomList
               items={[...INSTRUCTIONS_TYPES]}
               getKey={(item) => item}
