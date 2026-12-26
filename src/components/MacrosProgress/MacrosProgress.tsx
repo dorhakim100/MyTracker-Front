@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
 import { EditIcon } from '../EditIcon/EditIcon'
 import { CustomIcon } from '../../CustomMui/CustomIcon/CustomIcon'
+import { MacroIcon } from '../MacroIcon/MacroIcon'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
 import { GoalBanner } from '../GoalBanner/GoalBanner'
 import { DayGoalEdit } from '../DayGoalEdit/DayGoalEdit'
@@ -51,18 +52,21 @@ export function MacrosProgress({
     {
       nameKey: 'macros.carbs' as const,
       name: 'Carbs',
+      icon: 'carbs',
       value: carbs,
       color: prefs.isDarkMode ? carbsColorDarkMode : carbsColor,
     },
     {
       nameKey: 'macros.protein' as const,
       name: 'Protein',
+      icon: 'proteins',
       value: protein,
       color: prefs.isDarkMode ? proteinColorDarkMode : proteinColor,
     },
     {
       nameKey: 'macros.fats' as const,
       name: 'Fats',
+      icon: 'fats',
       value: fats,
       color: prefs.isDarkMode ? fatsColorDarkMode : fatsColor,
     },
@@ -83,14 +87,14 @@ export function MacrosProgress({
           prefs.isDarkMode ? 'dark-mode' : ''
         } ${prefs.favoriteColor}`}
       >
-        <div className='title-row'>
-          <CustomIcon name='macros' size='m' padded={false} />
-          <Typography variant='h5' className='bold-header'>
+        <div className="title-row">
+          <CustomIcon name="macros" size="m" padded={false} />
+          <Typography variant="h5" className="bold-header">
             {t('macros.macros')}
           </Typography>
         </div>
         {isEditButton && <EditIcon onClick={edit} />}
-        <div className='macros-container'>
+        <div className="macros-container">
           {macros.map((macro) => (
             <div
               className={`macro-container ${macro.name.toLowerCase()}`}
@@ -107,7 +111,7 @@ export function MacrosProgress({
               <FillProgress
                 value={macro.value.percentage}
                 color={macro.color}
-                position='bottom'
+                position="bottom"
                 className={`macros-progress-container ${macro.name.toLowerCase()}`}
                 display={true}
               >
@@ -119,6 +123,8 @@ export function MacrosProgress({
                   goal={displayFood(macro.value.gram, foodUnit).toFixed(
                     foodUnit === 'oz' ? 1 : 0,
                   )}
+                  afterValue={foodUnit}
+                  icon={<MacroIcon macro={macro.icon} />}
                 />
               </FillProgress>
             </div>
@@ -132,13 +138,13 @@ export function MacrosProgress({
           <DayGoalEdit
             open={openModal}
             onClose={onClose}
-            field='macros'
+            field="macros"
             successMessage={t('messages.success.updateMacros')}
             errorMessage={t('messages.error.updateMacros')}
           />
         }
         title={t('goal.editGoal')}
-        type='half'
+        type="half"
         // onSave={onSave}
       />
     </>

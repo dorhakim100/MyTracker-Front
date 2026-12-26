@@ -22,7 +22,21 @@ import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
 import { logService } from '../../services/log/log.service'
-import { isDayGoal } from '../../services/day/day-goal.service'
+import {
+  isDayGoal,
+  standingDayGoal,
+  withStandingExtras,
+} from '../../services/day/day-goal.service'
+import {
+  EXTRA_MACROS,
+  getExtraMacroEntries,
+  isOverSugarLimit,
+  scaleExtraMacros,
+  sumExtraMacros,
+} from '../../services/macros/extra-macros.service'
+import { useTrackedMacros } from '../../hooks/useTrackedMacros'
+import { ExtraMacros } from '../ExtraMacros/ExtraMacros'
+import { ScrollHint } from '../ScrollHint/ScrollHint'
 import { MealItem } from '../../types/mealItem/MealItem'
 import { Meal } from '../../types/meal/Meal'
 import { Log } from '../../types/log/Log'
@@ -67,6 +81,7 @@ import {
   estimateForLine,
   matchAiLine,
   replaceItemKeepingPortion,
+  sumMacros,
 } from '../../services/aiLog/aiLog.mapper'
 import { AiEstimateCaption } from './AiEstimateCaption/AiEstimateCaption'
 import './AiEstimateCaption/locals'
@@ -166,6 +181,8 @@ function getDefaultCustomMacros(): MacrosType {
     protein,
     carbs,
     fat,
+    fiber: 0,
+    sugar: 0,
   }
 }
 
@@ -233,6 +250,7 @@ function resolvePer100g({
       protein: aiLine.per100g.protein,
       carbs: aiLine.per100g.carbs,
       fat: aiLine.per100g.fat,
+      ...scaleExtraMacros(aiLine.per100g),
     }
   }
 
@@ -280,6 +298,7 @@ export function ItemDetails({
   const { t, i18n } = useTranslation()
   const { t: tDetails } = useTranslation(itemDetailsNs)
   const { foodUnit } = useUnitPrefs()
+  const trackedMacros = useTrackedMacros()
   const searchedItem: Item = useSelector(
     (stateSelector: RootState) => stateSelector.itemModule.item,
   )
@@ -728,6 +747,7 @@ export function ItemDetails({
                 protein: item.macros.protein * mealNumberOfServings,
                 carbs: item.macros.carbs * mealNumberOfServings,
                 fat: item.macros.fat * mealNumberOfServings,
+                ...scaleExtraMacros(item.macros, mealNumberOfServings),
               },
               time: Date.now(),
               servingSize: item.servingSize,
@@ -1001,15 +1021,7 @@ export function ItemDetails({
     const currentItems = (item as Item).items || []
     if (currentItems.length <= 1) return
     const nextItems = currentItems.filter((_, i) => i !== index)
-    const nextMacros = nextItems.reduce(
-      (acc, nested) => ({
-        calories: acc.calories + (nested.macros?.calories || 0),
-        protein: acc.protein + (nested.macros?.protein || 0),
-        carbs: acc.carbs + (nested.macros?.carbs || 0),
-        fat: acc.fat + (nested.macros?.fat || 0),
-      }),
-      { calories: 0, protein: 0, carbs: 0, fat: 0 },
-    )
+    const nextMacros = sumMacros(nextItems)
     const draft: Item = {
       ...(item as Item),
       items: nextItems,
@@ -1033,15 +1045,7 @@ export function ItemDetails({
     const nextItems = currentItems.map((nested, itemIndex) =>
       itemIndex === index ? replaceItemKeepingPortion(nested, picked) : nested,
     )
-    const nextMacros = nextItems.reduce(
-      (acc, nested) => ({
-        calories: acc.calories + (nested.macros?.calories || 0),
-        protein: acc.protein + (nested.macros?.protein || 0),
-        carbs: acc.carbs + (nested.macros?.carbs || 0),
-        fat: acc.fat + (nested.macros?.fat || 0),
-      }),
-      { calories: 0, protein: 0, carbs: 0, fat: 0 },
-    )
+    const nextMacros = sumMacros(nextItems)
     const draft: Item = {
       ...(item as Item),
       items: nextItems,
@@ -1322,6 +1326,42 @@ export function ItemDetails({
     fats: editItem.totalMacros?.fat || 0,
   }
 
+  // A meal shows how many of its foods have no value.
+  const loggedFoods = _hasItems(item)
+    ? item.items.map((nested) => ({
+        macros: scaleExtraMacros(nested.macros, editItem.numberOfServings),
+      }))
+    : [{ macros: editItem.totalMacros }]
+  const estimatedNutrients =
+    (item as Item).estimatedNutrients ||
+    (editMealItem && !previewItem ? searchedItem?.estimatedNutrients : null)
+  const extraMacros = getExtraMacroEntries(EXTRA_MACROS, loggedFoods).map(
+    (entry) => ({
+      ...entry,
+      isEstimated: !!estimatedNutrients?.includes(entry.macro),
+    }),
+  )
+  const otherLogs = (selectedDay?.logs || []).filter(
+    (log) =>
+      !editMealItem ||
+      log.time !== editMealItem.time ||
+      log.itemId !== editMealItem.itemId,
+  )
+  const standingGoal = standingDayGoal(user?.currGoal)
+  const dayExtraTotals = sumExtraMacros(selectedDay?.logs || [])
+  const trackedDayMacros = getExtraMacroEntries(
+    trackedMacros,
+    [...otherLogs, ...loggedFoods],
+    isDayGoal(selectedDay?.dayGoal)
+      ? withStandingExtras(selectedDay.dayGoal, standingGoal)
+      : standingGoal,
+  ).map((entry) => ({ ...entry, baseline: dayExtraTotals[entry.macro] ?? 0 }))
+  const beyondWarningKey =
+    dayProgressPreview?.beyondWarningKey ||
+    (canShowDayProgress && trackedDayMacros.some(isOverSugarLimit)
+      ? 'beyondSugar'
+      : null)
+
   const macrosContainerDonut = getSecondaryDonutProps()
   const macrosContainerGrams = logGrams
   const macrosContainerLabel = secondaryLabel
@@ -1430,7 +1470,7 @@ export function ItemDetails({
               />
               <SlideDialog
                 open={macrosOpen}
-                type='half'
+                type='full'
                 onClose={closeMacros}
                 component={
                   macrosOpen ? (
@@ -1440,6 +1480,8 @@ export function ItemDetails({
                       protein={macrosPer100g?.protein || 0}
                       carbs={macrosPer100g?.carbs || 0}
                       fats={macrosPer100g?.fat || 0}
+                      calories={macrosPer100g?.calories}
+                      extraAmounts={macrosPer100g}
                       editCustomLog={onEditCustomLog}
                       onCancel={closeMacros}
                       onSave={closeMacros}
@@ -1457,6 +1499,8 @@ export function ItemDetails({
 
   return (
     <>
+      <ScrollHint position='top' justify='start' variant='strong' />
+      <ScrollHint position='bottom' justify='end' variant='strong' />
       <div
         className={`item-details ${noEdit ? 'no-edit' : ''} ${
           isCustom ? 'custom-log' : ''
@@ -1850,8 +1894,15 @@ export function ItemDetails({
             carbs={macrosContainerGrams.carbs}
             fats={macrosContainerGrams.fats}
           />
+          <ExtraMacros mode='grams' entries={extraMacros} />
         </div>{' '}
-        {!!dayProgressPreview?.beyondWarningKey && (
+        {canShowDayProgress && trackedDayMacros.length > 0 && (
+          <div className='tracked-day-container'>
+            <span className='macros-label'>{tDetails('dayProgress')}</span>
+            <ExtraMacros mode='tracking' entries={trackedDayMacros} />
+          </div>
+        )}
+        {!!beyondWarningKey && (
           <div
             className={`beyond-macros-warning visible ${
               prefs.isDarkMode ? 'dark-mode' : ''
@@ -1861,7 +1912,7 @@ export function ItemDetails({
               className='beyond-macros-icon'
               fontSize='small'
             />
-            <span>{t(`macros.${dayProgressPreview.beyondWarningKey}`)}</span>
+            <span>{t(`macros.${beyondWarningKey}`)}</span>
           </div>
         )}
         {noEdit && !previewItem ? (

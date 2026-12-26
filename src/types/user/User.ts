@@ -30,6 +30,8 @@ export interface User {
   isFixedMenu?: boolean
   isRpeRir?: boolean
   isWorkoutsPublic?: boolean
+  isTrackFiber?: boolean
+  isTrackSugar?: boolean
   weightUnit?: 'kg' | 'lbs'
   heightUnit?: 'cm' | 'ft'
   foodUnit?: 'g' | 'oz'
@@ -64,6 +66,8 @@ export type UserSettings = Partial<
     | 'isFixedMenu'
     | 'isRpeRir'
     | 'isWorkoutsPublic'
+    | 'isTrackFiber'
+    | 'isTrackSugar'
     | 'weightUnit'
     | 'heightUnit'
     | 'foodUnit'

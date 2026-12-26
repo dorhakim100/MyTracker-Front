@@ -4,10 +4,18 @@ import { DayController } from '../../../../../../components/DayController/DayCon
 import { StatsCarousel } from '../../../../../../components/StatsCarousel/StatsCarousel'
 import { CaloriesProgress } from '../../../../../../components/CaloriesProgress/CaloriesProgress'
 import { MacrosProgress } from '../../../../../../components/MacrosProgress/MacrosProgress'
+import { ExtraMacrosProgress } from '../../../../../../components/ExtraMacrosProgress/ExtraMacrosProgress'
 import { MacrosDistribution } from '../../../../../../components/MacrosDistribution/MacrosDistribution'
 import { MealCard } from '../../../../../../components/MealCard/MealCard'
 import { dayService } from '../../../../../../services/day/day.service'
-import { standingDayGoal } from '../../../../../../services/day/day-goal.service'
+import {
+  standingDayGoal,
+  withStandingExtras,
+} from '../../../../../../services/day/day-goal.service'
+import {
+  getExtraMacroEntries,
+  getTrackedMacros,
+} from '../../../../../../services/macros/extra-macros.service'
 import {
   getDateFromISO,
   getPercentage,
@@ -55,8 +63,9 @@ export function TraineeDay({
   }
 
   const targets = useMemo(() => {
-    if (day?.dayGoal) return day.dayGoal
-    return standingDayGoal(trainee.currGoal)
+    const standing = standingDayGoal(trainee.currGoal)
+    if (day?.dayGoal) return withStandingExtras(day.dayGoal, standing)
+    return standing
   }, [day, trainee.currGoal])
 
   const macros = useMemo(() => {
@@ -87,6 +96,12 @@ export function TraineeDay({
       },
     }
   }, [day, targets])
+
+  const extraMacros = getExtraMacroEntries(
+    getTrackedMacros(trainee),
+    day?.logs || [],
+    targets,
+  )
 
   const calories = day?.calories || 0
   const meals = getMeals(t)
@@ -124,6 +139,15 @@ export function TraineeDay({
               fats={macros.fats}
               isEditButton={false}
             />,
+            ...(extraMacros.length
+              ? [
+                  <ExtraMacrosProgress
+                    key='extra-macros-progress'
+                    entries={extraMacros}
+                    isEditButton={false}
+                  />,
+                ]
+              : []),
             <MacrosDistribution
               key='macros-distribution'
               protein={macros.protein.gram}

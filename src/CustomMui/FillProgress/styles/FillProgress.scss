@@ -41,6 +41,18 @@
     }
   }
 
+  // Sits behind the solid bar, so only the pending part shows.
+  .fill-progress-pulse {
+    --fill-ratio: var(--pulse-ratio);
+    z-index: 0;
+    animation: fill-progress-pulse 1.6s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      opacity: 0.6;
+    }
+  }
+
   // Pale wash of the fill color, same idea as the circular-progress trail.
   // Stronger than the ring because this track is only a few pixels thick.
   .fill-progress-track {
@@ -113,6 +125,17 @@
   &.bottom .fill-progress-bar,
   &.bottom .fill-progress-track {
     bottom: 0;
+  }
+}
+
+// Same timing as donut-preview-blink, so both pulse alike.
+@keyframes fill-progress-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
   }
 }
 

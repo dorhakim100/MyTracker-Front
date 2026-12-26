@@ -12,7 +12,13 @@ import { InfoHint } from '../InfoHint/InfoHint'
 import { SaveCancel } from '../SaveCancel/SaveCancel'
 import { CaloriesEdit } from '../CaloriesProgress/CaloriesEdit'
 import { EditMacros } from '../MacrosProgress/EditMacros'
+import { EditExtraMacros } from '../ExtraMacrosProgress/EditExtraMacros'
 import { MacrosDistributionEdit } from '../MacrosDistribution/MacrosDistributionEdit'
+import { useTrackedMacros } from '../../hooks/useTrackedMacros'
+import {
+  getExtraMacrosTitle,
+  scaleExtraMacros,
+} from '../../services/macros/extra-macros.service'
 import { useSlideDialogTabs } from '../SlideDialog/slide-dialog-tabs'
 import { dayService } from '../../services/day/day.service'
 import {
@@ -38,7 +44,11 @@ import type { User } from '../../types/user/User'
 import { dayGoalEditNs } from './locals'
 import './locals'
 
-export type DayGoalField = 'calories' | 'macros' | 'distribution'
+export type DayGoalField =
+  | 'calories'
+  | 'macros'
+  | 'extraMacros'
+  | 'distribution'
 
 interface DayGoalEditProps {
   open: boolean
@@ -69,6 +79,7 @@ function goalFromNumbers(standing: Goal, numbers: DayGoal): Goal {
       protein: numbers.protein,
       carbs: numbers.carbs,
       fat: numbers.fat,
+      ...scaleExtraMacros(numbers),
     },
   }
 }
@@ -80,7 +91,13 @@ function numbersFromDraft(draft: Goal | Partial<Goal> | null): DayGoal | null {
   const carbs = Math.round(Number(draft.macros.carbs) || 0)
   const fat = Math.round(Number(draft.macros.fat) || 0)
   if (![calories, protein, carbs, fat].every((n) => n >= 0)) return null
-  return { calories, protein, carbs, fat }
+  return {
+    calories,
+    protein,
+    carbs,
+    fat,
+    ...scaleExtraMacros(draft.macros, 1, 0),
+  }
 }
 
 export function DayGoalEdit({
@@ -97,6 +114,7 @@ export function DayGoalEdit({
     (state: RootState) => state.systemModule.prefs.favoriteColor,
   )
 
+  const trackedMacros = useTrackedMacros()
   const [forDate, setForDate] = useState(true)
   const [date, setDate] = useState(israelTodayKey)
   const [field, setField] = useState<DayGoalField>(fieldProp)
@@ -111,7 +129,12 @@ export function DayGoalEdit({
   fieldRef.current = field
 
   const onFieldChange = useCallback((next: string) => {
-    if (next !== 'calories' && next !== 'macros' && next !== 'distribution')
+    if (
+      next !== 'calories' &&
+      next !== 'macros' &&
+      next !== 'extraMacros' &&
+      next !== 'distribution'
+    )
       return
     if (next === fieldRef.current) return
     const draft = goalRef.current
@@ -123,9 +146,17 @@ export function DayGoalEdit({
     () => [
       { value: 'calories' as const, label: tCommon('macros.calories') },
       { value: 'macros' as const, label: tCommon('macros.macros') },
+      ...(trackedMacros.length
+        ? [
+            {
+              value: 'extraMacros' as const,
+              label: tCommon(getExtraMacrosTitle(trackedMacros)),
+            },
+          ]
+        : []),
       { value: 'distribution' as const, label: tCommon('macros.distribution') },
     ],
-    [tCommon],
+    [tCommon, trackedMacros],
   )
 
   const dialogTabs = useMemo(
@@ -244,6 +275,7 @@ export function DayGoalEdit({
           protein: numbers.protein,
           carbs: numbers.carbs,
           fat: numbers.fat,
+          ...scaleExtraMacros(numbers),
         },
       })
       let nextUser: User = { ...current, currGoal: savedGoal }
@@ -269,9 +301,14 @@ export function DayGoalEdit({
   return (
     <div className="day-goal-edit">
       <div className="day-goal-edit-container">
-        <Typography variant="body1" className="date-label">
-          {forDate ? labelForDate(date, lang) : t('changeGoal')}
-        </Typography>
+        <div className="date-label">
+          <Typography variant="body1">
+            {forDate ? labelForDate(date, lang) : t('changeGoal')}
+          </Typography>
+          <Typography variant="caption" className="date-scope">
+            {t(forDate ? 'onlyThisDate' : 'fromToday')}
+          </Typography>
+        </div>
         {forDate && (
           <CustomDatePicker
             value={date}
@@ -305,6 +342,15 @@ export function DayGoalEdit({
             )}
             {field === 'macros' && (
               <EditMacros
+                goalToEdit={shownGoal}
+                goalRef={goalRef}
+                onCancel={onClose}
+                onSave={requestSave}
+              />
+            )}
+            {field === 'extraMacros' && (
+              <EditExtraMacros
+                macros={trackedMacros}
                 goalToEdit={shownGoal}
                 goalRef={goalRef}
                 onCancel={onClose}

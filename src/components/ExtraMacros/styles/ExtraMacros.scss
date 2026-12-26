@@ -1,0 +1,121 @@
+body.dark-mode {
+  .extra-macro {
+    &.fibers {
+      --macro-color: #{$macro-fibers-dark};
+    }
+    &.sugars {
+      --macro-color: #{$macro-sugars-dark};
+    }
+  }
+  .extra-macro-caption {
+    &.warning {
+      color: $error-color-dark-mode;
+    }
+  }
+}
+.extra-macros-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+
+  &.clickable {
+    cursor: pointer;
+  }
+
+  .extra-macro {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    min-width: 0;
+
+    &.fibers {
+      --macro-color: #{$macro-fibers};
+
+      body.dark-mode & {
+        --macro-color: #{$macro-fibers-dark};
+      }
+    }
+
+    &.sugars {
+      --macro-color: #{$macro-sugars};
+
+      body.dark-mode & {
+        --macro-color: #{$macro-sugars-dark};
+      }
+    }
+  }
+
+  .label {
+    justify-self: start;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--macro-color) 75%, $ink-on-surface);
+    background: color-mix(in srgb, var(--macro-color) 16%, transparent);
+  }
+
+  .extra-macro > .banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.3rem 0.45rem;
+
+    .swatch-macro-container {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .swatch {
+      flex-shrink: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--macro-color);
+    }
+
+    .value {
+      font-size: 1.1rem;
+      font-weight: 600;
+      opacity: 0.85;
+
+      &.no-data {
+        font-size: 0.8rem;
+        font-weight: 500;
+        opacity: 0.6;
+      }
+    }
+  }
+
+  .extra-macro-caption {
+    font-size: 0.72rem;
+    text-align: start;
+    opacity: 0.65;
+
+    &.warning {
+      color: $error-color;
+      opacity: 1;
+    }
+  }
+
+  .tracked-macro {
+    display: grid;
+    gap: 0.35rem;
+
+    .label {
+      font-size: 0.85rem;
+    }
+
+    .tracked-macro-progress {
+      border-radius: 8px;
+    }
+
+    .icon-container img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+  }
+}

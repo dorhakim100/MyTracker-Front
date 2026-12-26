@@ -25,6 +25,14 @@ public class StepsWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
         let carbsGoal = call.jsInt("carbsGoal")
         let fatsCurrent = call.jsInt("fatsCurrent")
         let fatsGoal = call.jsInt("fatsGoal")
+        let extraMacros = WidgetExtraMacros(
+            isTrackFiber: call.jsBool("isTrackFiber"),
+            fiberCurrent: call.jsInt("fiberCurrent"),
+            fiberGoal: call.jsInt("fiberGoal"),
+            isTrackSugar: call.jsBool("isTrackSugar"),
+            sugarCurrent: call.jsInt("sugarCurrent"),
+            sugarGoal: call.jsInt("sugarGoal")
+        )
         let favoriteColor = call.getString("favoriteColor") ?? "primary"
         let accentHex = call.getString("accentHex") ?? "#009688"
         let isDarkMode = call.jsBool("isDarkMode")
@@ -45,6 +53,7 @@ public class StepsWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
             carbsGoal: carbsGoal,
             fatsCurrent: fatsCurrent,
             fatsGoal: fatsGoal,
+            extraMacros: extraMacros,
             favoriteColor: favoriteColor,
             accentHex: accentHex,
             isDarkMode: isDarkMode,

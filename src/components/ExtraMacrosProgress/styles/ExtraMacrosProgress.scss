@@ -1,0 +1,51 @@
+// The card and the editor reuse the MacrosProgress styles.
+.extra-macros-progress {
+  .macros-container {
+    align-items: start;
+    justify-content: space-evenly;
+
+    .macro-container .missing-caption {
+      font-size: 0.7rem;
+      font-weight: 400;
+      opacity: 0.65;
+    }
+  }
+
+  // All cards have the same height, so the caption takes its room from the gaps.
+  &:has(.missing-caption) {
+    gap: 0.5rem;
+
+    .macros-container .macro-container {
+      gap: 0.4rem;
+    }
+  }
+}
+
+// The wheels are always left to right, so Hebrew needs the labels in reverse.
+[dir='rtl'] .edit-macros-container .extra-macros-labels {
+  flex-direction: row-reverse;
+}
+
+.edit-macros-container {
+  .macros-title-container.extra-macros-labels {
+    padding-inline: 2.5rem;
+  }
+}
+
+.edit-macros-container .macros-title-container .banner {
+  &.fibers {
+    --macro-color: #{$macro-fibers};
+
+    html.dark-mode & {
+      --macro-color: #{$macro-fibers-dark};
+    }
+  }
+
+  &.sugars {
+    --macro-color: #{$macro-sugars};
+
+    html.dark-mode & {
+      --macro-color: #{$macro-sugars-dark};
+    }
+  }
+}

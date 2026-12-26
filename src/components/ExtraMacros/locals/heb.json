@@ -1,0 +1,8 @@
+{
+  "noData": "אין נתונים",
+  "estimated": "הערכה",
+  "overLimit": "{{amount}} מעל המגבלה",
+  "missing_one": "אין נתונים למאכל אחד",
+  "missing_two": "אין נתונים לשני מאכלים",
+  "missing_other": "אין נתונים ל-{{count}} מאכלים"
+}

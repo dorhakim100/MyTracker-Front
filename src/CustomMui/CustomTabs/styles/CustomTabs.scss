@@ -9,6 +9,16 @@
       color-mix(in srgb, var(--ink-on-canvas) 12%, transparent);
   }
 
+  // Labels that do not fit in one row together can scroll sideways.
+  .MuiTabs-fixed {
+    overflow-x: auto !important;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
   .custom-tab-label {
     display: inline-flex;
     align-items: center;
@@ -28,6 +38,15 @@
     min-height: 0 !important;
     color: var(--ink-on-canvas) !important;
     padding: 0.6rem 0.75rem !important;
+    white-space: nowrap;
+
+    // Equal tabs, but a long label takes more width instead of a second row.
+    &.MuiTab-fullWidth {
+      flex: 1 0 0;
+      width: auto;
+      min-width: max-content;
+      padding-inline: 0.5rem !important;
+    }
 
     .MuiTouchRipple-root {
       color: var(--accent);

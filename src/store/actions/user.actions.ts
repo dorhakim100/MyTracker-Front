@@ -29,7 +29,16 @@ import { dayService } from '../../services/day/day.service'
 import { addFavoriteItem, removeFavoriteItem } from './item.actions'
 import { mealService } from '../../services/meal/meal.service'
 import { Meal } from '../../types/meal/Meal'
-import { ActivityLevel, Gender } from '../../services/bmr/bmr.service'
+import {
+  ActivityLevel,
+  bmrService,
+  Gender,
+} from '../../services/bmr/bmr.service'
+import {
+  getTrackedMacros,
+  suggestExtraMacros,
+} from '../../services/macros/extra-macros.service'
+import { caloriesForTarget } from '../../services/macros/macros.service'
 import { Goal } from '../../types/goal/Goal'
 import { goalService } from '../../services/goal/goal.service'
 import { setIsFirstLoading } from './system.actions'
@@ -264,6 +273,35 @@ export async function updateUserSettings(
     patchUserSettings(userId, previous)
     throw err
   }
+}
+
+/** Gives a tracked macro its first target. It never replaces a saved one. */
+export async function addMissingExtraTargets(userId: string) {
+  const { user } = store.getState().userModule
+  if (user?._id !== userId || !user.currGoal?._id) return
+
+  const missing = getTrackedMacros(user).filter(
+    (macro) => user.currGoal.macros[macro] == null
+  )
+  if (!missing.length) return
+
+  const calories = caloriesForTarget(
+    bmrService.getBmrByUser(user),
+    user.currGoal.target
+  )
+  const currGoal = await goalService.save({
+    ...user.currGoal,
+    macros: {
+      ...user.currGoal.macros,
+      ...suggestExtraMacros(missing, calories),
+    },
+  })
+
+  const current = store.getState().userModule.user
+  if (current?._id !== userId) return
+  const nextUser = { ...current, currGoal }
+  optimisticUpdateUser(nextUser)
+  await userService.saveLoggedinUser(nextUser)
 }
 
 export async function refreshLoggedInUser(userId: string) {

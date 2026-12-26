@@ -415,6 +415,8 @@ async function saveLoggedinUser(user: User) {
       isFixedMenu: user.isFixedMenu,
       isRpeRir: user.isRpeRir,
       isWorkoutsPublic: user.isWorkoutsPublic,
+      isTrackFiber: user.isTrackFiber,
+      isTrackSugar: user.isTrackSugar,
       weightUnit: user.weightUnit,
       heightUnit: user.heightUnit,
       foodUnit: user.foodUnit,

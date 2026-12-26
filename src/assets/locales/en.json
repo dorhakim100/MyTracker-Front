@@ -38,7 +38,11 @@
     "per100oz": "Edit Macros Per 3.5oz",
     "dayProgress": "Day progress",
     "beyondMacros": "Beyond daily macros",
-    "beyondCalories": "Beyond calories"
+    "beyondCalories": "Beyond calories",
+    "beyondSugar": "Beyond daily sugar",
+    "fiber": "Fiber",
+    "sugar": "Sugar",
+    "fiberAndSugar": "Fiber & Sugar"
   },
   "heartRate": {
     "bpm": "BPM",
@@ -185,7 +189,11 @@
     "sortCarbsHighToLow": "Carbs (high to low)",
     "sortCarbsLowToHigh": "Carbs (low to high)",
     "sortFatHighToLow": "Fat (high to low)",
-    "sortFatLowToHigh": "Fat (low to high)"
+    "sortFatLowToHigh": "Fat (low to high)",
+    "sortFiberHighToLow": "Fiber (high to low)",
+    "sortFiberLowToHigh": "Fiber (low to high)",
+    "sortSugarHighToLow": "Sugar (high to low)",
+    "sortSugarLowToHigh": "Sugar (low to high)"
   },
   "menu": {
     "viewMenus": "View menus",

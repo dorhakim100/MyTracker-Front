@@ -4,6 +4,10 @@ import { indexedDbService } from '../indexeddb.service'
 import { SearchFilter } from '../../types/searchFilter/SearchFilter'
 import { searchTypes } from '../../assets/config/search-types'
 import { calculateCaloriesFromMacros } from '../macros/macros.service'
+import {
+  scaleExtraMacros,
+  type ExtraMacro,
+} from '../macros/extra-macros.service'
 import { Item } from '../../types/item/Item'
 import { User } from '../../types/user/User'
 import { searchUrls } from '../../assets/config/search.urls'
@@ -413,6 +417,17 @@ async function removeFromCache(item: Item, key: string) {
 
 /* ====== Open Food Facts API ====== */
 
+function toNumber(value: unknown) {
+  return value == null || value === '' ? undefined : Number(value)
+}
+
+function getExtraMacrosFromOFF(product: OFFProduct) {
+  return scaleExtraMacros({
+    fiber: toNumber(product.nutriments?.fiber_100g),
+    sugar: toNumber(product.nutriments?.sugars_100g),
+  })
+}
+
 // Search for products
 async function searchOpenFoodFacts(query: string) {
   if (!query || query === '') return []
@@ -457,7 +472,13 @@ async function searchOpenFoodFacts(query: string) {
               ? `${product.product_name} - ${product.brands}`
               : product.product_name
           ),
-          macros: { calories, protein: proteins, carbs, fat: fats },
+          macros: {
+            calories,
+            protein: proteins,
+            carbs,
+            fat: fats,
+            ...getExtraMacrosFromOFF(product),
+          },
           image: product.image_small_url,
           type: 'product' as const,
           popularity: 8,
@@ -508,7 +529,13 @@ async function getProductById(id: string) {
           +(product.nutriments?.['energy-kcal'] ?? 0) ||
           +calculateCaloriesFromMacros({ protein, carbs, fats }).total
 
-        return { protein, carbs, fat: fats, calories }
+        return {
+          protein,
+          carbs,
+          fat: fats,
+          calories,
+          ...getExtraMacrosFromOFF(product),
+        }
       })(),
       image: image,
       type: 'product' as const,
@@ -571,7 +598,13 @@ async function getProductsByIds(ids: string[]) {
             ? `${product.product_name} - ${product.brands}`
             : product.product_name
         ),
-        macros: { calories, protein: proteins, carbs, fat: fats },
+        macros: {
+          calories,
+          protein: proteins,
+          carbs,
+          fat: fats,
+          ...getExtraMacrosFromOFF(product),
+        },
         image: image,
         type: 'product' as const,
         popularity: 8,
@@ -672,6 +705,21 @@ async function getFoodById(id: string) {
   }
 }
 
+const USDA_FIBER = { numbers: ['291', '293'], name: 'Fiber, total dietary' }
+const USDA_SUGAR = { numbers: ['269', '269.3'], name: 'Total Sugars' }
+
+function getExtraMacrosFromUSDA(food: FDCFood) {
+  const read = ({ numbers, name }: typeof USDA_FIBER) => {
+    const entry = food.foodNutrients.find((n: FDCNutrient) => {
+      const number = n.nutrientNumber || n.number || n.nutrient?.number
+      if (number) return numbers.includes(String(number))
+      return (n.nutrientName || n.nutrient?.name) === name
+    })
+    return toNumber(entry?.value ?? entry?.amount)
+  }
+  return scaleExtraMacros({ fiber: read(USDA_FIBER), sugar: read(USDA_SUGAR) })
+}
+
 // Get macros from USDA food
 function _getMacrosFromUSDA(food: FDCFood) {
   // Takes care of both object structures of the USDA API
@@ -701,6 +749,7 @@ function _getMacrosFromUSDA(food: FDCFood) {
     carbs: +carbs,
     fat: +fats,
     calories: +calories,
+    ...getExtraMacrosFromUSDA(food),
   }
 }
 
@@ -820,6 +869,21 @@ function computeRelevanceScore(
   return score
 }
 
+/** Items with no value come last in both directions. */
+function compareExtraMacro(
+  a: Item,
+  b: Item,
+  macro: ExtraMacro,
+  direction: 1 | -1
+) {
+  const first = a.macros?.[macro]
+  const second = b.macros?.[macro]
+  if (first == null || second == null) {
+    return Number(first == null) - Number(second == null)
+  }
+  return (first - second) * direction
+}
+
 function getSortedResults(results: Item[], sortBy: string): Item[] {
   return results.sort((a, b) => {
     switch (sortBy) {
@@ -839,6 +903,14 @@ function getSortedResults(results: Item[], sortBy: string): Item[] {
         return b.macros?.fat - a.macros?.fat
       case 'fat (low to high)':
         return a.macros?.fat - b.macros?.fat
+      case 'fiber (high to low)':
+        return compareExtraMacro(a, b, 'fiber', -1)
+      case 'fiber (low to high)':
+        return compareExtraMacro(a, b, 'fiber', 1)
+      case 'sugar (high to low)':
+        return compareExtraMacro(a, b, 'sugar', -1)
+      case 'sugar (low to high)':
+        return compareExtraMacro(a, b, 'sugar', 1)
     }
     return 0
   })

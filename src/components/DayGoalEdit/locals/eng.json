@@ -1,5 +1,7 @@
 {
   "changeGoal": "Change goal",
+  "onlyThisDate": "Only for this date",
+  "fromToday": "From today onwards",
   "hintTitle": "Day goal",
   "hint": "On - sets goal only for the selected date.\nOff - updates your goal onwards, starting from today.",
   "confirmTitle": "Update your goal?",

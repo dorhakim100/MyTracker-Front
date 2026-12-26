@@ -9,6 +9,7 @@ import {
   servingsFromGrams,
 } from '../../types/aiLog/AiLog'
 import { Macros } from '../../types/macros/Macros'
+import { scaleExtraMacros, sumExtraMacros } from '../macros/extra-macros.service'
 import { itemNameService } from '../item/item-name.service'
 
 function lineToMealItem(line: AiLogLine): MealItem {
@@ -26,6 +27,7 @@ function lineToMealItem(line: AiLogLine): MealItem {
     searchId: catalog?.searchId,
     categories: catalog?.categories,
     unit: catalog?.unit,
+    estimatedNutrients: catalog?.estimatedNutrients,
     servingSize: 100,
     numberOfServings,
     source:
@@ -35,8 +37,8 @@ function lineToMealItem(line: AiLogLine): MealItem {
   }
 }
 
-function sumMacros(items: MealItem[]): Macros {
-  return items.reduce(
+export function sumMacros(items: MealItem[]): Macros {
+  const macros = items.reduce(
     (acc, item) => ({
       calories: acc.calories + (item.macros?.calories || 0),
       protein: acc.protein + (item.macros?.protein || 0),
@@ -45,6 +47,7 @@ function sumMacros(items: MealItem[]): Macros {
     }),
     { calories: 0, protein: 0, carbs: 0, fat: 0 }
   )
+  return { ...macros, ...sumExtraMacros(items) }
 }
 
 export function estimateToItem(estimate: AiLogEstimate): Item {
@@ -158,6 +161,7 @@ export function aiLineForPickedItem(
       protein: picked.macros?.protein || 0,
       carbs: picked.macros?.carbs || 0,
       fat: picked.macros?.fat || 0,
+      ...scaleExtraMacros(picked.macros),
     },
     source: picked.type === 'custom' ? 'custom' : 'catalog',
     item: pickedItem,

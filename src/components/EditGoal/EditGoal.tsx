@@ -32,8 +32,15 @@ import {
   calculateCarbCalories,
   calculateFatCalories,
   calculateProteinCalories,
+  caloriesForTarget,
   suggestMacros,
 } from '../../services/macros/macros.service'
+import {
+  getExtraMacroEntries,
+  getTrackedMacros,
+  suggestExtraMacros,
+} from '../../services/macros/extra-macros.service'
+import { ExtraMacros } from '../ExtraMacros/ExtraMacros'
 
 import { Checkbox, Typography } from '@mui/material'
 
@@ -83,14 +90,6 @@ interface EditGoalProps {
 }
 
 const DEFAULT_CALORIES = 2400
-
-const CALORIES_DIFF = 400
-
-function caloriesForTarget(maintain: number, target: string) {
-  if (target === 'lose') return maintain - CALORIES_DIFF
-  if (target === 'gain') return maintain + CALORIES_DIFF
-  return maintain
-}
 
 const editStages = ['title', 'target', 'macros', 'dates']
 
@@ -209,6 +208,19 @@ export function EditGoal({
     }
     return Math.round(bmrService.getBmrByUser(user)) || DEFAULT_CALORIES
   }, [user, firstTime, body])
+
+  // The onboarding draft has the switches before they are saved on the user.
+  const trackedMacros = getTrackedMacros(firstTime ? draftPrefs : user)
+  const goalWithExtras = {
+    ...editGoal,
+    macros: {
+      ...suggestExtraMacros(
+        trackedMacros,
+        caloriesForTarget(maintainUserBmr, selectedTarget),
+      ),
+      ...editGoal.macros,
+    },
+  } as Goal
 
   const targetAnimation = useMemo(() => {
     switch (selectedTarget) {
@@ -391,6 +403,8 @@ export function EditGoal({
             isFixedMenu: false,
             isRpeRir: false,
             isWorkoutsPublic: true,
+            isTrackFiber: false,
+            isTrackSugar: false,
             weightUnit: 'kg',
             heightUnit: 'cm',
             foodUnit: 'g',
@@ -423,7 +437,7 @@ export function EditGoal({
   }
 
   function openMacrosEdit(field: GoalMacrosField) {
-    goalRef.current = editGoal
+    goalRef.current = goalWithExtras
     setEditModalType(field)
     setEditGoalOpen(true)
   }
@@ -450,6 +464,11 @@ export function EditGoal({
     ev?.preventDefault()
     ev?.stopPropagation()
     openMacrosEdit(macroUnit === 'percent' ? 'distribution' : 'macros')
+  }
+
+  function onExtraMacrosOpenClick(ev: React.MouseEvent<HTMLDivElement>) {
+    ev.stopPropagation()
+    openMacrosEdit('extraMacros')
   }
 
   const getStageTitle = (stage: string) => {
@@ -603,6 +622,11 @@ export function EditGoal({
               fats={editGoal.macros?.fat || 0}
               onRowClick={onMacrosOpenClick}
             />
+            <ExtraMacros
+              mode='grams'
+              entries={getExtraMacroEntries(trackedMacros, [goalWithExtras])}
+              onClick={onExtraMacrosOpenClick}
+            />
           </div>
 
           <div className='macros-edit-tools'>
@@ -628,7 +652,9 @@ export function EditGoal({
                 : tGoal('macrosUnitCaption')}
             </Typography> */}
             <Typography variant='body2' className='suggested-basis'>
-              {tGoal('suggestedBasis')}
+              {tGoal(
+                trackedMacros.length ? 'suggestedBasisExtras' : 'suggestedBasis',
+              )}
             </Typography>
             <div className='suggested-reset-row'>
               {macrosTouched && (
@@ -649,8 +675,9 @@ export function EditGoal({
           component={
             <GoalMacrosEdit
               key={editGoalOpen ? 'open' : 'closed'}
-              goal={editGoal}
+              goal={goalWithExtras}
               goalRef={goalRef}
+              trackedMacros={trackedMacros}
               field={editModalType}
               onFieldChange={setEditModalType}
               onCancel={closePickerModal}
@@ -761,7 +788,7 @@ export function EditGoal({
         title={getStageTitle}
         direction={direction}
         getIsNextDisabled={getIsNextDisabled}
-        onFinish={() => saveGoal(editGoal as Goal)}
+        onFinish={() => saveGoal(goalWithExtras)}
         isFinishing={isSaving}
         stagesTitles={stagesTitles}
         stepperLabels={stepperLabels}

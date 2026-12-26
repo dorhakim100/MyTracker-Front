@@ -21,6 +21,12 @@ export type StepsWidgetPayload = {
   carbsGoal: number
   fatsCurrent: number
   fatsGoal: number
+  isTrackFiber: boolean
+  fiberCurrent: number
+  fiberGoal: number
+  isTrackSugar: boolean
+  sugarCurrent: number
+  sugarGoal: number
   favoriteColor: string
   accentHex: string
   isDarkMode: boolean

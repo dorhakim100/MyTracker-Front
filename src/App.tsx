@@ -446,6 +446,10 @@ function App() {
     user?.currGoal?.macros?.protein,
     user?.currGoal?.macros?.carbs,
     user?.currGoal?.macros?.fat,
+    user?.currGoal?.macros?.fiber,
+    user?.currGoal?.macros?.sugar,
+    user?.isTrackFiber,
+    user?.isTrackSugar,
   ])
 
   useEffect(() => {

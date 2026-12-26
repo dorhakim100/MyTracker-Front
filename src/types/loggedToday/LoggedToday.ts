@@ -6,6 +6,8 @@ export interface DayGoal {
   protein: number
   carbs: number
   fat: number
+  fiber?: number
+  sugar?: number
 }
 
 export interface LoggedToday {

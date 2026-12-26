@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { DEFAULT_DAILY_STEPS_GOAL } from '../../constants/steps-goal.constants'
+import { sumExtraMacros } from '../macros/extra-macros.service'
 import { roundToNearest50 } from '../macros/macros.service'
 import { getFixedNumber } from '../util.service'
 import { getApiBaseUrl, getLoginToken } from '../http.service'
@@ -47,6 +48,7 @@ function buildPayload(
   const targets = effectiveTodayTargets(user)
   const caloriesGoal = targets.calories || 2000
   const logs = user?.loggedToday?.logs ?? []
+  const extras = sumExtraMacros(logs)
 
   return {
     steps: healthOverrides?.steps ?? steps ?? 0,
@@ -66,6 +68,12 @@ function buildPayload(
     carbsGoal: targets.carbs,
     fatsCurrent: sumLoggedMacro(logs, 'fat'),
     fatsGoal: targets.fat,
+    isTrackFiber: !!user?.isTrackFiber,
+    fiberCurrent: Math.round(extras.fiber ?? 0),
+    fiberGoal: Math.round(targets.fiber ?? 0),
+    isTrackSugar: !!user?.isTrackSugar,
+    sugarCurrent: Math.round(extras.sugar ?? 0),
+    sugarGoal: Math.round(targets.sugar ?? 0),
     favoriteColor,
     accentHex: getAccentHex(favoriteColor),
     isDarkMode: prefs.isDarkMode ?? false,

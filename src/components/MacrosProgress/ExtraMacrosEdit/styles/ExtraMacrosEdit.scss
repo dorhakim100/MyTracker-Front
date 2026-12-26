@@ -1,0 +1,37 @@
+.extra-macros-edit-container {
+  display: grid;
+  gap: 0.25rem;
+  margin-block: 0.5rem 1rem;
+
+  .extra-macro-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3.5rem;
+
+    &.fiber {
+      --macro-color: #{$macro-fibers};
+
+      html.dark-mode & {
+        --macro-color: #{$macro-fibers-dark};
+      }
+    }
+
+    &.sugar {
+      --macro-color: #{$macro-sugars};
+
+      html.dark-mode & {
+        --macro-color: #{$macro-sugars-dark};
+      }
+    }
+
+    .label {
+      margin-inline-end: auto;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      color: color-mix(in srgb, var(--macro-color) 75%, $ink-on-surface);
+      background: color-mix(in srgb, var(--macro-color) 16%, transparent);
+    }
+  }
+}

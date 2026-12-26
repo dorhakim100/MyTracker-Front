@@ -1,5 +1,6 @@
 import { Macros } from '../macros/Macros'
 import { Item } from '../item/Item'
+import { scaleExtraMacros } from '../../services/macros/extra-macros.service'
 
 export type AiLogMode = 'meal' | 'custom' | 'cant_figure'
 
@@ -8,6 +9,8 @@ export interface AiLogPer100g {
   protein: number
   carbs: number
   fat: number
+  fiber?: number
+  sugar?: number
 }
 
 export interface AiLogLine {
@@ -46,6 +49,7 @@ export function scaleMacros(per100g: Macros, grams: number): Macros {
     protein: Math.round(per100g.protein * factor),
     carbs: Math.round(per100g.carbs * factor),
     fat: Math.round(per100g.fat * factor),
+    ...scaleExtraMacros(per100g, factor),
   }
 }
 
@@ -56,6 +60,8 @@ export function toPer100gMacros(totals: Macros, grams: number): Macros {
     protein: Math.round((totals.protein * 100) / amount),
     carbs: Math.round((totals.carbs * 100) / amount),
     fat: Math.round((totals.fat * 100) / amount),
+    // Extra digits, so the logged amount is the same after a round trip.
+    ...scaleExtraMacros(totals, 100 / amount, 4),
   }
 }
 

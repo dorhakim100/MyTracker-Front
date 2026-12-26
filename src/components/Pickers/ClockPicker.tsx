@@ -54,6 +54,7 @@ export function ClockPicker({
   height = CLOCK_PICKER_HEIGHT,
   labelsClassName,
   className = '',
+  children,
 }: {
   value?: number
   onChange?: (key: keyof EditItem, value: number) => void
@@ -77,6 +78,8 @@ export function ClockPicker({
   height?: number
   labelsClassName?: string
   className?: string
+  /** Shown above the save and cancel buttons. */
+  children?: ReactNode
 }) {
   const { t } = useTranslation()
   const prefs = useSelector(
@@ -311,6 +314,7 @@ export function ClockPicker({
           ))}
         </div>
       )}
+      {children}
       {isSaveCancelButtonsVisible && (
         <DialogActions className='save-cancel-container'>
           <CustomButton

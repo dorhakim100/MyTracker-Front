@@ -37,7 +37,11 @@
     "per100oz": "עריכת ערכים תזונתיים ל-3.5 אונ׳",
     "dayProgress": "התקדמות היום",
     "beyondMacros": "מעבר ליעד יומי",
-    "beyondCalories": "מעבר לקלוריות"
+    "beyondCalories": "מעבר לקלוריות",
+    "beyondSugar": "מעבר לסוכר היומי",
+    "fiber": "סיבים",
+    "sugar": "סוכר",
+    "fiberAndSugar": "סיבים וסוכר"
   },
   "dashboard": {
     "title": "דף הבית",
@@ -177,7 +181,11 @@
     "sortCarbsHighToLow": "פחמימות (גבוה לנמוך)",
     "sortCarbsLowToHigh": "פחמימות (נמוך לגבוה)",
     "sortFatHighToLow": "שומן (גבוה לנמוך)",
-    "sortFatLowToHigh": "שומן (נמוך לגבוה)"
+    "sortFatLowToHigh": "שומן (נמוך לגבוה)",
+    "sortFiberHighToLow": "סיבים (גבוה לנמוך)",
+    "sortFiberLowToHigh": "סיבים (נמוך לגבוה)",
+    "sortSugarHighToLow": "סוכר (גבוה לנמוך)",
+    "sortSugarLowToHigh": "סוכר (נמוך לגבוה)"
   },
   "workout": {
     "noWorkoutSelected": "לא נבחר אימון",

@@ -32,6 +32,10 @@ import { BarcodeScanner } from '../BarcodeScanner/BarcodeScanner'
 import { itemService } from '../../services/item/item.service'
 import { itemNameService } from '../../services/item/item-name.service'
 import { getItemUnit } from '../../services/item/item-unit.service'
+import {
+  scaleExtraMacros,
+  sumExtraMacros,
+} from '../../services/macros/extra-macros.service'
 import { servingsFromGrams, toPer100gMacros } from '../../types/aiLog/AiLog'
 import { useUnitPrefs } from '../../hooks/useUnitPrefs'
 import { displayFood } from '../../services/units/units.service'
@@ -105,6 +109,7 @@ export function EditMeal({ selectedMeal, saveMeal }: EditMealProps) {
       protein: newItems.reduce((acc, item) => acc + item.macros.protein, 0),
       carbs: newItems.reduce((acc, item) => acc + item.macros.carbs, 0),
       fat: newItems.reduce((acc, item) => acc + item.macros.fat, 0),
+      ...sumExtraMacros(newItems),
     }
 
     setEditMeal((prev) => ({ ...prev, items: newItems, macros: newMacros }))
@@ -360,6 +365,7 @@ export function EditMeal({ selectedMeal, saveMeal }: EditMealProps) {
       protein: protein,
       carbs: carbs,
       fat: fat,
+      ...scaleExtraMacros(item.macros, 100 / grams, 4),
     }
   }
 

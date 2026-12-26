@@ -13,7 +13,10 @@ import { ColorOption } from './ColorOption/ColorOption'
 import { HealthSetting } from './HealthSetting/HealthSetting'
 import { RootState } from '../../store/store'
 import { setPrefs } from '../../store/actions/system.actions'
-import { updateUserSettings } from '../../store/actions/user.actions'
+import {
+  addMissingExtraTargets,
+  updateUserSettings,
+} from '../../store/actions/user.actions'
 import { showErrorMsg } from '../../services/event-bus.service'
 import {
   APP_FONTS,
@@ -60,13 +63,20 @@ export type SettingsDraft = {
   isFixedMenu: boolean
   isRpeRir: boolean
   isWorkoutsPublic: boolean
+  isTrackFiber: boolean
+  isTrackSugar: boolean
   weightUnit: WeightUnit
   heightUnit: HeightUnit
   foodUnit: FoodUnit
   distanceUnit: DistanceUnit
 }
 
-type SettingsFlag = 'isFixedMenu' | 'isRpeRir' | 'isWorkoutsPublic'
+type SettingsFlag =
+  | 'isFixedMenu'
+  | 'isRpeRir'
+  | 'isWorkoutsPublic'
+  | 'isTrackFiber'
+  | 'isTrackSugar'
 type SettingsUnitKey = 'weightUnit' | 'heightUnit' | 'foodUnit' | 'distanceUnit'
 
 export type SettingsSection = 'all' | 'system' | 'preferences'
@@ -131,6 +141,7 @@ export function Settings({
     setLoadingFlag(key)
     try {
       await updateUserSettings(person._id, { [key]: !current })
+      if (!current) await addMissingExtraTargets(person._id)
     } catch {
       showErrorMsg(tCommon('messages.error.updateUser'))
     } finally {
@@ -143,6 +154,8 @@ export function Settings({
   const publicOn = draft
     ? draft.isWorkoutsPublic
     : person?.isWorkoutsPublic !== false
+  const fiberOn = draft ? draft.isTrackFiber : !!person?.isTrackFiber
+  const sugarOn = draft ? draft.isTrackSugar : !!person?.isTrackSugar
   const weightUnit = draft
     ? toWeightUnit(draft.weightUnit)
     : toWeightUnit(person?.weightUnit)
@@ -362,6 +375,40 @@ export function Settings({
               checked={fixedMenuOn}
               isLoading={loadingFlag === 'isFixedMenu'}
               onClick={() => onToggleFlag('isFixedMenu', fixedMenuOn)}
+            />
+          </div>
+          <Divider className={dividerClass} />
+          <div className='settings-row'>
+            <span className='settings-row-label'>
+              <InfoHint
+                title={t('trackFiberInfoTitle')}
+                description={t('trackFiberInfo')}
+                className={prefs.favoriteColor}
+              />
+              {t('trackFiber')}
+            </span>
+            <CustomIOSSwitch
+              color={prefs.favoriteColor}
+              checked={fiberOn}
+              isLoading={loadingFlag === 'isTrackFiber'}
+              onClick={() => onToggleFlag('isTrackFiber', fiberOn)}
+            />
+          </div>
+          <Divider className={dividerClass} />
+          <div className='settings-row'>
+            <span className='settings-row-label'>
+              <InfoHint
+                title={t('trackSugarInfoTitle')}
+                description={t('trackSugarInfo')}
+                className={prefs.favoriteColor}
+              />
+              {t('trackSugar')}
+            </span>
+            <CustomIOSSwitch
+              color={prefs.favoriteColor}
+              checked={sugarOn}
+              isLoading={loadingFlag === 'isTrackSugar'}
+              onClick={() => onToggleFlag('isTrackSugar', sugarOn)}
             />
           </div>
           <Divider className={dividerClass} />

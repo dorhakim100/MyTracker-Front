@@ -192,6 +192,24 @@ struct CaloriesWidgetEntryView: View {
         .padding(.top, 8)
     }
 
+    private var extraMacros: WidgetExtraMacros {
+        entry.data.extraMacros
+    }
+
+    private var hasExtraMacros: Bool {
+        extraMacros.isTrackFiber || extraMacros.isTrackSugar
+    }
+
+    /// Four or five macros need one line each to fit in the medium widget.
+    @ViewBuilder
+    private func macroView(_ macro: WidgetMacroType, _ current: Int, _ goal: Int) -> some View {
+        if hasExtraMacros {
+            WidgetMacroLineView(theme: theme, macro: macro, current: current, goal: goal)
+        } else {
+            WidgetMacroGoalView(theme: theme, macro: macro, current: current, goal: goal)
+        }
+    }
+
     private var caloriesMediumLayout: some View {
         HStack(alignment: .top, spacing: 8) {
             MetricSmallColumnView(
@@ -204,25 +222,16 @@ struct CaloriesWidgetEntryView: View {
             )
             .frame(maxWidth: .infinity)
 
-            VStack(spacing: 8) {
-                WidgetMacroGoalView(
-                    theme: theme,
-                    macro: .carbs,
-                    current: entry.data.carbsCurrent,
-                    goal: entry.data.carbsGoal
-                )
-                WidgetMacroGoalView(
-                    theme: theme,
-                    macro: .protein,
-                    current: entry.data.proteinCurrent,
-                    goal: entry.data.proteinGoal
-                )
-                WidgetMacroGoalView(
-                    theme: theme,
-                    macro: .fats,
-                    current: entry.data.fatsCurrent,
-                    goal: entry.data.fatsGoal
-                )
+            VStack(spacing: hasExtraMacros ? 4 : 8) {
+                macroView(.carbs, entry.data.carbsCurrent, entry.data.carbsGoal)
+                macroView(.protein, entry.data.proteinCurrent, entry.data.proteinGoal)
+                macroView(.fats, entry.data.fatsCurrent, entry.data.fatsGoal)
+                if extraMacros.isTrackFiber {
+                    macroView(.fiber, extraMacros.fiberCurrent, extraMacros.fiberGoal)
+                }
+                if extraMacros.isTrackSugar {
+                    macroView(.sugar, extraMacros.sugarCurrent, extraMacros.sugarGoal)
+                }
             }
             .frame(maxWidth: .infinity)
         }
@@ -388,6 +397,66 @@ private struct WidgetMacroGoalView: View {
                 progress: progress
             )
         }
+    }
+}
+
+private struct WidgetMacroLineView: View {
+    let theme: WidgetEntryTheme
+    let macro: WidgetMacroType
+    let current: Int
+    let goal: Int
+
+    private var style: WidgetMacroStyle {
+        WidgetMacroColors.style(for: macro, isDarkMode: theme.isDarkMode)
+    }
+
+    private var progress: Double {
+        guard goal > 0 else { return 0 }
+        return min(Double(current) / Double(goal), 1)
+    }
+
+    /// Sugar is a limit, so its bar turns to the warning color above it.
+    private var barColor: Color {
+        guard macro == .sugar, goal > 0, current > goal else { return style.color }
+        return Color(hex: theme.isDarkMode ? "#f28b82" : "#d32f2f")
+    }
+
+    private var amountText: String {
+        let suffix = StepsWidgetFormatting.gramSuffix(lang: theme.data.lang)
+        let shownCurrent = StepsWidgetFormatting.formattedNumber(current)
+        guard goal > 0 else { return "\(shownCurrent)\(suffix)" }
+        return "\(shownCurrent)/\(StepsWidgetFormatting.formattedNumber(goal))\(suffix)"
+    }
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Circle()
+                .fill(style.swatchColor)
+                .frame(width: 8, height: 8)
+
+            Text(macro.label(lang: theme.data.lang))
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(theme.titleColor)
+
+            Spacer(minLength: 2)
+
+            Text(amountText)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(theme.inkColor)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.horizontal, 8)
+        .padding(.top, 3)
+        .padding(.bottom, 5)
+        .background(theme.bannerFill)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(barColor)
+                .frame(height: 2)
+                .scaleEffect(x: CGFloat(progress), y: 1, anchor: .leading)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
     }
 }
 

@@ -12,7 +12,7 @@ import { dayService } from '../../../services/day/day.service'
 import { showErrorMsg } from '../../../services/event-bus.service'
 import { SlideAnimation } from '../../../components/SlideAnimation/SlideAnimation'
 import { setSelectedDiaryDay } from '../../../store/actions/user.actions'
-import { CustomIcon } from '../../../CustomMui/CustomIcon/CustomIcon'
+import { MacroIcon } from '../../../components/MacroIcon/MacroIcon'
 import { getMeals } from '../../../assets/config/meals'
 
 import { getDateFromISO } from '../../../services/util.service'
@@ -22,7 +22,6 @@ import { GoalBanner } from '../../../components/GoalBanner/GoalBanner.tsx'
 import { FillProgress } from '../../../CustomMui/FillProgress/FillProgress'
 import { useUnitPrefs } from '../../../hooks/useUnitPrefs'
 import { displayFood } from '../../../services/units/units.service'
-import { ITEM_CATEGORY_ART } from '../../../assets/config/item-categories'
 import { SlideDialog } from '../../../components/SlideDialog/SlideDialog'
 import { HealthActivity } from '../../../components/HealthActivity/HealthActivity'
 import { ScrollHint } from '../../../components/ScrollHint/ScrollHint'
@@ -206,18 +205,6 @@ export function Diary() {
         macro: 'fats',
         color: 'fats',
       },
-      // {
-      //   current: +getMacrosAmountFromDay(selectedDayDiary, 'fat'),
-      //   goal: todayGoal?.fat || 0,
-      //   macro: 'fibers',
-      //   color: 'fibers',
-      // },
-      // {
-      //   current: +getMacrosAmountFromDay(selectedDayDiary, 'fat'),
-      //   goal: todayGoal?.fat || 0,
-      //   macro: 'sugars',
-      //   color: 'sugars',
-      // },
     ]
 
     return (
@@ -289,25 +276,6 @@ export function Diary() {
       </div>
     )
   }
-}
-
-const CATEGORY_MACRO_IMG: Record<string, string> = {
-  proteins: ITEM_CATEGORY_ART.proteins.still,
-  carbs: ITEM_CATEGORY_ART.carbs.still,
-  fats: ITEM_CATEGORY_ART.fatsOils.still,
-  sugars: ITEM_CATEGORY_ART.sweets.still,
-}
-
-function MacroIcon({ macro }: { macro: string }) {
-  const size = 'xs'
-  const src = CATEGORY_MACRO_IMG[macro] || `/macros/${macro}.svg`
-  return (
-    <CustomIcon
-      icon={<img src={src} alt={macro} />}
-      size={size as 'xs' | 's' | 'm' | 'l' | 'xl'}
-      variant='flat'
-    />
-  )
 }
 
 function MacrosProgress({

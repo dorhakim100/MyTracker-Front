@@ -17,6 +17,10 @@ interface FillProgressProps {
   className?: string
   display?: boolean
   display100?: boolean
+  /** Pulses the part of the bar between `pulseFrom` and `value`. */
+  pulseAnimation?: boolean
+  /** 0–100. The value before the pending change. */
+  pulseFrom?: number
 }
 
 function toFillRatio(value: number) {
@@ -34,6 +38,8 @@ export function FillProgress({
   className = '',
   display = true,
   display100 = display,
+  pulseAnimation = false,
+  pulseFrom = 0,
 }: FillProgressProps) {
   const fillColor = resolveFillColor(color)
   const neutralTrack = usesNeutralTrack(color)
@@ -48,6 +54,10 @@ export function FillProgress({
     }
   }, [value, display])
 
+  const valueRatio = toFillRatio(afterMountValue)
+  const isPulsing = pulseAnimation && display
+  const pulseFromRatio = isPulsing ? toFillRatio(pulseFrom) : valueRatio
+
   return (
     <div
       className={`fill-progress-container ${position} size-${size}${
@@ -55,7 +65,8 @@ export function FillProgress({
       }${className ? ` ${className}` : ''}`}
       style={
         {
-          '--fill-ratio': toFillRatio(afterMountValue),
+          '--fill-ratio': Math.min(valueRatio, pulseFromRatio),
+          '--pulse-ratio': Math.max(valueRatio, pulseFromRatio),
           '--fill-color': fillColor.light,
           '--fill-color-dark': fillColor.dark,
         } as CSSProperties
@@ -67,6 +78,7 @@ export function FillProgress({
         aria-hidden='true'
       >
         {display100 && <span className='fill-progress-track' />}
+        {isPulsing && <span className='fill-progress-bar fill-progress-pulse' />}
         <span className='fill-progress-bar' />
       </span>
     </div>

@@ -17,6 +17,8 @@ interface CircularProgressProps {
   afterText?: string
   isTextValue?: boolean
   isLoading?: boolean
+  /** Pulse and vibrate when the value reaches 100. */
+  hasGoalPulse?: boolean
 }
 
 function shownAfter(value: string) {
@@ -79,6 +81,7 @@ export function CircularProgress({
   afterText,
   isTextValue = true,
   isLoading = false,
+  hasGoalPulse = true,
 }: CircularProgressProps) {
   const prefs = useSelector(
     (stateSelector: RootState) => stateSelector.systemModule.prefs
@@ -129,7 +132,7 @@ export function CircularProgress({
       ? color || colorMap[prefs.favoriteColor]
       : 'black'
     : colorMap[prefs.favoriteColor]
-  const goalCrossed = useCrossedGoal(value)
+  const goalCrossed = useCrossedGoal(hasGoalPulse ? value : 0)
 
   return (
     <div

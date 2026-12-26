@@ -18,4 +18,6 @@ export interface Item {
   matchType?: 'direct' | 'similar'
   createdBy?: string
   unit?: ItemUnit
+  /** Values taken from a similar product, not from the exact label. */
+  estimatedNutrients?: ('fiber' | 'sugar')[]
 }

@@ -1,0 +1,7 @@
+{
+  "noData": "No data",
+  "estimated": "Estimated",
+  "overLimit": "{{amount}} over the limit",
+  "missing_one": "Missing data for item",
+  "missing_other": "Missing data for {{count}} items"
+}

@@ -16,6 +16,7 @@ import { TimesContainer } from '../../../components/TimesContainer/TimesContaine
 import { StatsCarousel } from '../../../components/StatsCarousel/StatsCarousel'
 
 import { CaloriesProgress } from '../../../components/CaloriesProgress/CaloriesProgress'
+import { ExtraMacrosProgress } from '../../../components/ExtraMacrosProgress/ExtraMacrosProgress'
 import { MacrosDistribution } from '../../../components/MacrosDistribution/MacrosDistribution'
 import { MacrosProgress } from '../../../components/MacrosProgress/MacrosProgress'
 import {
@@ -26,6 +27,10 @@ import {
   setSelectedDiaryDay,
 } from '../../../store/actions/user.actions'
 import { getDateFromISO, getPercentage } from '../../../services/util.service'
+import {
+  getExtraMacroEntries,
+  getTrackedMacros,
+} from '../../../services/macros/extra-macros.service'
 import { effectiveTodayTargets } from '../../../services/day/day-goal.service'
 import { CircularProgress, Typography } from '@mui/material'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
@@ -182,6 +187,12 @@ const DashboardNutrition = memo(function DashboardNutrition() {
       ]
     }
 
+    const extraMacros = getExtraMacroEntries(
+      getTrackedMacros(userToCheck),
+      userToCheck.loggedToday?.logs ?? [],
+      targets,
+    )
+
     return [
       <CaloriesProgress
         key='calories'
@@ -196,6 +207,14 @@ const DashboardNutrition = memo(function DashboardNutrition() {
         carbs={macros.carbs}
         fats={macros.fats}
       />,
+      ...(extraMacros.length
+        ? [
+            <ExtraMacrosProgress
+              key='extra-macros-progress'
+              entries={extraMacros}
+            />,
+          ]
+        : []),
       <MacrosDistribution
         key='macros-distribution'
         protein={macros.protein.gram}
@@ -208,7 +227,7 @@ const DashboardNutrition = memo(function DashboardNutrition() {
         goalCalories={targets.calories}
       />,
     ]
-  }, [userToCheck, calories, macros, currMealPeriod, menu, t])
+  }, [userToCheck, calories, macros, targets, currMealPeriod, menu, t])
 
   return showStatsCarousel ? (
     <StatsCarousel

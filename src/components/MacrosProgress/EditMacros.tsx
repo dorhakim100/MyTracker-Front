@@ -7,7 +7,7 @@ import {
   calculateFatCalories,
   calculateProteinCalories,
 } from '../../services/macros/macros.service'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../store/store'
 import { Box, Typography } from '@mui/material'
@@ -16,6 +16,11 @@ import { Macros as MacrosType } from '../../types/macros/Macros'
 import { ClockPicker } from '../Pickers/ClockPicker'
 import type { ClockPickerValues } from '../Pickers/ClockPicker'
 import { RollingNumber } from '../RollingNumber/RollingNumber'
+import { ExtraMacrosEdit } from './ExtraMacrosEdit/ExtraMacrosEdit'
+import {
+  scaleExtraMacros,
+  type ExtraAmounts,
+} from '../../services/macros/extra-macros.service'
 import { useUnitPrefs } from '../../hooks/useUnitPrefs'
 import {
   displayFood,
@@ -31,6 +36,9 @@ interface EditMacrosProps {
   protein?: number
   carbs?: number
   fats?: number
+  calories?: number
+  /** Fiber and sugar of a custom food. Targets have their own editor. */
+  extraAmounts?: ExtraAmounts
   editCustomLog?: (macros: MacrosType) => void
   onCancel?: () => void
   onSave?: () => void | false
@@ -48,6 +56,8 @@ export function EditMacros({
   protein,
   carbs,
   fats,
+  calories,
+  extraAmounts,
   editCustomLog,
   onCancel,
   onSave,
@@ -94,13 +104,37 @@ export function EditMacros({
     fats: displayFood(storedValues.fats, foodUnit),
   }
 
+  const [extras, setExtras] = useState<ExtraAmounts>(
+    scaleExtraMacros(extraAmounts)
+  )
+
   const macroNameKeys: Record<string, string> = {
     carbs: 'macros.carbs',
     protein: 'macros.protein',
     fats: 'macros.fats',
   }
 
+  /** Fiber and sugar never change the calories or the three main macros. */
+  function isSameMacros(values: ClockPickerValues) {
+    return (
+      values.carbs === initialValues.carbs &&
+      values.protein === initialValues.protein &&
+      values.fats === initialValues.fats
+    )
+  }
+
   function applyMacros(values: ClockPickerValues) {
+    if (isCustomLog && isSameMacros(values) && calories != null) {
+      editCustomLog?.({
+        calories,
+        carbs: carbs ?? 0,
+        protein: protein ?? 0,
+        fat: fats ?? 0,
+        ...extras,
+      })
+      return
+    }
+
     const nextCarbs = storeFood(values.carbs, foodUnit)
     const nextProtein = storeFood(values.protein, foodUnit)
     const nextFats = storeFood(values.fats, foodUnit)
@@ -115,6 +149,7 @@ export function EditMacros({
         carbs: nextCarbs,
         protein: nextProtein,
         fat: nextFats,
+        ...extras,
       })
       return
     }
@@ -251,7 +286,14 @@ export function EditMacros({
         onSaveValues={handleSave}
         onValuesChange={onMacrosChange}
         onClose={onPickerClose}
-      />
+      >
+        {isCustomLog && (
+          <ExtraMacrosEdit
+            values={extras}
+            onChange={setExtras}
+          />
+        )}
+      </ClockPicker>
     </Box>
   )
 }

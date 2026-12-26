@@ -85,6 +85,14 @@ export function suggestMacros(
   return { protein, carbs, fat }
 }
 
+const CALORIES_DIFF = 400
+
+export function caloriesForTarget(maintain: number, target?: string) {
+  if (target === 'lose') return maintain - CALORIES_DIFF
+  if (target === 'gain') return maintain + CALORIES_DIFF
+  return maintain
+}
+
 export function calculateCaloriesFromMacros(
   macros: MacrosInGrams
 ): MacroCaloriesBreakdown {

@@ -32,6 +32,25 @@ struct StepsWidgetHealthMetrics {
     let flightsClimbed: Int
 }
 
+/// Fiber and sugar. Only the tracked values show in the medium calories widget.
+struct WidgetExtraMacros: Codable {
+    let isTrackFiber: Bool
+    let fiberCurrent: Int
+    let fiberGoal: Int
+    let isTrackSugar: Bool
+    let sugarCurrent: Int
+    let sugarGoal: Int
+
+    static let empty = WidgetExtraMacros(
+        isTrackFiber: false,
+        fiberCurrent: 0,
+        fiberGoal: 0,
+        isTrackSugar: false,
+        sugarCurrent: 0,
+        sugarGoal: 0
+    )
+}
+
 struct StepsWidgetData: Codable {
     let steps: Int
     let goal: Int
@@ -46,6 +65,7 @@ struct StepsWidgetData: Codable {
     let carbsGoal: Int
     let fatsCurrent: Int
     let fatsGoal: Int
+    let extraMacros: WidgetExtraMacros
     let favoriteColor: String
     let accentHex: String
     let isDarkMode: Bool
@@ -79,6 +99,7 @@ struct StepsWidgetData: Codable {
         carbsGoal: Int,
         fatsCurrent: Int,
         fatsGoal: Int,
+        extraMacros: WidgetExtraMacros,
         favoriteColor: String,
         accentHex: String,
         isDarkMode: Bool,
@@ -98,6 +119,7 @@ struct StepsWidgetData: Codable {
         self.carbsGoal = carbsGoal
         self.fatsCurrent = fatsCurrent
         self.fatsGoal = fatsGoal
+        self.extraMacros = extraMacros
         self.favoriteColor = favoriteColor
         self.accentHex = accentHex
         self.isDarkMode = isDarkMode
@@ -120,6 +142,7 @@ struct StepsWidgetData: Codable {
         carbsGoal = try container.decodeIfPresent(Int.self, forKey: .carbsGoal) ?? 0
         fatsCurrent = try container.decodeIfPresent(Int.self, forKey: .fatsCurrent) ?? 0
         fatsGoal = try container.decodeIfPresent(Int.self, forKey: .fatsGoal) ?? 0
+        extraMacros = try container.decodeIfPresent(WidgetExtraMacros.self, forKey: .extraMacros) ?? .empty
         favoriteColor = try container.decode(String.self, forKey: .favoriteColor)
         accentHex = try container.decode(String.self, forKey: .accentHex)
         isDarkMode = try container.decode(Bool.self, forKey: .isDarkMode)
@@ -141,6 +164,7 @@ struct StepsWidgetData: Codable {
         carbsGoal: 0,
         fatsCurrent: 0,
         fatsGoal: 0,
+        extraMacros: .empty,
         favoriteColor: "primary",
         accentHex: "#009688",
         isDarkMode: false,
@@ -169,6 +193,7 @@ struct StepsWidgetData: Codable {
                 carbsGoal: carbsGoal,
                 fatsCurrent: fatsCurrent,
                 fatsGoal: fatsGoal,
+                extraMacros: extraMacros,
                 favoriteColor: favoriteColor,
                 accentHex: accentHex,
                 isDarkMode: isDarkMode,
@@ -191,6 +216,7 @@ struct StepsWidgetData: Codable {
             carbsGoal: carbsGoal,
             fatsCurrent: fatsCurrent,
             fatsGoal: fatsGoal,
+            extraMacros: extraMacros,
             favoriteColor: favoriteColor,
             accentHex: accentHex,
             isDarkMode: isDarkMode,
@@ -347,6 +373,7 @@ enum StepsWidgetStore {
             carbsGoal: existing.carbsGoal,
             fatsCurrent: existing.fatsCurrent,
             fatsGoal: existing.fatsGoal,
+            extraMacros: existing.extraMacros,
             favoriteColor: existing.favoriteColor,
             accentHex: existing.accentHex,
             isDarkMode: existing.isDarkMode,
@@ -425,6 +452,14 @@ enum StepsWidgetFormatting {
 
     static func fatsLabel(lang: String) -> String {
         lang == "he" ? "שומנים" : "Fats"
+    }
+
+    static func fiberLabel(lang: String) -> String {
+        lang == "he" ? "סיבים" : "Fiber"
+    }
+
+    static func sugarLabel(lang: String) -> String {
+        lang == "he" ? "סוכר" : "Sugar"
     }
 
     static func kcalSuffix(lang: String) -> String {
@@ -534,6 +569,22 @@ enum WidgetMacroColors {
                 labelFill: color.opacity(tint),
                 swatchColor: color
             )
+        case .fiber:
+            let color = Color(hex: isDarkMode ? "#8fad55" : "#6d8b3a")
+            return WidgetMacroStyle(
+                color: color,
+                labelColor: color,
+                labelFill: color.opacity(tint),
+                swatchColor: color
+            )
+        case .sugar:
+            let color = Color(hex: isDarkMode ? "#f9a0c8" : "#f472b6")
+            return WidgetMacroStyle(
+                color: color,
+                labelColor: color,
+                labelFill: color.opacity(tint),
+                swatchColor: color
+            )
         }
     }
 }
@@ -542,6 +593,8 @@ enum WidgetMacroType {
     case carbs
     case protein
     case fats
+    case fiber
+    case sugar
 
     func label(lang: String) -> String {
         switch self {
@@ -551,6 +604,10 @@ enum WidgetMacroType {
             return StepsWidgetFormatting.proteinLabel(lang: lang)
         case .fats:
             return StepsWidgetFormatting.fatsLabel(lang: lang)
+        case .fiber:
+            return StepsWidgetFormatting.fiberLabel(lang: lang)
+        case .sugar:
+            return StepsWidgetFormatting.sugarLabel(lang: lang)
         }
     }
 }

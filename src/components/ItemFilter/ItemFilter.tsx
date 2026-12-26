@@ -49,6 +49,10 @@ export function ItemFilter({
     'carbs (low to high)',
     'fat (high to low)',
     'fat (low to high)',
+    'fiber (high to low)',
+    'fiber (low to high)',
+    'sugar (high to low)',
+    'sugar (low to high)',
   ]
 
   const sortByValueLabels = {
@@ -61,6 +65,10 @@ export function ItemFilter({
     'carbs (low to high)': t('meals.sortCarbsLowToHigh'),
     'fat (high to low)': t('meals.sortFatHighToLow'),
     'fat (low to high)': t('meals.sortFatLowToHigh'),
+    'fiber (high to low)': t('meals.sortFiberHighToLow'),
+    'fiber (low to high)': t('meals.sortFiberLowToHigh'),
+    'sugar (high to low)': t('meals.sortSugarHighToLow'),
+    'sugar (low to high)': t('meals.sortSugarLowToHigh'),
   }
 
   return (
