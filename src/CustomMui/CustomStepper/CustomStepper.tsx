@@ -33,7 +33,6 @@ interface CustomStepperProps<TStage extends string = string> {
   direction?: number
   stagesTitles?: string[]
   stepperLabels?: string[]
-  layout?: 'default' | 'fill'
   progress?: 'steps' | 'compact'
   titleEnd?: ReactNode
 }
@@ -56,7 +55,6 @@ export function CustomStepper<TStage extends string = string>({
   direction = 1,
   stagesTitles,
   stepperLabels,
-  layout = 'default',
   progress = 'steps',
   titleEnd,
 }: CustomStepperProps<TStage>) {
@@ -102,9 +100,9 @@ export function CustomStepper<TStage extends string = string>({
 
   return (
     <div
-      className={`custom-stepper ${layout === 'fill' ? 'fill' : ''} ${
-        className || ''
-      } ${prefs.lang === 'he' ? 'rtl' : ''}`}
+      className={`custom-stepper ${className || ''} ${
+        prefs.lang === 'he' ? 'rtl' : ''
+      }`}
     >
       {resolvedTitle && (
         <>

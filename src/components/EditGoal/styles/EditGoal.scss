@@ -1,3 +1,8 @@
+// The dashboard drawer has no bottom padding of its own, unlike the sheets.
+.slide-dialog-drawer-paper .edit-goal-container.fill {
+  padding-bottom: 1.25em;
+}
+
 .edit-goal-container {
   padding: 1rem;
   height: 100%;
@@ -11,10 +16,6 @@
     .custom-stepper {
       flex: 1;
       min-height: 0;
-    }
-
-    .custom-stepper-stage {
-      height: auto;
     }
 
     .animation-container {
@@ -82,10 +83,6 @@
     background: color-mix(in srgb, var(--ink-on-canvas) 4%, transparent);
     line-height: 1.4;
     margin-block: 0.5rem;
-  }
-
-  .custom-stepper-stage {
-    height: 420px;
   }
 
   .animation-container {

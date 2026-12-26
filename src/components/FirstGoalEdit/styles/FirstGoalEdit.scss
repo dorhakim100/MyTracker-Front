@@ -10,6 +10,8 @@
   height: 100dvh;
   min-height: 100dvh;
   padding-top: 30px;
+  // Same bottom space as the dialogs, above the home indicator or nav bar.
+  padding-bottom: calc(1.25em + env(safe-area-inset-bottom, 0px));
 }
 
 @media (display-mode: standalone) {
@@ -23,6 +25,7 @@ body.native .main.onboarding {
   height: 100dvh !important;
   min-height: 100dvh !important;
   padding-top: calc(52px + 30px) !important;
+  padding-bottom: calc(1.25em + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 .first-time-edit-goal-container {
@@ -40,10 +43,5 @@ body.native .main.onboarding {
 
   .custom-stepper {
     margin-top: 0;
-    height: 100%;
-  }
-
-  .custom-stepper.fill > .custom-stepper-stage {
-    overflow: auto;
   }
 }

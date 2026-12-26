@@ -765,7 +765,6 @@ export function EditGoal({
         isFinishing={isSaving}
         stagesTitles={stagesTitles}
         stepperLabels={stepperLabels}
-        layout='fill'
         progress={firstTime ? 'compact' : 'steps'}
         titleEnd={
           activeStage === 'macros' ? (
