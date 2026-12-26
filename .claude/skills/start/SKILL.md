@@ -55,19 +55,19 @@ Task Progress:
 
 ### Step 1 — grill-me
 
-Read and follow `.cursor/skills/grill-me/SKILL.md` fully.
+Read and follow `.claude/skills/grill-me/SKILL.md` fully.
 
 Stay in grill-me until the user confirms shared understanding (or explicitly asks to move on). Then mark step 1 done.
 
 ### Step 2 — write-a-prd
 
-Read and follow `.cursor/skills/write-a-prd/SKILL.md` fully.
+Read and follow `.claude/skills/write-a-prd/SKILL.md` fully.
 
 Use grill-me outcomes as input. Produce the PRD file. Get user confirmation. Then mark step 2 done.
 
 ### Step 3 — prd-to-plan
 
-Read and follow `.cursor/skills/prd-to-plan/SKILL.md` fully.
+Read and follow `.claude/skills/prd-to-plan/SKILL.md` fully.
 
 Use the PRD from step 2. Produce the phased plan in `./plans/`. Get user approval on phase breakdown before writing the final plan file.
 

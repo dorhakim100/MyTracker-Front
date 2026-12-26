@@ -1,7 +1,6 @@
 ---
-description: React standards — idiomatic React, no DOM queries or workarounds
-globs: src/**/*.{ts,tsx}
-alwaysApply: false
+paths:
+  - "src/**/*.{ts,tsx}"
 ---
 
 # React standards

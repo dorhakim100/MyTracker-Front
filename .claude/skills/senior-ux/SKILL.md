@@ -39,7 +39,7 @@ Think like a senior product designer embedded on a frontend team — not a Dribb
 - Typography: purposeful hierarchy (size/weight/color), not font novelty for its own sake
 - Spacing rhythm from a small scale (4/8); align columns; avoid accidental gaps
 - States that feel designed: loading, empty, error, success, disabled, focus
-- Motion: follow `.cursor/skills/animation-guidance/SKILL.md` — subtle but noticeable; clarifies feedback, not decoration
+- Motion: follow `.claude/skills/animation-guidance/SKILL.md` — subtle but noticeable; clarifies feedback, not decoration
 - Forms: labels, validation placement, keyboard flow, destructive actions confirmed
 - Buttons are actions only. A card, row, or container stays a `div` even when the surface is clickable
 

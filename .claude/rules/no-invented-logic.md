@@ -1,8 +1,3 @@
----
-description: Agents may suggest logic, and they write it only after the user asks
-alwaysApply: true
----
-
 # Do not invent logic
 
 Agents do not invent logic on their own. They may suggest it in chat. They write it only after the user asks them to apply it.

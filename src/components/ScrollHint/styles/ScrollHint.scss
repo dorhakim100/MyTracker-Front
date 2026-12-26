@@ -165,6 +165,15 @@
     }
   }
 
+  // .has-timer pads .ptr__children by 90px while the timer sits 100px + 0.3rem above the nav.
+  .has-timer .ptr .scroll-hint-container.is-bottom {
+    bottom: calc(110px - 1.5em + 1rem);
+
+    &.capacitor {
+      bottom: calc(110px - 45px + 1rem);
+    }
+  }
+
   .page-container:not(.ptr) .scroll-hint-container.is-bottom {
     bottom: 0;
 
