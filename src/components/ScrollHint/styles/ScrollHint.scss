@@ -10,12 +10,6 @@
   }
 }
 
-// Regular pages already pad the scroller above the bottom nav.
-// The 100px lift is only for pull-to-refresh scrollers, which do not.
-.page-container:not(.ptr) .scroll-hint-container.capacitor.is-bottom {
-  bottom: calc(0.75rem + var(--scroll-hint-inset, 0px));
-}
-
 .alert-dialog-paper .scroll-hint-container.capacitor.is-bottom {
   bottom: calc(0.75rem + var(--scroll-hint-inset, 0px));
 }
@@ -75,7 +69,8 @@
   }
 
   &.is-bottom {
-    bottom: calc(0.75rem + var(--scroll-hint-inset, 0px));
+    // bottom: calc(0.75rem + var(--scroll-hint-inset, 0px));
+    bottom: calc(var(--scroll-hint-inset, 0px));
 
     .scroll-hint-button {
       transform: translateY(-100%);
@@ -103,13 +98,13 @@
   &.capacitor {
     &.is-bottom {
       .scroll-hint-button {
-        margin-bottom: -1rem;
+        // margin-bottom: -1rem;
       }
     }
 
     &.is-top {
       .scroll-hint-button {
-        margin-top: 1rem;
+        // margin-top: 1rem;
       }
     }
 
@@ -145,6 +140,41 @@
     height: 2.25rem;
     min-height: 2.25rem;
     margin-bottom: 0rem !important;
+  }
+}
+
+// Regular pages sit inside .main (padding-bottom: 1.5em on web, 45px on native;
+// padding-top: 52px on native) above the 100px fixed bottom nav.
+.main {
+  .page-container,
+  .ptr {
+    .scroll-hint-container.is-top {
+      top: 0.35rem;
+
+      &.capacitor .scroll-hint-button {
+        margin-top: 0;
+      }
+    }
+  }
+
+  .ptr .scroll-hint-container.is-bottom {
+    bottom: calc(100px - 1.5em + 0.75rem);
+
+    &.capacitor {
+      bottom: calc(100px - 45px + 0.75rem);
+    }
+  }
+
+  .page-container:not(.ptr) .scroll-hint-container.is-bottom {
+    bottom: 0;
+
+    .scroll-hint-button {
+      margin-top: calc(1.5em - 0.75rem);
+    }
+
+    &.capacitor .scroll-hint-button {
+      margin-top: calc(45px - 0.75rem);
+    }
   }
 }
 
