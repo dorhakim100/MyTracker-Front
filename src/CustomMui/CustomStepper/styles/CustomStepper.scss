@@ -22,7 +22,10 @@
   }
 
   .custom-stepper-stage {
-    min-height: calc(100vh - 375px);
+    min-height: calc(100vh - 300px) !important;
+    max-height: calc(
+      100vh - 56px - 30px - 1.25em - env(safe-area-inset-bottom)
+    ) !important;
   }
 
   &.fill {
