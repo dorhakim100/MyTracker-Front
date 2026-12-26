@@ -11,6 +11,7 @@ import { capitalizeFirstLetter } from '../../services/util.service'
 import AddIcon from '@mui/icons-material/Add'
 import RemoveIcon from '@mui/icons-material/Remove'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
+import { SlideDialogFilters } from '../SlideDialog/SlideDialogFilters'
 import { ExerciseDetails } from '../ExerciseDetails/ExerciseDetails'
 import { useState } from 'react'
 import { CircularProgress } from '@mui/material'
@@ -75,12 +76,14 @@ export function ExercisesSearch({
     <>
       <div className={`exercise-search-container ${className}`}>
         <ScrollHint position='bottom' justify='end' variant='strong' />
-        <ExercisesFilter
-          exerciseFilter={exerciseFilter}
-          onExerciseFilterChange={onExerciseFilterChange}
-          searchPlaceholder={placeholder}
-          resultsMsg={resultsMsg}
-        />
+        <SlideDialogFilters>
+          <ExercisesFilter
+            exerciseFilter={exerciseFilter}
+            onExerciseFilterChange={onExerciseFilterChange}
+            searchPlaceholder={placeholder}
+            resultsMsg={resultsMsg}
+          />
+        </SlideDialogFilters>
 
         {isInitialLoading ? (
           <div className='most-popular-exercises-loading'>

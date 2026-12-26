@@ -85,7 +85,6 @@ body.native .react-modal-sheet-root.full-dialog {
     border-start-start-radius: 10px;
     border-end-start-radius: 10px;
     overflow: hidden;
-    background: var(--canvas-color) !important;
     color: var(--ink-on-canvas);
 
     .slide-dialog-header,
@@ -100,7 +99,6 @@ body.native .react-modal-sheet-root.full-dialog {
       flex: 1;
       min-height: 0;
       overflow: auto;
-      background: var(--canvas-color) !important;
       color: var(--ink-on-canvas);
     }
   }
@@ -121,14 +119,6 @@ body.native .react-modal-sheet-root.full-dialog {
       inset-inline-start: 0;
     }
   }
-
-  html.dark-mode & {
-    .slide-dialog-drawer-paper,
-    .slide-dialog-content {
-      background: var(--canvas-color) !important;
-      color: var(--ink-on-canvas);
-    }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -142,7 +132,7 @@ body.native .react-modal-sheet-root.full-dialog {
 
 .react-modal-sheet-root:not(.dashboard) {
   .slide-dialog {
-    padding-bottom: calc(1.25em + env(safe-area-inset-bottom, 0px));
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -196,7 +186,22 @@ body.native .react-modal-sheet-root.full-dialog {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--canvas-color) !important;
+  background: transparent !important;
+  // Keeps pinned bars (position: fixed) aligned with the sheet, not the screen.
+  will-change: transform;
+
+  // The glass is a layer behind the content. On the sheet itself, it would make
+  // every frosted bar inside draw the sheet color twice and look solid.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    @include popup-glass(var(--canvas-color), var(--modal-glass-opacity));
+  }
+
   color: var(--ink-on-canvas);
   box-shadow: var(--popup-shadow) !important;
 
@@ -205,8 +210,6 @@ body.native .react-modal-sheet-root.full-dialog {
   }
 
   &.MuiPaper-root {
-    background: var(--canvas-color) !important;
-
     .slide-drag-handle {
       cursor: grab;
       position: absolute;
@@ -229,7 +232,7 @@ body.native .react-modal-sheet-root.full-dialog {
       border-bottom: none !important;
       border-top-right-radius: 18px;
       border-top-left-radius: 18px;
-      background-color: var(--canvas-color) !important;
+      background-color: transparent !important;
       color: var(--ink-on-canvas) !important;
       box-shadow: none !important;
       // border-top: 5px solid
@@ -286,7 +289,6 @@ body.native .react-modal-sheet-root.full-dialog {
 
   &.dark-mode {
     &.MuiPaper-root {
-      background-color: var(--canvas-color) !important;
       color: var(--ink-on-canvas) !important;
     }
 
@@ -295,7 +297,7 @@ body.native .react-modal-sheet-root.full-dialog {
     }
 
     .MuiToolbar-root {
-      background-color: var(--canvas-color) !important;
+      background-color: transparent !important;
       border-bottom: none !important;
       color: var(--ink-on-canvas) !important;
 
@@ -310,15 +312,10 @@ body.native .react-modal-sheet-root.full-dialog {
 }
 
 .slide-dialog-content {
-  background: var(--canvas-color) !important;
   color: var(--ink-on-canvas);
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   overscroll-behavior-y: contain;
-
-  &.dark-mode {
-    background-color: var(--canvas-color) !important;
-  }
 
   .slide-dialog-body-inner {
     min-height: 100%;
@@ -348,6 +345,33 @@ body.native .react-modal-sheet-root.full-dialog {
   flex-shrink: 0;
 }
 
+// Filters sit here, above the scroll area, so the content stops under them like
+// it does under the header.
+.slide-dialog .slide-dialog-filters {
+  flex-shrink: 0;
+  padding: 0.75rem 1rem 0.5rem;
+
+  &:empty {
+    display: none;
+  }
+
+  .search-container,
+  .exercises-filter-container {
+    position: static;
+    padding: 0;
+    background: transparent !important;
+  }
+}
+
+.slide-dialog-footer {
+  flex-shrink: 0;
+  padding: 0.75rem 1rem 0.25rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
 .slide-dialog-tab-panel {
   width: 100%;
   flex: 0 0 auto;
@@ -356,15 +380,37 @@ body.native .react-modal-sheet-root.full-dialog {
 }
 
 .react-modal-sheet-container {
-  background: var(--canvas-color) !important;
   color: var(--ink-on-canvas);
 }
 
 .react-modal-sheet-content,
 .react-modal-sheet-content-scroller,
 .slide-dialog-body,
-.slide-dialog-body-inner {
-  background: var(--canvas-color) !important;
+.slide-dialog-body-inner,
+.slide-dialog .slide-dialog-body-inner .item-search.dark-mode {
+  background: transparent !important;
+}
+
+// Cards and button groups need a thin edge to stand out from the glass.
+.slide-dialog {
+  .MuiToggleButtonGroup-root.custom-toggle,
+  .workout-card-container,
+  .week-day,
+  .item-category-tile,
+  .item-card,
+  .new-exercise-section {
+    border: 1px solid color-mix(in srgb, var(--ink-on-canvas) 12%, transparent);
+  }
+}
+
+// In a sheet, the weight graph sits directly on the glass. On pages it stays a card.
+// In a layer, !important wins over the solid card colors in helpers.scss.
+@layer glass {
+  .slide-dialog .weight-chart .card {
+    border: 0 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
 }
 
 body:has(.react-modal-sheet-root[data-sheet-state='open']),

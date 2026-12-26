@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import { Checkbox, FormControlLabel } from '@mui/material'
 import { RootState } from '../../store/store'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
+import { SlideDialogFilters } from '../SlideDialog/SlideDialogFilters'
 import { CustomInput } from '../../CustomMui/CustomInput/CustomInput'
 import { CustomSelect } from '../../CustomMui/CustomSelect/CustomSelect'
 import { InfoHint } from '../InfoHint/InfoHint'
@@ -168,80 +169,82 @@ export function WorkoutSearchDialog({
           <div className='workout-search-dialog'>
             <ScrollHint position='top' justify='start' variant='strong' />
             <ScrollHint position='bottom' justify='end' variant='strong' />
-            <div className='workout-search-filters'>
-              <CustomInput
-                value={draft}
-                onChange={setDraft}
-                placeholder={t('search')}
-                isRemoveIcon={true}
-              />
-
-              <div className='workout-search-checks'>
-                <FormControlLabel
-                  className='workout-search-check workout-search-past'
-                  control={
-                    <Checkbox
-                      className={prefs.favoriteColor}
-                      checked={isPastOnly}
-                      disabled={isPublic}
-                      onChange={(event) => setIsPastOnly(event.target.checked)}
-                    />
-                  }
-                  label={
-                    <Stack direction='row' alignItems='center' gap={0.8}>
-                      {t('pastOnly')}
-                      <RemoveDoneIcon />
-                    </Stack>
-                  }
+            <SlideDialogFilters>
+              <div className='workout-search-filters'>
+                <CustomInput
+                  value={draft}
+                  onChange={setDraft}
+                  placeholder={t('search')}
+                  isRemoveIcon={true}
                 />
-                <div className='workout-search-public'>
+
+                <div className='workout-search-checks'>
                   <FormControlLabel
-                    className='workout-search-check'
+                    className='workout-search-check workout-search-past'
                     control={
                       <Checkbox
                         className={prefs.favoriteColor}
-                        checked={isPublic}
-                        onChange={(event) =>
-                          onPublicChange(event.target.checked)
-                        }
+                        checked={isPastOnly}
+                        disabled={isPublic}
+                        onChange={(event) => setIsPastOnly(event.target.checked)}
                       />
                     }
                     label={
                       <Stack direction='row' alignItems='center' gap={0.8}>
-                        {t('publicSearch')}
-                        <LanguageIcon />
+                        {t('pastOnly')}
+                        <RemoveDoneIcon />
                       </Stack>
                     }
                   />
-                  <InfoHint
-                    title={t('publicHintTitle')}
-                    description={t('publicHint')}
-                  />
+                  <div className='workout-search-public'>
+                    <FormControlLabel
+                      className='workout-search-check'
+                      control={
+                        <Checkbox
+                          className={prefs.favoriteColor}
+                          checked={isPublic}
+                          onChange={(event) =>
+                            onPublicChange(event.target.checked)
+                          }
+                        />
+                      }
+                      label={
+                        <Stack direction='row' alignItems='center' gap={0.8}>
+                          {t('publicSearch')}
+                          <LanguageIcon />
+                        </Stack>
+                      }
+                    />
+                    <InfoHint
+                      title={t('publicHintTitle')}
+                      description={t('publicHint')}
+                    />
+                  </div>
                 </div>
+                <CustomSelect
+                  label={tApp('workout.pastRoutinesRange')}
+                  values={[...PAST_ROUTINES_RANGE_VALUES]}
+                  value={range}
+                  onChange={(value: string) =>
+                    setRange(value as PastRoutinesRange)
+                  }
+                  valueLabels={{
+                    [PAST_ROUTINES_RANGES.LAST_6]: tApp('workout.pastRangeLast6'),
+                    [PAST_ROUTINES_RANGES.LAST_3_MONTHS]: tApp(
+                      'workout.pastRangeLast3Months',
+                    ),
+                    [PAST_ROUTINES_RANGES.LAST_6_MONTHS]: tApp(
+                      'workout.pastRangeLast6Months',
+                    ),
+                    [PAST_ROUTINES_RANGES.LAST_YEAR]: tApp(
+                      'workout.pastRangeLastYear',
+                    ),
+                    [PAST_ROUTINES_RANGES.ALL]: tApp('workout.pastRangeAll'),
+                  }}
+                  className={`${prefs.favoriteColor} workout-search-range`}
+                />
               </div>
-              <CustomSelect
-                label={tApp('workout.pastRoutinesRange')}
-                values={[...PAST_ROUTINES_RANGE_VALUES]}
-                value={range}
-                onChange={(value: string) =>
-                  setRange(value as PastRoutinesRange)
-                }
-                valueLabels={{
-                  [PAST_ROUTINES_RANGES.LAST_6]: tApp('workout.pastRangeLast6'),
-                  [PAST_ROUTINES_RANGES.LAST_3_MONTHS]: tApp(
-                    'workout.pastRangeLast3Months',
-                  ),
-                  [PAST_ROUTINES_RANGES.LAST_6_MONTHS]: tApp(
-                    'workout.pastRangeLast6Months',
-                  ),
-                  [PAST_ROUTINES_RANGES.LAST_YEAR]: tApp(
-                    'workout.pastRangeLastYear',
-                  ),
-                  [PAST_ROUTINES_RANGES.ALL]: tApp('workout.pastRangeAll'),
-                }}
-                className={`${prefs.favoriteColor} workout-search-range`}
-              />
-            </div>
+            </SlideDialogFilters>
 
             {isLoading ? (
               <div className='workouts-list-container workout-search-list skeleton'>

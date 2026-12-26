@@ -42,7 +42,6 @@
   flex-shrink: 0;
   gap: 0.75rem;
   padding: 0.6rem 0.85rem 0.2rem;
-  background-color: var(--canvas-color);
 
   .session-label {
     background-color: $picker-color-orange;
@@ -76,7 +75,7 @@
 }
 
 .MuiChatMessageList-root {
-  background-color: var(--canvas-color) !important;
+  background-color: transparent !important;
 }
 
 .MuiChatMessage-bubble {
@@ -114,7 +113,7 @@
 }
 
 .MuiChatComposer-root {
-  background-color: var(--canvas-color) !important;
+  background-color: transparent !important;
   border-color: color-mix(in srgb, $ink-on-canvas 16%, transparent) !important;
   color: $ink-on-canvas;
 
@@ -260,10 +259,6 @@
 
 html.dark-mode .exercise-chat-container,
 body.dark-mode .exercise-chat-container {
-  .MuiChatMessageList-root {
-    background-color: var(--canvas-color) !important;
-  }
-
   .MuiChatMessage-roleUser .MuiChatMessage-bubble {
     background-color: var(--exercise-chat-accent);
     color: $white;
@@ -353,15 +348,12 @@ html.dark-mode .exercise-chat-container.green,
 body.dark-mode .exercise-chat-container.green {
   .MuiChatMessage-roleUser .MuiChatMessage-bubble {
     color: $dark-gray;
+    -webkit-text-fill-color: $dark-gray;
   }
 
   .MuiChatMessage-roleUser .MuiChatMessage-inlineMeta,
   .MuiChatMessage-roleUser .MuiChatMessage-inlineMeta *,
-  .MuiChatMessage-roleUser .MuiChatMessage-meta,
-  .MuiChatMessage-roleUser .MuiChatMessage-meta,
-  .css-eak0ip-MuiChatMessage-groupAuthorName,
-  .css-lzdtim-MuiChatMessage-groupAuthorName,
-  * {
+  .MuiChatMessage-roleUser .MuiChatMessage-meta {
     color: $dark-gray !important;
     -webkit-text-fill-color: $dark-gray !important;
     fill: $dark-gray !important;

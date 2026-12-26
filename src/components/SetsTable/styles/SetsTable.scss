@@ -53,7 +53,6 @@
   }
 
   &.dark-mode {
-    background-color: $dark-gray;
     color: $white;
 
     .MuiTableCell-root {
@@ -75,18 +74,6 @@
         // border-bottom: 1px solid $darker-gray !important;
         border-color: $darker-gray !important;
       }
-    }
-
-    .session-sets {
-      background-color: $darker-gray;
-      box-shadow: inset 0 1px 0 $dark-mode-border;
-    }
-  }
-
-  html.dark-mode & {
-    .session-sets {
-      background-color: $darker-gray;
-      box-shadow: inset 0 1px 0 $dark-mode-border;
     }
   }
 }

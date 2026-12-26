@@ -20,6 +20,8 @@ import {
   type SlideDialogTabs,
 } from './slide-dialog-tabs'
 import { SlideDialogScrollerContext } from './slide-dialog-scroller'
+import { SlideDialogFiltersContext } from './SlideDialogFilters'
+import { SlideDialogFooterContext } from './SlideDialogFooter'
 import { useKeyboardHeight } from '../../hooks/useKeyboardHeight'
 import {
   popSlideDialogZIndex,
@@ -480,6 +482,12 @@ function DashboardDrawer({
   const isRtl = prefs.lang === 'he'
   const transitionMs = SHEET_DURATION * 1000
   const [scroller, setScroller] = React.useState<HTMLDivElement | null>(null)
+  const [filtersSlot, setFiltersSlot] = React.useState<HTMLDivElement | null>(
+    null,
+  )
+  const [footerSlot, setFooterSlot] = React.useState<HTMLDivElement | null>(
+    null,
+  )
 
   return (
     <Drawer
@@ -528,11 +536,17 @@ function DashboardDrawer({
         />
       </div>
       {tabBar}
+      <div className='slide-dialog-filters' ref={setFiltersSlot} />
       <div className='slide-dialog-content' ref={setScroller}>
         <SlideDialogScrollerContext.Provider value={scroller}>
-          <div className='slide-dialog-body-inner'>{component}</div>
+          <SlideDialogFiltersContext.Provider value={filtersSlot}>
+            <SlideDialogFooterContext.Provider value={footerSlot}>
+              <div className='slide-dialog-body-inner'>{component}</div>
+            </SlideDialogFooterContext.Provider>
+          </SlideDialogFiltersContext.Provider>
         </SlideDialogScrollerContext.Provider>
       </div>
+      <div className='slide-dialog-footer' ref={setFooterSlot} />
     </Drawer>
   )
 }
@@ -563,6 +577,12 @@ function SlideDialogSheet({
   const { yProgress } = Sheet.useContext()
   const scrollerNode = React.useRef<HTMLDivElement | null>(null)
   const [scroller, setScroller] = React.useState<HTMLDivElement | null>(null)
+  const [filtersSlot, setFiltersSlot] = React.useState<HTMLDivElement | null>(
+    null,
+  )
+  const [footerSlot, setFooterSlot] = React.useState<HTMLDivElement | null>(
+    null,
+  )
 
   const scrollerRef = React.useMemo(
     () => ({
@@ -600,6 +620,7 @@ function SlideDialogSheet({
         />
       </Sheet.Header>
       {tabBar}
+      <div className='slide-dialog-filters' ref={setFiltersSlot} />
       <Sheet.Content
         disableDrag
         className='slide-dialog-body'
@@ -609,9 +630,14 @@ function SlideDialogSheet({
         }`}
       >
         <SlideDialogScrollerContext.Provider value={scroller}>
-          <div className='slide-dialog-body-inner'>{component}</div>
+          <SlideDialogFiltersContext.Provider value={filtersSlot}>
+            <SlideDialogFooterContext.Provider value={footerSlot}>
+              <div className='slide-dialog-body-inner'>{component}</div>
+            </SlideDialogFooterContext.Provider>
+          </SlideDialogFiltersContext.Provider>
         </SlideDialogScrollerContext.Provider>
       </Sheet.Content>
+      <div className='slide-dialog-footer' ref={setFooterSlot} />
     </Sheet.Container>
   )
 }

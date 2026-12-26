@@ -62,6 +62,8 @@ body {
   overscroll-behavior-y: none;
 
   --canvas-color: var(--light-paper);
+  --popup-surface: #{$white};
+  --glass-card-color: color-mix(in srgb, var(--popup-surface) 65%, transparent);
   --accent: var(--primary-color);
   --accent-ink: var(--primary-color-dark);
   --picker-wash: var(--picker-wash-primary);
@@ -131,6 +133,7 @@ body {
 
   &.dark-mode {
     --canvas-color: #{$dark-gray};
+    --popup-surface: #{$darker-gray};
     --ink-on-canvas: #{$neutral-gray};
     --ink-on-surface: #c8d2d2;
     --accent-ink: var(--accent);
@@ -164,46 +167,51 @@ body {
         color-mix(in srgb, var(--accent) var(--chrome-ring), transparent) !important;
     }
 
-    .slide-dialog-content {
-      background-color: var(--canvas-color) !important;
-    }
     &.blue {
       --canvas-color: #{$dark-gray-blue};
+      --popup-surface: #{$darker-gray-blue};
       --accent: var(--picker-color-blue);
       --picker-wash: var(--picker-wash-blue);
     }
     &.yellow {
       --canvas-color: #{$dark-gray-yellow};
+      --popup-surface: #{$darker-gray-yellow};
       --accent: var(--picker-color-yellow);
       --picker-wash: var(--picker-wash-yellow);
     }
     &.red {
       --canvas-color: #{$dark-gray-red};
+      --popup-surface: #{$darker-gray-red};
       --accent: var(--picker-color-red);
       --picker-wash: var(--picker-wash-red);
     }
     &.orange {
       --canvas-color: #{$dark-gray-orange};
+      --popup-surface: #{$darker-gray-orange};
       --accent: var(--picker-color-orange);
       --picker-wash: var(--picker-wash-orange);
     }
     &.green {
       --canvas-color: #{$dark-gray-green};
+      --popup-surface: #{$darker-gray-green};
       --accent: var(--picker-color-green);
       --picker-wash: var(--picker-wash-green);
     }
     &.deepPurple {
       --canvas-color: #{$dark-gray-deep-purple};
+      --popup-surface: #{$darker-gray-deep-purple};
       --accent: var(--picker-color-deep-purple);
       --picker-wash: var(--picker-wash-deep-purple);
     }
     &.purple {
       --canvas-color: #{$dark-gray-purple};
+      --popup-surface: #{$darker-gray-purple};
       --accent: var(--picker-color-purple);
       --picker-wash: var(--picker-wash-purple);
     }
     &.pink {
       --canvas-color: #{$dark-gray-pink};
+      --popup-surface: #{$darker-gray-pink};
       --accent: var(--picker-color-pink);
       --picker-wash: var(--picker-wash-pink);
     }

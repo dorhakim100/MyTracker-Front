@@ -1,5 +1,4 @@
-.change-exercise-container {
-  padding: 1rem;
+.change-exercise-filters {
   display: grid;
   gap: 0.5rem;
 
@@ -8,6 +7,12 @@
     grid-template-columns: repeat(2, 1fr);
     align-items: center;
   }
+}
+
+.change-exercise-container {
+  padding: 1rem;
+  display: grid;
+  gap: 0.5rem;
 
   .MuiListItemText-primary,
   .MuiListItemText-secondary {

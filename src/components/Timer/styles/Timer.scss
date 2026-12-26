@@ -8,7 +8,6 @@
   transform-origin: center bottom;
   transition: transform 0.28s ease-out, opacity 0.28s ease-out;
 
-  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.845));
   &.is-exiting {
     transform: scale(0.82);
     opacity: 0;
@@ -23,15 +22,19 @@
     }
   }
 
+  // The slide wrapper cuts what is outside it, so the surface and its shadow sit on it.
   > div {
     width: 100%;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--ink-on-canvas) 12%, transparent);
+    box-shadow: var(--popup-shadow);
+    @include popup-glass;
   }
 
   .timer {
     --progress-accent: var(--accent);
-    --ring-trail: #fff;
+    --ring-trail: color-mix(in srgb, var(--ink-on-canvas) 15%, transparent);
     height: 100px !important;
-    border-radius: 10px;
     display: grid;
     grid-template-rows: 1fr auto;
     grid-template-columns: auto 1fr;
@@ -39,13 +42,7 @@
     gap: 0rem 0.8rem;
     text-align: start !important;
     overflow: hidden;
-    color: #fff !important;
-    background-color: color-mix(
-      in srgb,
-      var(--accent) 40%,
-      var(--canvas-color)
-    ) !important;
-    @include tinted-ring(var(--chrome-ring));
+    color: var(--ink-on-canvas) !important;
 
     .MuiTypography-root,
     h6 {

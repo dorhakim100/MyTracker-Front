@@ -9,7 +9,6 @@
 .workout-search-filters {
   display: grid;
   gap: 0.75rem;
-  margin-block: 0.75rem;
   .custom-select {
     justify-self: end;
   }
@@ -40,8 +39,8 @@
   margin: 0;
 }
 
-html.dark-mode .workout-search-dialog,
-body.dark-mode .workout-search-dialog {
+html.dark-mode .workout-search-filters,
+body.dark-mode .workout-search-filters {
   .MuiCheckbox-root.Mui-disabled {
     color: color-mix(in srgb, var(--ink-on-canvas) 55%, transparent);
   }

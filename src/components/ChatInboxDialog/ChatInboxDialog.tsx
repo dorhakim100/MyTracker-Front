@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import AddIcon from '@mui/icons-material/Add'
 import { RootState } from '../../store/store'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
+import { SlideDialogFilters } from '../SlideDialog/SlideDialogFilters'
 import { useSlideDialogHeaderAction } from '../SlideDialog/slide-dialog-header-action'
 import { CustomList } from '../../CustomMui/CustomList/CustomList'
 import { CustomButton } from '../../CustomMui/CustomButton/CustomButton'
@@ -160,12 +161,14 @@ function ChatInboxContent({
         justify='end'
         variant='strong'
       />
-      <CustomInput
-        value={draft}
-        onChange={setDraft}
-        placeholder={t('searchInbox')}
-        isRemoveIcon={true}
-      />
+      <SlideDialogFilters>
+        <CustomInput
+          value={draft}
+          onChange={setDraft}
+          placeholder={t('searchInbox')}
+          isRemoveIcon={true}
+        />
+      </SlideDialogFilters>
       {filteredRows.length === 0 ? (
         isDirectInboxLoaded() ? (
           <EmptyState
@@ -271,12 +274,14 @@ function ChatPeopleSearch({
         justify='end'
         variant='strong'
       />
-      <CustomInput
-        value={draft}
-        onChange={setDraft}
-        placeholder={t('search')}
-        isRemoveIcon={true}
-      />
+      <SlideDialogFilters>
+        <CustomInput
+          value={draft}
+          onChange={setDraft}
+          placeholder={t('search')}
+          isRemoveIcon={true}
+        />
+      </SlideDialogFilters>
       {isLoading ? (
         <CustomList
           items={[]}

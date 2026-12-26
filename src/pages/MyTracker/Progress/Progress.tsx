@@ -106,6 +106,7 @@ export function Progress() {
         style={{ overflowY: 'hidden' }}
       >
         <WeightChart
+          padding
           sentUser={user || undefined}
           setSelectedDate={setSelectedDate}
         />

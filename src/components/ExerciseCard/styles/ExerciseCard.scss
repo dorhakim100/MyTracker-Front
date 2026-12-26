@@ -220,3 +220,14 @@
     }
   }
 }
+
+.exercise-card-container.glossy {
+  border: 1px solid color-mix(in srgb, var(--ink-on-canvas) 12%, transparent);
+}
+
+// In a layer, !important wins over the solid card colors in helpers.scss.
+@layer glass {
+  .exercise-card-container.glossy {
+    background-color: var(--glass-card-color) !important;
+  }
+}

@@ -167,6 +167,7 @@
 
   outline: none;
   box-shadow: var(--popup-shadow) !important;
+  @include popup-glass;
 
   .MuiButtonBase-root {
     // background-color: $primary-color;

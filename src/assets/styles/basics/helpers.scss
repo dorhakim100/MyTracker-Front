@@ -184,36 +184,9 @@ html.dark-mode .subtle-bg {
 // Menu item selected states with color support (inherited from body)
 body.dark-mode {
   .MuiPaper-root:has(.MuiMenu-list) {
-    // background-color: $primary-color-dark !important;
-    background-color: $menu-bg !important;
     .MuiMenuItem-root.Mui-selected {
       background-color: $primary-color-darker !important;
       // color: $primary-color !important;
-    }
-
-    &.blue {
-      // background-color: $menu-bg-blue !important;
-    }
-    &.yellow {
-      background-color: $menu-bg-yellow !important;
-    }
-    &.red {
-      background-color: $menu-bg-red !important;
-    }
-    &.orange {
-      background-color: $menu-bg-orange !important;
-    }
-    &.green {
-      background-color: $menu-bg-green !important;
-    }
-    &.deepPurple {
-      background-color: $menu-bg-deep-purple !important;
-    }
-    &.purple {
-      background-color: $menu-bg-purple !important;
-    }
-    &.pink {
-      background-color: $menu-bg-pink !important;
     }
   }
 
@@ -287,7 +260,9 @@ body.dark-mode {
       .slide-dialog
     ):not(.navigator-container):not(.trainer-dashboard-container):not(
       .navigation
-    ):not(.item-category-tile):not(.item-card) {
+    ):not(.item-category-tile):not(.item-card):not(.options-menu-paper):not(
+      .select-paper
+    ) {
     background-color: $darker-gray !important;
 
     &.blue {
@@ -335,7 +310,10 @@ body.dark-mode {
 
   // MuiPaper background colors (excluding menus)
   &.blue
-    .MuiPaper-root:not(:has(.MuiMenu-list)):not(.slide-dialog):not(
+    .MuiPaper-root:not(:has(.MuiMenu-list)):not(
+      .slide-dialog,
+      .MuiAppBar-positionFixed
+    ):not(
       .MuiDialog-paper
     ):not(.navigator-container):not(.trainer-dashboard-container):not(
       .navigation
@@ -358,7 +336,10 @@ body.dark-mode {
     }
   }
   &.yellow
-    .MuiPaper-root:not(:has(.MuiMenu-list)):not(.slide-dialog):not(
+    .MuiPaper-root:not(:has(.MuiMenu-list)):not(
+      .slide-dialog,
+      .MuiAppBar-positionFixed
+    ):not(
       .MuiDialog-paper
     ):not(.navigation):not(.item-category-tile):not(.item-card) {
     background-color: $darker-gray-yellow !important;
@@ -379,7 +360,10 @@ body.dark-mode {
     }
   }
   &.red
-    .MuiPaper-root:not(:has(.MuiMenu-list)):not(.slide-dialog):not(
+    .MuiPaper-root:not(:has(.MuiMenu-list)):not(
+      .slide-dialog,
+      .MuiAppBar-positionFixed
+    ):not(
       .MuiDialog-paper
     ):not(.navigation):not(.item-category-tile):not(.item-card) {
     background-color: $darker-gray-red !important;
@@ -400,7 +384,10 @@ body.dark-mode {
     }
   }
   &.orange
-    .MuiPaper-root:not(:has(.MuiMenu-list)):not(.slide-dialog):not(
+    .MuiPaper-root:not(:has(.MuiMenu-list)):not(
+      .slide-dialog,
+      .MuiAppBar-positionFixed
+    ):not(
       .MuiDialog-paper
     ):not(.navigation):not(.item-category-tile):not(.item-card) {
     background-color: $darker-gray-orange !important;
@@ -421,7 +408,10 @@ body.dark-mode {
     }
   }
   &.green
-    .MuiPaper-root:not(:has(.MuiMenu-list)):not(.slide-dialog):not(
+    .MuiPaper-root:not(:has(.MuiMenu-list)):not(
+      .slide-dialog,
+      .MuiAppBar-positionFixed
+    ):not(
       .MuiDialog-paper
     ):not(.navigation):not(.item-category-tile):not(.item-card) {
     background-color: $darker-gray-green !important;
@@ -442,7 +432,10 @@ body.dark-mode {
     }
   }
   &.deepPurple
-    .MuiPaper-root:not(:has(.MuiMenu-list)):not(.slide-dialog):not(
+    .MuiPaper-root:not(:has(.MuiMenu-list)):not(
+      .slide-dialog,
+      .MuiAppBar-positionFixed
+    ):not(
       .MuiDialog-paper
     ):not(.navigation):not(.item-category-tile):not(.item-card) {
     background-color: $darker-gray-deep-purple !important;
@@ -463,7 +456,10 @@ body.dark-mode {
     }
   }
   &.purple
-    .MuiPaper-root:not(:has(.MuiMenu-list)):not(.slide-dialog):not(
+    .MuiPaper-root:not(:has(.MuiMenu-list)):not(
+      .slide-dialog,
+      .MuiAppBar-positionFixed
+    ):not(
       .MuiDialog-paper
     ):not(.navigation):not(.item-category-tile):not(.item-card) {
     background-color: $darker-gray-purple !important;
@@ -484,7 +480,10 @@ body.dark-mode {
     }
   }
   &.pink
-    .MuiPaper-root:not(:has(.MuiMenu-list)):not(.slide-dialog):not(
+    .MuiPaper-root:not(:has(.MuiMenu-list)):not(
+      .slide-dialog,
+      .MuiAppBar-positionFixed
+    ):not(
       .MuiDialog-paper
     ):not(.navigation):not(.item-category-tile):not(.item-card) {
     background-color: $darker-gray-pink !important;
@@ -530,50 +529,50 @@ body.dark-mode {
   &.pink .MuiAccordion-root {
     background-color: $darker-gray-pink !important;
   }
-  // MuiBox-root background colors
-  &.blue .MuiBox-root {
+  // MuiBox-root background colors. Pop-ups are glass, so their boxes stay clear.
+  &.blue .MuiBox-root:where(:not(.slide-dialog *, .MuiDialog-paper *)) {
     background-color: $darker-gray-blue !important;
     &.results {
       background-color: transparent !important;
     }
   }
-  &.yellow .MuiBox-root {
+  &.yellow .MuiBox-root:where(:not(.slide-dialog *, .MuiDialog-paper *)) {
     background-color: $darker-gray-yellow !important;
     &.results {
       background-color: transparent !important;
     }
   }
-  &.red .MuiBox-root {
+  &.red .MuiBox-root:where(:not(.slide-dialog *, .MuiDialog-paper *)) {
     background-color: $darker-gray-red !important;
     &.results {
       background-color: transparent !important;
     }
   }
-  &.orange .MuiBox-root {
+  &.orange .MuiBox-root:where(:not(.slide-dialog *, .MuiDialog-paper *)) {
     background-color: $darker-gray-orange !important;
     &.results {
       background-color: transparent !important;
     }
   }
-  &.green .MuiBox-root {
+  &.green .MuiBox-root:where(:not(.slide-dialog *, .MuiDialog-paper *)) {
     background-color: $darker-gray-green !important;
     &.results {
       background-color: transparent !important;
     }
   }
-  &.deepPurple .MuiBox-root {
+  &.deepPurple .MuiBox-root:where(:not(.slide-dialog *, .MuiDialog-paper *)) {
     background-color: $darker-gray-deep-purple !important;
     &.results {
       background-color: transparent !important;
     }
   }
-  &.purple .MuiBox-root {
+  &.purple .MuiBox-root:where(:not(.slide-dialog *, .MuiDialog-paper *)) {
     background-color: $darker-gray-purple !important;
     &.results {
       background-color: transparent !important;
     }
   }
-  &.pink .MuiBox-root {
+  &.pink .MuiBox-root:where(:not(.slide-dialog *, .MuiDialog-paper *)) {
     background-color: $darker-gray-pink !important;
     &.results {
       background-color: transparent !important;

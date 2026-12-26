@@ -28,6 +28,7 @@ import {
   setEditMealItem,
 } from '../../store/actions/item.actions'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
+import { SlideDialogFilters } from '../SlideDialog/SlideDialogFilters'
 import { useSlideDialogTitle } from '../SlideDialog/slide-dialog-title'
 import { ItemDetails } from '../ItemDetails/ItemDetails'
 import { BarcodeScanner } from '../BarcodeScanner/BarcodeScanner'
@@ -640,17 +641,19 @@ export function ItemSearch({ onAddToMealClick, onPickItem }: ItemSearchProps) {
         }`}
       >
         <ScrollHint position='bottom' justify='end' variant='strong' />
-        <ItemFilter
-          filter={filter}
-          onFilterChange={onFilterChange}
-          onClearQuery={onClearQuery}
-          onCustomLog={onPickItem ? undefined : onCustomLog}
-          onScan={onPickItem ? undefined : onScan}
-          // onBack={browseView || filter.txt ? onBack : undefined}
-          onBack={onBack}
-          backDisabled={getBackDisabled()}
-          backLabel={tCategories('back')}
-        />
+        <SlideDialogFilters>
+          <ItemFilter
+            filter={filter}
+            onFilterChange={onFilterChange}
+            onClearQuery={onClearQuery}
+            onCustomLog={onPickItem ? undefined : onCustomLog}
+            onScan={onPickItem ? undefined : onScan}
+            // onBack={browseView || filter.txt ? onBack : undefined}
+            onBack={onBack}
+            backDisabled={getBackDisabled()}
+            backLabel={tCategories('back')}
+          />
+        </SlideDialogFilters>
 
         <div key={viewKey} className={`item-search-view ${slideClass}`.trim()}>
           {isCategoryHome && (

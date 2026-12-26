@@ -6,7 +6,7 @@
   box-shadow: $card-lift-shadow;
   text-align: start;
   color: var(--ink-on-canvas);
-  background: color-mix(in srgb, var(--ink-on-canvas) 6%, var(--canvas-color));
+  background: var(--glass-card-color);
   border: 1px solid color-mix(in srgb, var(--ink-on-canvas) 14%, transparent);
   width: 100%;
   max-width: 100%;

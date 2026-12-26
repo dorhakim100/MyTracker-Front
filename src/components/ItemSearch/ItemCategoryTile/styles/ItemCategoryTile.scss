@@ -21,18 +21,21 @@
     color: $white;
     box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.3);
   }
+
+  // The text color at a low opacity gives a shade of the card itself.
+  .MuiTouchRipple-root {
+    color: inherit;
+  }
 }
 
 // Lift the tile off the sheet canvas. Mixing against --canvas-color keeps the
 // tint of the active favorite color in every mode.
 body.dark-mode .item-category-tile.card {
-  &:not(.primary) {
-    background-color: color-mix(
-      in srgb,
-      $white 9%,
-      var(--canvas-color)
-    ) !important;
-  }
+  background-color: color-mix(
+    in srgb,
+    $white 12%,
+    var(--canvas-color)
+  ) !important;
 }
 
 .item-category-tile-art {

@@ -10,7 +10,7 @@
   height: 100dvh;
   min-height: 100dvh;
   padding-top: 30px;
-  // Same bottom space as the dialogs, above the home indicator or nav bar.
+  // Bottom space above the home indicator or nav bar.
   padding-bottom: calc(1.25em + env(safe-area-inset-bottom, 0px));
 }
 

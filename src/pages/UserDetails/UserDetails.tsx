@@ -105,6 +105,7 @@ export function UserDetails() {
       {isDashboard && (
         <div className='weight-chart-container'>
           <WeightChart
+            padding
             sentUser={viewedUser || undefined}
             onOpenStatistics={
               viewedUser ? () => setStatisticsOpen(true) : undefined

@@ -19,11 +19,7 @@
   padding: 0.5rem;
   min-height: 4.5rem;
   border-radius: 0.3rem;
-  background-color: $light-gray;
-
-  &.dark-mode {
-    background-color: $very-dark-gray;
-  }
+  background-color: var(--glass-card-color);
 
   .letter {
     font-size: 0.72rem;

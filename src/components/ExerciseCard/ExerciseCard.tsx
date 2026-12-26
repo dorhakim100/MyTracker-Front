@@ -66,6 +66,7 @@ interface SlideDialogOptions {
 interface ExerciseCardProps {
   exercise: Exercise
   className?: string
+  variant?: 'regular' | 'glossy'
   onDelete?: (exercise: Exercise) => void
   onClick?: (exercise: Exercise) => void
   showEquipment?: boolean
@@ -110,6 +111,7 @@ interface ExerciseCardProps {
 export function ExerciseCard({
   exercise,
   className = '',
+  variant = 'regular',
   onDelete,
   onClick,
   instructions,
@@ -575,7 +577,7 @@ export function ExerciseCard({
       <AnimatedWrapper disabled={isOpen} animationType='grow'>
         <FillProgress value={percentageDone} className='exercise-card-fill'>
           <Card
-            className={`exercise-card-container ${className} ${
+            className={`exercise-card-container ${variant} ${className} ${
               prefs.isDarkMode ? 'dark-mode' : ''
             } ${prefs.favoriteColor} ${isOpen ? 'open' : 'closed'} ${
               isDashboard ? 'dashboard' : ''

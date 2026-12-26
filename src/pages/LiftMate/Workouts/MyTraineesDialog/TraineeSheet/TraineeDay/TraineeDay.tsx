@@ -49,7 +49,10 @@ export function TraineeDay({
 
   async function loadDay() {
     try {
-      const nextDay = await dayService.findDay(trainee._id, selectedDate)
+      // The lookup returns log ids only. The full logs come with the day itself.
+      const foundDay = await dayService.findDay(trainee._id, selectedDate)
+      const nextDay =
+        foundDay?._id && (await dayService.getById(foundDay._id, null))
       setDay(
         nextDay || {
           date: selectedDate,

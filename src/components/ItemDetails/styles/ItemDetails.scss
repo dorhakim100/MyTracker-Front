@@ -2,12 +2,8 @@
   display: grid;
   align-items: start;
   gap: 0.75rem;
-  padding: 1rem 1rem 12.5rem;
+  padding: 1rem;
   animation: item-details-in 220ms ease-out;
-
-  &.no-edit {
-    padding-bottom: 1rem;
-  }
 
   .hero {
     display: grid;
@@ -436,23 +432,10 @@
 }
 
 .item-details-dock {
-  position: fixed;
-  bottom: 0;
-  inset-inline: 0;
-  z-index: 1290;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(2, 1fr);
   gap: 0.55rem;
-  padding: 0.7rem 1rem calc(0.85rem + 15px);
-  background: color-mix(in srgb, var(--canvas-color) 94%, transparent);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 -8px 24px color-mix(in srgb, #000 10%, transparent);
-
-  html.dark-mode & {
-    box-shadow: none;
-    border-top: 1px solid color-mix(in srgb, $white 8%, transparent);
-  }
 
   .item-details-fab.MuiFab-extended,
   .custom-floating-button-wrapper {
@@ -494,15 +477,15 @@
     }
   }
 
+  // A logged food shows both fields, so the meal moves below the serving size.
+  .serving-size ~ .meal {
+    grid-row: 2/3;
+  }
+
   .custom-floating-button-wrapper {
     grid-column: 2/3;
     grid-row: 2/3;
   }
-}
-
-// The dock covers the bottom of the sheet, so the scroll hint sits above it.
-.slide-dialog-content:has(.item-details-dock) .scroll-hint-container.is-bottom {
-  bottom: calc(10rem - env(safe-area-inset-bottom, 0px));
 }
 
 @keyframes item-details-in {

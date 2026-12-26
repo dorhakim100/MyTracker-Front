@@ -92,6 +92,7 @@ body.dark-mode .options-menu-paper {
 
 .options-menu-paper {
   @include favorite-accent;
+  @include popup-glass;
   outline: none !important;
   box-shadow: var(--popup-shadow) !important;
 
@@ -133,47 +134,6 @@ body.dark-mode .options-menu-paper {
     .MuiSvgIcon-root {
       color: inherit !important;
       fill: currentColor !important;
-    }
-
-    &.blue {
-      li {
-        background-color: $darker-gray-blue !important;
-      }
-    }
-    &.green {
-      li {
-        background-color: $darker-gray-green !important;
-      }
-    }
-    &.yellow {
-      li {
-        background-color: $darker-gray-yellow !important;
-      }
-    }
-    &.red {
-      li {
-        background-color: $darker-gray-red !important;
-      }
-    }
-    &.orange {
-      li {
-        background-color: $darker-gray-orange !important;
-      }
-    }
-    &.purple {
-      li {
-        background-color: $darker-gray-purple !important;
-      }
-    }
-    &.pink {
-      li {
-        background-color: $darker-gray-pink !important;
-      }
-    }
-    &.deepPurple {
-      li {
-        background-color: $darker-gray-deep-purple !important;
-      }
     }
   }
 }

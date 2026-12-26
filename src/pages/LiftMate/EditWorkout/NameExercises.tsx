@@ -276,6 +276,7 @@ export function NameExercises({
       return (
         <ExerciseCard
           key={exercise.exerciseId}
+          variant='glossy'
           exercise={exercise}
           onDelete={onDeleteExercise}
           workoutName={workout.name}

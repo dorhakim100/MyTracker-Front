@@ -20,6 +20,13 @@
     color: $white;
     box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.3);
   }
+
+  // The text color at a low opacity gives a shade of the card itself.
+  // The z-index puts it above the photo, so the press covers the whole card.
+  .MuiTouchRipple-root {
+    z-index: 1;
+    color: inherit;
+  }
 }
 
 // Lift the card off the sheet canvas. Mixing against --canvas-color keeps the

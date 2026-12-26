@@ -14,6 +14,7 @@ import { getArrayOfNumbers, getCurrMeal } from '../../services/util.service'
 import { searchService } from '../../services/search/search-service'
 import Typography from '@mui/material/Typography'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
+import { SlideDialogFooter } from '../SlideDialog/SlideDialogFooter'
 import { useSlideDialogHeaderAction } from '../SlideDialog/slide-dialog-header-action'
 import { useUnitPrefs } from '../../hooks/useUnitPrefs'
 import { displayFood } from '../../services/units/units.service'
@@ -1925,18 +1926,20 @@ export function ItemDetails({
           </div>
         ) : (
           !previewItem && (
-            <div className='item-details-dock'>
-              {renderEditOptions(true)}
-              <CustomFloatingButton
-                text={
-                  editMealItem ? tDetails('updateMeal') : tDetails('addToMeal')
-                }
-                icon={editMealItem ? <CheckIcon /> : <AddIcon />}
-                size='medium'
-                className={`item-details-fab ${prefs.favoriteColor}`}
-                onClick={getOnClick()}
-              />
-            </div>
+            <SlideDialogFooter>
+              <div className='item-details-dock'>
+                {renderEditOptions(true)}
+                <CustomFloatingButton
+                  text={
+                    editMealItem ? tDetails('updateMeal') : tDetails('addToMeal')
+                  }
+                  icon={editMealItem ? <CheckIcon /> : <AddIcon />}
+                  size='medium'
+                  className={`item-details-fab ${prefs.favoriteColor}`}
+                  onClick={getOnClick()}
+                />
+              </div>
+            </SlideDialogFooter>
           )
         )}
         {canSaveCustomItem && (

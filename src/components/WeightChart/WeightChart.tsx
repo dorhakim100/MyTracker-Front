@@ -43,6 +43,7 @@ interface WeightChartProps {
   setSelectedDate?: (date: Date) => void
   sentUser: User | undefined
   onOpenStatistics?: () => void
+  padding?: boolean
 }
 
 interface Stats {
@@ -68,6 +69,7 @@ export function WeightChart({
   setSelectedDate,
   sentUser,
   onOpenStatistics,
+  padding = false,
 }: WeightChartProps) {
   const { t } = useTranslation()
   const { weightUnit } = useUnitPrefs()
@@ -221,9 +223,9 @@ export function WeightChart({
       <div className={`weight-chart ${className}`}>
         <Card
           variant='outlined'
-          className={`card weight   ${prefs.isDarkMode ? 'dark-mode' : ''} ${
-            prefs.favoriteColor
-          }`}
+          className={`card weight ${padding ? 'padded' : ''} ${
+            prefs.isDarkMode ? 'dark-mode' : ''
+          } ${prefs.favoriteColor}`}
         >
           <div className='header'>
             {onOpenStatistics && (

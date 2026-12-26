@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { RootState } from '../../../../store/store'
 import { SlideDialog } from '../../../../components/SlideDialog/SlideDialog'
+import { SlideDialogFilters } from '../../../../components/SlideDialog/SlideDialogFilters'
 import { CustomList } from '../../../../CustomMui/CustomList/CustomList'
 import { MyTraineesFilters } from './MyTraineesFilters/MyTraineesFilters'
 import { TraineeStatusChip } from './TraineeStatusChip/TraineeStatusChip'
@@ -246,13 +247,15 @@ export function MyTraineesDialog({ open, onClose }: MyTraineesDialogProps) {
         title={t('title')}
         component={
           <div className="my-trainees-dialog">
-            <MyTraineesFilters
-              draft={draft}
-              status={status}
-              onDraftChange={setDraft}
-              onStatusChange={setStatus}
-              onClear={onClearFilters}
-            />
+            <SlideDialogFilters>
+              <MyTraineesFilters
+                draft={draft}
+                status={status}
+                onDraftChange={setDraft}
+                onStatusChange={setStatus}
+                onClear={onClearFilters}
+              />
+            </SlideDialogFilters>
 
             {/* {isLoading ? ( */}
             {!isLoading && rows.length === 0 && (

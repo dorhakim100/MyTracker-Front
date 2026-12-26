@@ -155,8 +155,12 @@
   --chrome-ring: 40%;
 
   // Shared by every floating surface: menus, selects, dialogs, sheets, toasts.
-  --popup-shadow: 0 0 12px rgba(0, 0, 0, 0.06),
-    0 8px 24px -6px rgba(0, 0, 0, 0.16);
+  --popup-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 0 12px rgba(0, 0, 0, 0.06), 0 8px 24px -6px rgba(0, 0, 0, 0.16);
+  --popup-gloss: rgba(255, 255, 255, 0.45);
+  --popup-glass-opacity: 72%;
+  // Dialogs and sheets sit over a dimmed page, so they need more of their own color.
+  --modal-glass-opacity: 88%;
 }
 
 body.dark-mode {
@@ -171,7 +175,10 @@ body.dark-mode {
   --goal-burned: #fdba74;
   --goal-band-mix: 28%;
 
-  --popup-shadow: 0 0 24px rgba(0, 0, 0, 0.55), 0 12px 32px rgba(0, 0, 0, 0.7);
+  --popup-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 24px rgba(0, 0, 0, 0.55), 0 12px 32px rgba(0, 0, 0, 0.7);
+  --popup-gloss: rgba(255, 255, 255, 0.05);
+  --modal-glass-opacity: 76%;
 }
 
 // Colors

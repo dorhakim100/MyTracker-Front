@@ -54,7 +54,7 @@
 }
 
 .direct-chat-container .MuiChatMessageList-root {
-  background-color: var(--canvas-color) !important;
+  background-color: transparent !important;
 }
 
 .direct-chat-container .MuiChatMessage-bubble {
@@ -92,7 +92,7 @@
 }
 
 .direct-chat-container .MuiChatComposer-root {
-  background-color: var(--canvas-color) !important;
+  background-color: transparent !important;
   border-color: color-mix(in srgb, $ink-on-canvas 16%, transparent) !important;
   color: $ink-on-canvas;
 
@@ -242,10 +242,6 @@
 
 html.dark-mode .direct-chat-container,
 body.dark-mode .direct-chat-container {
-  .MuiChatMessageList-root {
-    background-color: var(--canvas-color) !important;
-  }
-
   .MuiChatMessage-roleUser .MuiChatMessage-bubble {
     background-color: var(--direct-chat-accent);
     color: $white;
@@ -337,15 +333,22 @@ body.dark-mode .direct-chat-container.green {
 
   .MuiChatMessage-roleUser .MuiChatMessage-inlineMeta,
   .MuiChatMessage-roleUser .MuiChatMessage-inlineMeta *,
-  .MuiChatMessage-roleUser .MuiChatMessage-meta,
-  .MuiChatMessage-roleUser .MuiChatMessage-meta,
-  .css-eak0ip-MuiChatMessage-groupAuthorName,
-  .css-lzdtim-MuiChatMessage-groupAuthorName,
-  * {
+  .MuiChatMessage-roleUser .MuiChatMessage-meta {
     color: $dark-gray !important;
     -webkit-text-fill-color: $dark-gray !important;
     fill: $dark-gray !important;
     opacity: 0.7 !important;
+  }
+}
+
+body.dark-mode .direct-chat-container {
+  .MuiChatMessage-dateDividerLabel {
+    color: $neutral-gray !important;
+  }
+
+  .MuiChatMessage-dateDividerLine {
+    background-color: $neutral-gray !important;
+    opacity: 0.2;
   }
 }
 

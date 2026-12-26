@@ -101,6 +101,24 @@
     color-mix(in srgb, var(--accent, currentColor) $strength, transparent) !important;
 }
 
+/// Frosted glass for floating surfaces: the same surface color, see-through, with a light sheen on top.
+@mixin popup-glass(
+  $surface: var(--popup-surface),
+  $opacity: var(--popup-glass-opacity)
+) {
+  background: linear-gradient(to bottom, var(--popup-gloss), transparent 50%),
+    color-mix(in srgb, #{$surface} #{$opacity}, transparent) !important;
+  backdrop-filter: blur(17px) saturate(180%);
+  -webkit-backdrop-filter: blur(17px) saturate(180%);
+}
+
+/// Bars pinned inside a sheet: a light tint of the sheet color that blurs what scrolls under them.
+@mixin sheet-bar-glass {
+  background: color-mix(in srgb, var(--canvas-color) 35%, transparent) !important;
+  backdrop-filter: blur(17px);
+  -webkit-backdrop-filter: blur(17px);
+}
+
 /// Nearly-opaque accent fill (FAB, badges). Glyph is white except pale favorites.
 @mixin solid-accent-fill {
   @include tinted-fill(var(--chrome-tint-solid));

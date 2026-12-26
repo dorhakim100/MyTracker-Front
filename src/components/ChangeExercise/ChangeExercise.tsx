@@ -11,6 +11,7 @@ import { filterExercises } from '../../services/exersice-search/exersice-search'
 import { useAlternateExercises } from '../../hooks/useAlternateExercises'
 import { CustomList } from '../../CustomMui/CustomList/CustomList'
 import { SlideDialog } from '../SlideDialog/SlideDialog'
+import { SlideDialogFilters } from '../SlideDialog/SlideDialogFilters'
 import { ExerciseDetails } from '../ExerciseDetails/ExerciseDetails'
 import { setIsLoading } from '../../store/actions/system.actions'
 import { EquipmentSelect } from '../ExercisesFilter/EquipmentSelect'
@@ -245,33 +246,37 @@ export function ChangeExercise({
       <div className='change-exercise-container'>
         <ScrollHint position='top' justify='start' variant='strong' />
         <ScrollHint position='bottom' justify='end' variant='strong' />
-        <CustomInput
-          placeholder='Search'
-          value={exerciseFilter.searchValue}
-          className={`${prefs.favoriteColor}`}
-          onChange={(value) => {
-            onExerciseFilterChange({
-              ...exerciseFilter,
-              searchValue: value,
-            })
-          }}
-          endIconFn={() => (
-            <CloseIcon
-              onClick={() =>
-                onExerciseFilterChange({ ...exerciseFilter, searchValue: '' })
-              }
+        <SlideDialogFilters>
+          <div className='change-exercise-filters'>
+            <CustomInput
+              placeholder='Search'
+              value={exerciseFilter.searchValue}
+              className={`${prefs.favoriteColor}`}
+              onChange={(value) => {
+                onExerciseFilterChange({
+                  ...exerciseFilter,
+                  searchValue: value,
+                })
+              }}
+              endIconFn={() => (
+                <CloseIcon
+                  onClick={() =>
+                    onExerciseFilterChange({ ...exerciseFilter, searchValue: '' })
+                  }
+                />
+              )}
             />
-          )}
-        />
-        <div className='filters-container'>
-          <Typography variant='h6' className='bold-header'>
-            Equipment:
-          </Typography>
-          <EquipmentSelect
-            exerciseFilter={exerciseFilter}
-            onExerciseFilterChange={onExerciseFilterChange}
-          />
-        </div>
+            <div className='filters-container'>
+              <Typography variant='h6' className='bold-header'>
+                Equipment:
+              </Typography>
+              <EquipmentSelect
+                exerciseFilter={exerciseFilter}
+                onExerciseFilterChange={onExerciseFilterChange}
+              />
+            </div>
+          </div>
+        </SlideDialogFilters>
         <Divider className={`divider ${prefs.isDarkMode ? 'dark-mode' : ''}`} />
         <Typography variant='h6' className='bold-header'>
           Change to:
