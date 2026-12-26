@@ -153,6 +153,10 @@
   --chrome-tint-primary: 52%;
   --chrome-tint-solid: 90%;
   --chrome-ring: 40%;
+
+  // Shared by every floating surface: menus, selects, dialogs, sheets, toasts.
+  --popup-shadow: 0 0 12px rgba(0, 0, 0, 0.06),
+    0 8px 24px -6px rgba(0, 0, 0, 0.16);
 }
 
 body.dark-mode {
@@ -166,6 +170,8 @@ body.dark-mode {
   --goal-steps: #86efac;
   --goal-burned: #fdba74;
   --goal-band-mix: 28%;
+
+  --popup-shadow: 0 0 24px rgba(0, 0, 0, 0.55), 0 12px 32px rgba(0, 0, 0, 0.7);
 }
 
 // Colors
